@@ -17,6 +17,10 @@ from co_op_translator.core.agent_translation import (
 from co_op_translator.core.llm.jupyter_notebook_translator import (
     JupyterNotebookTranslator,
 )
+from co_op_translator.core.llm.markdown_models import (
+    MarkdownModelOptions,
+    MarkdownModelRun,
+)
 from co_op_translator.core.llm.markdown_translator import MarkdownTranslator
 from co_op_translator.core.project.language_migrator import LanguageFolderMigrator
 from co_op_translator.core.project.project_translator import ProjectTranslator
@@ -322,6 +326,7 @@ def _run_translation_impl(
     context: str | None = None,
     context_file: str | Path | None = None,
     plan_json_path: str | Path | None = None,
+    markdown_model_run: MarkdownModelRun | None = None,
 ) -> tuple[int, int]:
     """Implementation for the programmatic translation entrypoint.
 
@@ -419,7 +424,9 @@ def _run_translation_impl(
             if save_logs and log_file_path is not None:
                 reporter.info(f"Logs will be saved to: {log_file_path}")
 
-        if not dry_run:
+        if not dry_run and (
+            markdown_model_run is None or translation_types != ["markdown"]
+        ):
             LLMConfig.validate_connectivity()
             logger.info("LLM health check passed.")
             reporter.success("LLM health check passed.")
@@ -565,6 +572,10 @@ def _run_translation_impl(
             }
             if context is not None:
                 readme_kwargs["context"] = context
+            if markdown_model_run is not None:
+                readme_kwargs["markdown_translator"] = MarkdownTranslator.create(
+                    root_dir=root_path, context=context, model_run=markdown_model_run
+                )
             translator = ReadmeTranslator(
                 language_codes,
                 root_dir,
@@ -590,6 +601,8 @@ def _run_translation_impl(
             translator_kwargs["context"] = context
         if translation_state_provider is not None:
             translator_kwargs["translation_state_provider"] = translation_state_provider
+        if markdown_model_run is not None and "markdown" in translation_types:
+            translator_kwargs["markdown_model_run"] = markdown_model_run
 
         translator = ProjectTranslator(
             language_codes,
@@ -984,6 +997,7 @@ def run_translation(
     context: str | None = None,
     context_file: str | Path | None = None,
     plan_json_path: str | Path | None = None,
+    markdown_models: MarkdownModelOptions | None = None,
 ) -> tuple[int, int]:
     """Programmatic translation entrypoint mirroring the translate CLI options.
 
@@ -998,6 +1012,8 @@ def run_translation(
     Markdown translation keeps the existing full-file behavior.
     ``concurrency`` limits simultaneous text file/language translations within
     each stage and defaults to sequential execution. Images are unaffected.
+    ``markdown_models`` optionally chooses Azure deployments for primary
+    Markdown translation and bounded recovery after repeated validation failures.
     """
     from co_op_translator.utils.common.task_utils import validate_concurrency
 
@@ -1038,6 +1054,11 @@ def run_translation(
                 context=context,
                 context_file=context_file,
                 plan_json_path=plan_json_path,
+                markdown_model_run=(
+                    None
+                    if markdown_models is None
+                    else MarkdownModelRun(markdown_models)
+                ),
             )
         except PartialTranslationError as exc:
             emit_translation_event(

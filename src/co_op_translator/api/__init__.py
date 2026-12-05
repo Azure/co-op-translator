@@ -17,6 +17,7 @@ from co_op_translator.api.translation import (
     translate_project,
 )
 from co_op_translator.api.review import run_review
+from co_op_translator.core.llm.markdown_models import MarkdownModelOptions
 from co_op_translator.utils.common.events import TranslationEvent
 from co_op_translator.core.project.translation.memory import (
     TranslationBaseline,
@@ -25,6 +26,7 @@ from co_op_translator.core.project.translation.memory import (
 )
 
 __all__ = [
+    "MarkdownModelOptions",
     "MarkdownTranslationOptions",
     "ImageTranslationOptions",
     "NotebookTranslationOptions",

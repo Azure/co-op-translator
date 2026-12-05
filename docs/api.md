@@ -315,7 +315,9 @@ run_translation(
 
 If none of `markdown`, `notebook`, or `images` are set, the API translates all supported types: Markdown, notebooks, and images.
 
-### Configure Markdown recovery models
+<a id="configure-markdown-recovery-models"></a>
+
+**Configure Markdown recovery models**
 
 Pass deployment names from the first configured Azure OpenAI resource to choose
 a primary and a recovery model for a Python translation run.

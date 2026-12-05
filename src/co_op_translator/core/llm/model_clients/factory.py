@@ -57,6 +57,38 @@ def create_translation_model_client(
     return _create_agent_framework_client(provider)
 
 
+def create_azure_deployment_client(
+    deployment_name: str,
+    *,
+    max_retries: int = 2,
+) -> TranslationModelClient:
+    """Use a specific deployment on the first configured Azure resource."""
+    from agent_framework.openai import OpenAIChatCompletionClient
+    from openai import AsyncOpenAI
+
+    from co_op_translator.core.llm.model_clients.agent_framework import (
+        AgentFrameworkModelClient,
+    )
+
+    env_sets = AzureOpenAIConfig.get_env_sets()
+    if not env_sets:
+        raise ValueError("Explicit Markdown models require Azure OpenAI credentials.")
+    # A separate project's transport fallback can change the provider's
+    # preferred env set. Explicit deployment names belong to one resource.
+    env = min(env_sets, key=lambda env_set: env_set.index).values
+    endpoint = env["AZURE_OPENAI_ENDPOINT"].rstrip("/")
+    if not endpoint.endswith("/openai/v1"):
+        endpoint = f"{endpoint}/openai/v1"
+    sdk_client = AsyncOpenAI(
+        api_key=env["AZURE_OPENAI_API_KEY"],
+        base_url=endpoint,
+        max_retries=max_retries,
+    )
+    return AgentFrameworkModelClient(
+        OpenAIChatCompletionClient(model=deployment_name, async_client=sdk_client)
+    )
+
+
 def _create_semantic_kernel_client(
     provider: LLMProvider,
 ) -> TranslationModelClient:

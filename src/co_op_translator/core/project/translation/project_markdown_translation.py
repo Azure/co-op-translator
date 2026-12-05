@@ -6,6 +6,7 @@ from pathlib import Path
 
 from co_op_translator.config.constants import SUPPORTED_MARKDOWN_EXTENSIONS
 from co_op_translator.core.llm.markdown_translator import (
+    MarkdownRecoveryError,
     TranslationContentFilterError,
     TranslationIncompleteError,
     TranslationScriptQualityError,
@@ -98,6 +99,7 @@ class ProjectMarkdownTranslationMixin:
             error,
             (
                 TranslationIncompleteError,
+                MarkdownRecoveryError,
                 TranslationContentFilterError,
                 TranslationScriptQualityError,
             ),
@@ -219,6 +221,10 @@ class ProjectMarkdownTranslationMixin:
                 current_target=current_target,
                 translate_block=translate_block,
             )
+        except MarkdownRecoveryError:
+            # Re-running the full file would repeat a terminal recovery and
+            # discard unchanged, manually reviewed translations.
+            raise
         except Exception as error:
             logger.warning(
                 "Incremental translation failed for %s: %s. Using full translation.",

@@ -315,6 +315,30 @@ run_translation(
 
 If none of `markdown`, `notebook`, or `images` are set, the API translates all supported types: Markdown, notebooks, and images.
 
+### Configure Markdown recovery models
+
+Pass deployment names from the first configured Azure OpenAI resource to choose
+a primary and a recovery model for a Python translation run.
+
+```python
+from co_op_translator.api import MarkdownModelOptions, run_translation
+
+run_translation(
+    language_codes="ko",
+    markdown=True,
+    markdown_models=MarkdownModelOptions(
+        primary_deployment="markdown-primary",
+        recovery_deployment="markdown-recovery",
+        max_recovery_calls=20,
+    ),
+)
+```
+
+When the primary deployment fails the chunk's output checks twice, Co-op
+Translator uses the recovery deployment once for that chunk. If the translator
+verified the beginning of the chunk, it sends only the missing part. The budget
+applies across all files, languages, and groups in this run.
+
 ### Preserve accepted human edits with a translation state provider
 
 By default, Co-op Translator resumes at file granularity. Completed files with
@@ -706,6 +730,7 @@ The `policy` argument may be a dictionary with these fields:
 | `glossaries` | `Iterable[str] \| None` | `None` | Glossary terms to preserve during translation. Duplicates and blank terms are normalized. |
 | `dry_run` | `bool` | `False` | Estimate translation volume and preview migration behavior without writing files. |
 | `concurrency` | `int` | `1` | Maximum simultaneous text file/language translations within each stage. Must be a positive integer; does not change image concurrency. |
+| `markdown_models` | `MarkdownModelOptions \| None` | `None` | Optional Azure deployment names and a run-wide budget for Markdown chunk recovery. |
 | `include` | `Iterable[str] \| None` | `None` | Include source paths matching any supplied glob. |
 | `exclude` | `Iterable[str] \| None` | `None` | Exclude source paths matching any supplied glob. The resolved output tree is always excluded when nested under the source. |
 | `context` | `str \| None` | `None` | Terminology and style guidance applied after mandatory syntax rules. |

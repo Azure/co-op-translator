@@ -9,6 +9,7 @@ from co_op_translator.core.llm import (
 from co_op_translator.core.vision import (
     image_translator,
 )
+from co_op_translator.core.llm.markdown_models import MarkdownModelRun
 from co_op_translator.config.constants import (
     EXCLUDED_DIRS,
     SUPPORTED_IMAGE_EXTENSIONS,
@@ -54,6 +55,7 @@ class ProjectTranslator:
         include_patterns=None,
         exclude_patterns=None,
         context: str | None = None,
+        markdown_model_run: MarkdownModelRun | None = None,
     ):
         """Initialize project translation environment.
 
@@ -96,6 +98,7 @@ class ProjectTranslator:
             translation_types = ["markdown", "notebook", "images"]
         self.translation_types = translation_types
         self.context = context
+        self._markdown_model_run = markdown_model_run
 
         # Build effective excluded dirs, always excluding the configured translation/image trees
         excluded_dirs = set(EXCLUDED_DIRS)
@@ -204,6 +207,7 @@ class ProjectTranslator:
             image_dir=self.image_dir,
             lang_subdir=self.lang_subdir,
             context=self.context,
+            model_run=self._markdown_model_run,
         )
 
         new_notebook_translator = None

@@ -1,14 +1,19 @@
 import asyncio
+from functools import partial
 import logging
 import time
 from pathlib import Path
 
 from co_op_translator.config.llm_config.config import LLMConfig
 from co_op_translator.config.llm_config.provider import LLMProvider
+from co_op_translator.core.llm.markdown_models import MarkdownModelRun
 from co_op_translator.core.llm.markdown_translator import MarkdownTranslator
 from co_op_translator.core.llm.model_clients import (
     TranslationModelClient,
     create_translation_model_client,
+)
+from co_op_translator.core.llm.model_clients.factory import (
+    create_azure_deployment_client,
 )
 from co_op_translator.utils.common.env_set_utils import run_with_env_set_fallback_async
 from co_op_translator.utils.markdown.constants import SPLIT_DELIMITER
@@ -28,6 +33,7 @@ class ModelClientMarkdownTranslator(MarkdownTranslator):
         lang_subdir: Path | None = None,
         model_client: TranslationModelClient | None = None,
         context: str | None = None,
+        model_run: MarkdownModelRun | None = None,
     ):
         super().__init__(
             root_dir,
@@ -35,7 +41,17 @@ class ModelClientMarkdownTranslator(MarkdownTranslator):
             image_dir=image_dir,
             lang_subdir=lang_subdir,
             context=context,
+            model_run=model_run,
         )
+        if model_run is not None:
+            options = model_run.options
+            model_client = create_azure_deployment_client(options.primary_deployment)
+            recovery_client = create_azure_deployment_client(
+                options.recovery_deployment, max_retries=0
+            )
+            self._recovery_prompt_runner = partial(
+                self._run_prompt_once, model_client=recovery_client
+            )
         if provider is None and model_client is None:
             raise ValueError("A provider or injected model client is required.")
 
@@ -64,6 +80,8 @@ class ModelClientMarkdownTranslator(MarkdownTranslator):
         prompt: str,
         index: int | str,
         total: int,
+        *,
+        model_client: TranslationModelClient | None = None,
     ) -> str:
         if isinstance(index, str):
             logger.info("Running system prompt: %s", index)
@@ -79,7 +97,8 @@ class ModelClientMarkdownTranslator(MarkdownTranslator):
         system_text, user_text = parts[0].strip(), parts[1]
 
         start_time = time.time()
-        response = await self.model_client.complete(system_text, user_text)
+        client = self.model_client if model_client is None else model_client
+        response = await client.complete(system_text, user_text)
         self._raise_for_finish_reason(response.finish_reason, index, total)
         logger.info(
             "Prompt %s/%s completed in %s seconds",

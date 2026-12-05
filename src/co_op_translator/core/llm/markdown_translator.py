@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import asyncio
 from collections import Counter
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import logging
 import re
@@ -8,12 +9,14 @@ from importlib import resources
 from pathlib import Path
 
 import yaml
+from markdown_it import MarkdownIt
 
 from co_op_translator.utils.markdown import (
     process_markdown,
     generate_prompt_template,
     _read_language_prompt_template,
     replace_code_blocks,
+    markdown_link_destinations,
     replace_markdown_link_destinations,
     restore_code_blocks,
     restore_markdown_link_destinations,
@@ -25,6 +28,7 @@ from co_op_translator.utils.markdown.frontmatter import (
 )
 from co_op_translator.config.font_config import FontConfig
 from co_op_translator.config.llm_config.config import LLMConfig
+from co_op_translator.core.llm.markdown_models import MarkdownModelRun
 from co_op_translator.utils.common.lang_utils import normalize_language_code
 from co_op_translator.utils.common.script_quality import (
     ScriptQualityResult,
@@ -36,6 +40,9 @@ from co_op_translator.utils.common.metadata_utils import (
 )
 
 logger = logging.getLogger(__name__)
+_PROSE_SCOPE_PARSER = MarkdownIt("commonmark")
+
+PromptRunner = Callable[[str, int, int], Awaitable[str]]
 
 
 @dataclass(frozen=True)
@@ -67,6 +74,7 @@ class TranslationIncompleteError(RuntimeError):
         actual_placeholder_count: int | None = None,
         first_mismatched_placeholder: str | None = None,
         translated_prefix: str | None = None,
+        reason: str | None = None,
     ) -> None:
         super().__init__(message)
         self.expected_line_count = expected_line_count
@@ -79,10 +87,15 @@ class TranslationIncompleteError(RuntimeError):
         self.actual_placeholder_count = actual_placeholder_count
         self.first_mismatched_placeholder = first_mismatched_placeholder
         self.translated_prefix = translated_prefix
+        self.reason = reason
 
 
 class TranslationContentFilterError(RuntimeError):
     """Raised when a provider stops a translation because of content filtering."""
+
+
+class MarkdownRecoveryError(RuntimeError):
+    """The selected Markdown recovery attempt failed or exceeded its budget."""
 
 
 class TranslationScriptQualityError(RuntimeError):
@@ -123,6 +136,7 @@ class MarkdownTranslator(ABC):
     PROTECTED_SCOPE_TOKEN_RE = re.compile(
         r"@@(?:CODE_BLOCK|INLINE_CODE|LINK_DESTINATION)_\d+@@|[\[\]|<>*_(){}~$]"
     )
+    FULLWIDTH_PARENTHESES = str.maketrans("（）", "()")
     _disclaimer_templates_cache: dict[str, str] | None = None
 
     def __init__(
@@ -132,6 +146,7 @@ class MarkdownTranslator(ABC):
         image_dir: Path | None = None,
         lang_subdir: Path | None = None,
         context: str | None = None,
+        model_run: MarkdownModelRun | None = None,
     ):
         """Initialize translator with project configuration.
 
@@ -143,6 +158,8 @@ class MarkdownTranslator(ABC):
         self.image_dir = image_dir
         self.lang_subdir = Path(lang_subdir) if lang_subdir else None
         self.context = context
+        self._model_run = model_run
+        self._recovery_prompt_runner: PromptRunner | None = None
         self.font_config = FontConfig()
 
     def calculate_file_hash(self, file_path: Path) -> str:
@@ -344,6 +361,10 @@ class MarkdownTranslator(ABC):
         source_line_start: int,
     ) -> str:
         last_error: TranslationIncompleteError | None = None
+        last_validation_error: (
+            TranslationIncompleteError | TranslationScriptQualityError | None
+        ) = None
+        validation_failures = 0
 
         for attempt in range(self.CHUNK_RETRY_ATTEMPTS + 1):
             try:
@@ -367,8 +388,8 @@ class MarkdownTranslator(ABC):
                 )
                 raise
             except TranslationScriptQualityError as e:
-                # Splitting the chunk cannot fix a model that writes the wrong
-                # script, so retry the same chunk and then fail the file.
+                last_validation_error = e
+                validation_failures += 1
                 if attempt < self.CHUNK_RETRY_ATTEMPTS:
                     emit_translation_event(
                         "block_retry",
@@ -386,6 +407,8 @@ class MarkdownTranslator(ABC):
                         e,
                     )
                     continue
+                if self._model_run is not None and validation_failures >= 2:
+                    break
                 logger.error(
                     "Script quality check failed for chunk %s of file '%s' "
                     "after %s attempts: %s",
@@ -396,6 +419,9 @@ class MarkdownTranslator(ABC):
                 )
                 raise
             except TranslationIncompleteError as e:
+                if e.reason is None:
+                    last_validation_error = e
+                    validation_failures += 1
                 if self._verified_prefix_line_count(
                     e
                 ) > self._verified_prefix_line_count(last_error):
@@ -420,6 +446,26 @@ class MarkdownTranslator(ABC):
                     )
                     continue
                 break
+
+        if (
+            self._model_run is not None
+            and self._recovery_prompt_runner is not None
+            and validation_failures >= 2
+            and last_validation_error is not None
+        ):
+            return await self._translate_chunk_on_recovery_model(
+                chunk,
+                language_code,
+                language_name,
+                is_rtl,
+                md_file_path,
+                chunk_label,
+                index,
+                total,
+                source_line_start,
+                error=last_validation_error,
+                prefix_error=last_error,
+            )
 
         if (
             last_error
@@ -504,6 +550,7 @@ class MarkdownTranslator(ABC):
                 translated_prefix=(
                     last_error.translated_prefix if last_error else None
                 ),
+                reason=last_error.reason if last_error else None,
             ) from last_error
 
         logger.warning(
@@ -548,6 +595,87 @@ class MarkdownTranslator(ABC):
         )
         return recovered
 
+    async def _translate_chunk_on_recovery_model(
+        self,
+        chunk: str,
+        language_code: str,
+        language_name: str,
+        is_rtl: bool,
+        md_file_path: Path,
+        chunk_label: str,
+        index: int,
+        total: int,
+        source_line_start: int,
+        *,
+        error: TranslationIncompleteError | TranslationScriptQualityError,
+        prefix_error: TranslationIncompleteError | None,
+    ) -> str:
+        model_run = self._model_run
+        if model_run is None or self._recovery_prompt_runner is None:
+            raise error
+        if not model_run.reserve_recovery_call():
+            raise MarkdownRecoveryError(
+                f"Markdown recovery call limit reached for chunk {chunk_label} of "
+                f"'{md_file_path.name}'."
+            ) from error
+
+        translated_prefix = ""
+        recovery_label = chunk_label
+        if (
+            prefix_error is not None
+            and prefix_error.terminal_suffix_omission
+            and prefix_error.translated_prefix
+            and prefix_error.first_missing_line is not None
+        ):
+            source_lines = chunk.splitlines(keepends=True)
+            suffix_start = prefix_error.first_missing_line - 1
+            if 0 < suffix_start < len(source_lines):
+                translated_prefix = prefix_error.translated_prefix
+                source_line_start += self._count_line_breaks(
+                    "".join(source_lines[:suffix_start])
+                )
+                chunk = "".join(source_lines[suffix_start:])
+                recovery_label = f"{chunk_label}.suffix"
+
+        reason = (
+            error.metadata()
+            if isinstance(error, TranslationScriptQualityError)
+            else self._incomplete_error_metadata(error)
+        )
+        deployment = model_run.options.recovery_deployment
+        emit_translation_event(
+            "block_retry",
+            file=str(md_file_path),
+            language=language_code,
+            block=recovery_label,
+            attempt=self.CHUNK_RETRY_ATTEMPTS + 2,
+            metadata={**reason, "route": "recovery", "deployment": deployment},
+        )
+        try:
+            rendered = await self._translate_chunk_once(
+                chunk,
+                language_code,
+                language_name,
+                is_rtl,
+                md_file_path,
+                recovery_label,
+                index,
+                total,
+                source_line_start,
+                prompt_runner=self._recovery_prompt_runner,
+            )
+            recovered = translated_prefix + rendered
+            if translated_prefix:
+                self._validate_script_quality(
+                    recovered, language_code, md_file_path, chunk_label
+                )
+            return recovered
+        except Exception as exc:
+            raise MarkdownRecoveryError(
+                f"Markdown recovery failed for chunk {recovery_label} of "
+                f"'{md_file_path.name}' on deployment '{deployment}': {exc}"
+            ) from exc
+
     async def _translate_chunk_once(
         self,
         chunk: str,
@@ -559,6 +687,8 @@ class MarkdownTranslator(ABC):
         index: int,
         total: int,
         source_line_start: int,
+        *,
+        prompt_runner: PromptRunner | None = None,
     ) -> str:
         anchored_chunk = self._add_chunk_anchors(chunk, chunk_label)
         prompt = generate_prompt_template(
@@ -569,8 +699,9 @@ class MarkdownTranslator(ABC):
             context=self.context,
         )
         try:
+            run_prompt = self._run_prompt if prompt_runner is None else prompt_runner
             translated = await asyncio.wait_for(
-                self._run_prompt(prompt, index, total),
+                run_prompt(prompt, index, total),
                 timeout=self.TRANSLATION_TIMEOUT_SECONDS,
             )
             try:
@@ -621,7 +752,8 @@ class MarkdownTranslator(ABC):
                 f"Check your network connection and API response time."
             )
             raise TranslationIncompleteError(
-                f"Markdown translation timed out for chunk {chunk_label} of '{md_file_path.name}'"
+                f"Markdown translation timed out for chunk {chunk_label} of '{md_file_path.name}'",
+                reason="request_timeout",
             ) from exc
         except (
             TranslationIncompleteError,
@@ -805,10 +937,83 @@ class MarkdownTranslator(ABC):
             or cls.INLINE_CODE_REORDERING_BARRIER_RE.search(source_context)
             or cls.INLINE_CODE_REORDERING_BARRIER_RE.search(translated_context)
         ):
-            return cls._protected_scope_skeleton(
-                source_line
-            ) == cls._protected_scope_skeleton(translated_line)
+            source_scope = cls._protected_scope_skeleton(source_line)
+            translated_scope = cls._protected_scope_skeleton(translated_line)
+            if source_scope == translated_scope:
+                return True
+
+            normalized = translated_line.translate(cls.FULLWIDTH_PARENTHESES)
+            only_parenthesis_width_differs = (
+                normalized != translated_line
+                and source_scope == cls._protected_scope_skeleton(normalized)
+            )
+            same_inline_tokens = (
+                has_structural_placeholder
+                and not any(
+                    marker.startswith("@@CODE_BLOCK_")
+                    for marker in source_structural + actual_structural
+                )
+                and [token for token in source_scope if token != "TEXT"]
+                == [token for token in translated_scope if token != "TEXT"]
+            )
+            if not only_parenthesis_width_differs and not same_inline_tokens:
+                return False
+
+            source_links = markdown_link_destinations(source_line)
+            translated_links = markdown_link_destinations(translated_line)
+            if [(link.kind, link.destination) for link in source_links] != [
+                (link.kind, link.destination) for link in translated_links
+            ]:
+                return False
+
+            if only_parenthesis_width_differs:
+                # A width change must leave the original links active.
+                return translated_links == markdown_link_destinations(normalized)
+
+            # The unchanged token sequence fixes every pipe separator. Within
+            # each cell, translated prose may move around the protected literals
+            # provided it stays present in the same rendered Markdown scopes.
+            if not any(
+                cls.PROTECTED_PLACEHOLDER_RE.fullmatch(link.destination)
+                for link in source_links
+            ):
+                return False
+            return all(
+                cls._rendered_prose_scopes(source_cell)
+                == cls._rendered_prose_scopes(translated_cell)
+                for source_cell, translated_cell in zip(
+                    source_line.split("|"), translated_line.split("|"), strict=True
+                )
+            )
         return Counter(expected) == Counter(actual)
+
+    @classmethod
+    def _rendered_prose_scopes(
+        cls, cell: str
+    ) -> tuple[list[tuple], set[tuple[int, ...]], bool]:
+        """Describe Markdown structure and the scopes that contain visible prose."""
+        markup: list[tuple] = []
+        active_scopes: list[int] = []
+        prose_scopes: set[tuple[int, ...]] = set()
+        for block in _PROSE_SCOPE_PARSER.parse(cell):
+            tokens = block.children if block.type == "inline" else [block]
+            for token in tokens or ():
+                if token.type == "text":
+                    prose = cls.PROTECTED_PLACEHOLDER_RE.sub("", token.content)
+                    if any(character.isalnum() for character in prose):
+                        prose_scopes.add(tuple(active_scopes))
+                    continue
+
+                if token.nesting == 1:
+                    active_scopes.append(len(markup))
+                elif token.nesting == -1:
+                    active_scopes.pop()
+                markup.append(
+                    (token.type, token.tag, token.markup, token.attrs, token.content)
+                )
+        # Splitting at a pipe removes the character whose escape status matters.
+        pipe_escaped = (len(cell) - len(cell.rstrip("\\"))) % 2 == 1
+        return markup, prose_scopes, pipe_escaped
 
     @classmethod
     def _protected_scope_skeleton(cls, line: str) -> list[str]:
@@ -1071,17 +1276,12 @@ class MarkdownTranslator(ABC):
         if error is None:
             return {"reason": "incomplete_translation"}
 
-        metadata: dict[str, int | str | bool] = {
-            "reason": (
-                "protected_placeholder_mismatch"
-                if error.protected_placeholder_mismatch
-                else (
-                    "terminal_suffix_omission"
-                    if error.terminal_suffix_omission
-                    else "incomplete_translation"
-                )
-            )
-        }
+        reason = error.reason or "incomplete_translation"
+        if error.protected_placeholder_mismatch:
+            reason = "protected_placeholder_mismatch"
+        elif error.terminal_suffix_omission:
+            reason = "terminal_suffix_omission"
+        metadata: dict[str, int | str | bool] = {"reason": reason}
         if error.expected_line_count is not None:
             metadata["expected_line_count"] = error.expected_line_count
         if error.actual_line_count is not None:
@@ -1156,7 +1356,8 @@ class MarkdownTranslator(ABC):
         if reason in {"length", "max_tokens"}:
             raise TranslationIncompleteError(
                 f"Provider stopped markdown translation at prompt {prompt_ref} "
-                f"because finish_reason was '{reason}'."
+                f"because finish_reason was '{reason}'.",
+                reason="output_length",
             )
 
         if reason in {"content_filter", "contentfilter"}:
@@ -1167,7 +1368,8 @@ class MarkdownTranslator(ABC):
 
         raise TranslationIncompleteError(
             f"Provider stopped markdown translation at prompt {prompt_ref} "
-            f"with unsupported finish_reason '{reason}'."
+            f"with unsupported finish_reason '{reason}'.",
+            reason="unsupported_finish_reason",
         )
 
     @staticmethod
@@ -1350,6 +1552,7 @@ class MarkdownTranslator(ABC):
         image_dir: Path | None = None,
         lang_subdir: Path | None = None,
         context: str | None = None,
+        model_run: MarkdownModelRun | None = None,
     ) -> "MarkdownTranslator":
         """Create appropriate markdown translator based on configured provider.
 
@@ -1365,8 +1568,8 @@ class MarkdownTranslator(ABC):
         Raises:
             ValueError: If no valid LLM provider is configured
         """
-        provider = LLMConfig.get_available_provider()
-        if provider is None:
+        provider = LLMConfig.get_available_provider() if model_run is None else None
+        if provider is None and model_run is None:
             raise ValueError(
                 "No valid LLM provider configured. Please check your .env file and "
                 "configure Azure OpenAI, OpenAI, or Anthropic credentials."
@@ -1383,4 +1586,5 @@ class MarkdownTranslator(ABC):
             image_dir=image_dir,
             lang_subdir=lang_subdir,
             context=context,
+            model_run=model_run,
         )

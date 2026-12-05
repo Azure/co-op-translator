@@ -1156,6 +1156,144 @@ def test_structural_boundary_failure_reports_the_protected_token(
     assert error.first_missing_source_line == 5
 
 
+@pytest.mark.parametrize(
+    ("source", "translated"),
+    [
+        (
+            "| [notebook](@@LINK_DESTINATION_3@@) | Walkthrough (80 items) |\n",
+            "| [notebook](@@LINK_DESTINATION_3@@) | 逐步操作指南（80 個項目） |\n",
+        ),
+        (
+            "Read the dataset (using @@INLINE_CODE_10@@) and run @@INLINE_CODE_11@@.\n",
+            "讀取資料集（使用 @@INLINE_CODE_10@@），然後執行 @@INLINE_CODE_11@@。\n",
+        ),
+    ],
+)
+def test_placeholder_validation_accepts_fullwidth_prose_parentheses(
+    real_markdown_translator,
+    source,
+    translated,
+):
+    real_markdown_translator._validate_protected_placeholders(
+        source,
+        translated,
+        Path("README.md"),
+        "1",
+        source_line_start=16,
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "translated"),
+    [
+        (
+            "[notebook](@@LINK_DESTINATION_3@@) (80 items)\n",
+            "[notebook]（@@LINK_DESTINATION_3@@） （80 個項目）\n",
+        ),
+        (
+            "[notebook](@@LINK_DESTINATION_3@@) (80 items)\n",
+            "\\[notebook]（@@LINK_DESTINATION_3@@） （80 個項目）\n",
+        ),
+        (
+            "[notebook](@@LINK_DESTINATION_3@@) (80 items)\n",
+            "[notebook] （80 個項目）\n",
+        ),
+        (
+            "(Use @@INLINE_CODE_10@@) and run @@INLINE_CODE_11@@.\n",
+            "（使用 @@INLINE_CODE_11@@），然後執行 @@INLINE_CODE_10@@。\n",
+        ),
+    ],
+)
+def test_fullwidth_parentheses_do_not_hide_placeholder_structure_errors(
+    real_markdown_translator,
+    source,
+    translated,
+):
+    with pytest.raises(TranslationIncompleteError):
+        real_markdown_translator._validate_protected_placeholders(
+            source,
+            translated,
+            Path("README.md"),
+            "1",
+            source_line_start=16,
+        )
+
+
+@pytest.mark.parametrize(
+    ("source", "translated"),
+    [
+        (
+            "The [model catalog](@@LINK_DESTINATION_6@@) lists models.\n",
+            "[Catalogul de modele](@@LINK_DESTINATION_6@@) listează modelele.\n",
+        ),
+        (
+            "Open the studio through [ai.azure.com](@@LINK_DESTINATION_4@@)\n",
+            "[ai.azure.com](@@LINK_DESTINATION_4@@)을 통해 스튜디오에 접속하세요.\n",
+        ),
+        (
+            "| @@INLINE_CODE_42@@ installation | [CLI](@@LINK_DESTINATION_16@@) |\n",
+            "| Instalarea @@INLINE_CODE_42@@ | [CLI](@@LINK_DESTINATION_16@@) |\n",
+        ),
+        (
+            "Run it through the [Gallery](@@LINK_DESTINATION_9@@) app (see guide).\n",
+            "Verwenden Sie die App [Gallery](@@LINK_DESTINATION_9@@) (siehe Anleitung).\n",
+        ),
+    ],
+)
+def test_link_placeholder_validation_allows_localized_prose_order(
+    real_markdown_translator,
+    source,
+    translated,
+):
+    real_markdown_translator._validate_protected_placeholders(
+        source, translated, Path("README.md"), "1", source_line_start=16
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "translated"),
+    [
+        (
+            "Read the [guide](@@LINK_DESTINATION_1@@) for details.\n",
+            "[Anleitung](@@LINK_DESTINATION_1@@)\n",
+        ),
+        (
+            "| @@INLINE_CODE_1@@ installation | [Guide](@@LINK_DESTINATION_1@@) |\n",
+            "| @@INLINE_CODE_1@@ | [Anleitung](@@LINK_DESTINATION_1@@) |\n",
+        ),
+        (
+            "| @@INLINE_CODE_1@@ supports A \\| B | [Guide](@@LINK_DESTINATION_1@@) |\n",
+            "| Unterstützung durch @@INLINE_CODE_1@@ für A | B | [Anleitung](@@LINK_DESTINATION_1@@) |\n",
+        ),
+        (
+            "Read the [guide](@@LINK_DESTINATION_1@@).\n",
+            "[!](@@LINK_DESTINATION_1@@) nachlesen.\n",
+        ),
+        (
+            "Read the [guide](@@LINK_DESTINATION_1@@).\n",
+            "[Anleitung](@@LINK_DESTINATION_1@@) `nachlesen`.\n",
+        ),
+        (
+            "@@CODE_BLOCK_0@@Read the [guide](@@LINK_DESTINATION_1@@).\n",
+            "Lesen Sie @@CODE_BLOCK_0@@ die [Anleitung](@@LINK_DESTINATION_1@@).\n",
+        ),
+        (
+            "Open @@INLINE_CODE_1@@ with [tools](@@LINK_DESTINATION_1@@).\n",
+            "[Werkzeuge](@@LINK_DESTINATION_1@@) für @@INLINE_CODE_1@@ öffnen.\n",
+        ),
+    ],
+)
+def test_localized_prose_does_not_hide_markdown_structure_errors(
+    real_markdown_translator,
+    source,
+    translated,
+):
+    with pytest.raises(TranslationIncompleteError):
+        real_markdown_translator._validate_protected_placeholders(
+            source, translated, Path("README.md"), "1", source_line_start=16
+        )
+
+
 def test_structural_placeholder_reordering_rejects_cross_line_move(
     real_markdown_translator,
 ):

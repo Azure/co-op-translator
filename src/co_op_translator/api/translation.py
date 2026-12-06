@@ -1014,6 +1014,9 @@ def run_translation(
     each stage and defaults to sequential execution. Images are unaffected.
     ``markdown_models`` optionally chooses Azure deployments for primary
     Markdown translation and bounded recovery after repeated validation failures.
+    The run-wide limit is split among requested languages, with extra calls
+    allocated in request order. If there are more languages than calls, each
+    language may claim one call while the run still has budget.
     """
     from co_op_translator.utils.common.task_utils import validate_concurrency
 
@@ -1028,6 +1031,14 @@ def run_translation(
         json_events_path=json_events_path if not dry_run else None,
     ):
         try:
+            markdown_model_run = None
+            if markdown_models is not None and not dry_run:
+                recovery_languages, _ = normalize_requested_language_codes(
+                    language_codes
+                )
+                markdown_model_run = MarkdownModelRun(
+                    markdown_models, recovery_languages
+                )
             result = _run_translation_impl(
                 language_codes=language_codes,
                 root_dir=root_dir,
@@ -1054,11 +1065,7 @@ def run_translation(
                 context=context,
                 context_file=context_file,
                 plan_json_path=plan_json_path,
-                markdown_model_run=(
-                    None
-                    if markdown_models is None
-                    else MarkdownModelRun(markdown_models)
-                ),
+                markdown_model_run=markdown_model_run,
             )
         except PartialTranslationError as exc:
             emit_translation_event(

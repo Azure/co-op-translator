@@ -339,7 +339,16 @@ run_translation(
 When the primary deployment fails the chunk's output checks twice, Co-op
 Translator uses the recovery deployment once for that chunk. If the translator
 verified the beginning of the chunk, it sends only the missing part. The budget
-applies across all files, languages, and groups in this run.
+applies across all files and groups in this run. When multiple languages are
+requested, the budget is split evenly, with any extra calls allocated in
+request order. If the number of languages exceeds the budget, each language
+can use one call while the run still has budget.
+
+When link or code placement validation fails, the retry translates editable
+text fragments, reassembles them in the original Markdown, and validates the
+result. With explicit Markdown model routing, validation keeps the original
+order of the protected link and code markers on each line and rejects new
+Markdown code introduced outside those markers.
 
 ### Preserve accepted human edits with a translation state provider
 

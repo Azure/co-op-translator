@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from markdown_it import MarkdownIt
 from httpx import AsyncClient, MockTransport, Response
 from openai import AsyncOpenAI
 
@@ -22,6 +23,11 @@ from co_op_translator.core.llm.model_clients.factory import (
     create_azure_deployment_client,
 )
 from co_op_translator.core.project.translation import project_markdown_translation
+from co_op_translator.utils.markdown import (
+    replace_markdown_link_destinations,
+    restore_markdown_link_destinations,
+)
+from co_op_translator.utils.markdown.recovery import MarkdownProseSlots
 
 
 @pytest.mark.asyncio
@@ -93,6 +99,17 @@ def _complete(user_content: str) -> ModelResponse:
     return ModelResponse(user_content, "stop")
 
 
+def _translate_fragments(
+    user_content: str, translations: dict[str, str]
+) -> ModelResponse:
+    fragments = json.loads(user_content)["fragments"]
+    translated = {
+        key: translations.get(value, value)
+        for key, value in reversed(fragments.items())
+    }
+    return ModelResponse(json.dumps(translated, ensure_ascii=False), "stop")
+
+
 def _drop_suffix(user_content: str) -> ModelResponse:
     prefix, suffix = user_content.split("@@LINE_0002@@", 1)
     end = re.search(r"@@COOP_CHUNK_END:[^@]+@@", suffix)
@@ -129,7 +146,9 @@ def test_project_uses_configured_models_to_recover_a_broken_link(
 
     luna, terra, created = clients
     luna.complete.side_effect = lambda _system, user: _drop_destination(user)
-    terra.complete.side_effect = lambda _system, user: _complete(user)
+    terra.complete.side_effect = lambda _system, user: _translate_fragments(
+        user, {"Guide": "Guía"}
+    )
     monkeypatch.setattr(translation.Config, "check_configuration", lambda: True)
     health_check = Mock()
     monkeypatch.setattr(translation.LLMConfig, "validate_connectivity", health_check)
@@ -144,7 +163,7 @@ def test_project_uses_configured_models_to_recover_a_broken_link(
         progress_callback=events.append,
     ) == (1, 0)
     assert (
-        "https://example.com/guide"
+        "[Guía](https://example.com/guide)"
         in (tmp_path / "translations" / "es" / "guide.md").read_text()
     )
     assert created == [("luna-pilot", 2), ("terra-pilot", 0)]
@@ -159,6 +178,269 @@ def test_project_uses_configured_models_to_recover_a_broken_link(
     assert len(recovery) == 1
     assert recovery[0].metadata["deployment"] == "terra-pilot"
     assert recovery[0].metadata["reason"] == "protected_placeholder_mismatch"
+
+
+@pytest.mark.asyncio
+async def test_primary_retry_rebuilds_links_and_code_after_same_count_mismatch(clients):
+    luna, terra, _ = clients
+    source = (
+        "| Lesson | Command |\n"
+        "| --- | --- |\n"
+        "| [Setup](./setup.md) | Run `make setup` |\n"
+        "| [Test](./test.md) | Run `make test` |\n"
+    )
+
+    def move_placeholders(_system, user):
+        placeholders = re.findall(r"@@(?:LINK_DESTINATION|INLINE_CODE)_\d+@@", user)
+        assert len(placeholders) == 4
+        return ModelResponse(
+            re.sub(
+                r"@@(?:LINK_DESTINATION|INLINE_CODE)_\d+@@",
+                lambda _, replacements=iter(reversed(placeholders)): next(replacements),
+                user,
+            ),
+            "stop",
+        )
+
+    def translate_retry(_system, user):
+        payload = json.loads(user)
+        assert (
+            "| [{{3}}](@@LINK_DESTINATION_0@@) | {{4}} @@INLINE_CODE_0@@ |"
+            in payload["layout"]
+        )
+        return _translate_fragments(
+            user,
+            {
+                "Lesson": "Lección",
+                "Command": "Comando",
+                "Setup": "Configurar",
+                "Test": "Probar",
+                "Run": "Ejecuta CI/CD #1 (soporte_local)!",
+            },
+        )
+
+    async def complete(system, user):
+        translate = (
+            move_placeholders if luna.complete.await_count == 1 else translate_retry
+        )
+        return translate(system, user)
+
+    luna.complete.side_effect = complete
+    translator = model_client_translator.ModelClientMarkdownTranslator(
+        model_run=MarkdownModelRun(MarkdownModelOptions("luna-pilot", "terra-pilot"))
+    )
+    assert await translator.translate_markdown(source, "es") == (
+        "| Lección | Comando |\n"
+        "| --- | --- |\n"
+        "| [Configurar](./setup.md) | Ejecuta CI/CD #1 (soporte_local)! `make setup` |\n"
+        "| [Probar](./test.md) | Ejecuta CI/CD #1 (soporte_local)! `make test` |\n"
+    )
+    assert luna.complete.await_count == 2
+    terra.complete.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("routed", [False, True])
+async def test_inline_code_order_is_preserved_for_routed_markdown(routed, clients):
+    luna, terra, _ = clients
+    source = (
+        "Run `first()` before `second()`.\n\nSee [help](https://example.com/help).\n"
+    )
+    model_run = (
+        MarkdownModelRun(MarkdownModelOptions("luna-pilot", "terra-pilot"))
+        if routed
+        else None
+    )
+    translator = model_client_translator.ModelClientMarkdownTranslator(
+        model_client=luna, model_run=model_run
+    )
+
+    def complete(_system, user):
+        if user.startswith("{"):
+            return _translate_fragments(
+                user,
+                {
+                    "Run": "Ejecuta",
+                    "before": "antes de",
+                    "See": "Consulta",
+                    "help": "ayuda",
+                },
+            )
+        return ModelResponse(
+            re.sub(
+                r"@@INLINE_CODE_([01])@@",
+                lambda marker: f"@@INLINE_CODE_{1 - int(marker[1])}@@",
+                user,
+            ),
+            "stop",
+        )
+
+    luna.complete.side_effect = complete
+    translated = await translator.translate_markdown(source, "es")
+    if routed:
+        assert translated == (
+            "Ejecuta `first()` antes de `second()`.\n\n"
+            "Consulta [ayuda](https://example.com/help).\n"
+        )
+        assert luna.complete.await_count == 2
+    else:
+        assert translated == (
+            "Run `second()` before `first()`.\n\nSee [help](https://example.com/help).\n"
+        )
+        assert luna.complete.await_count == 1
+    terra.complete.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_routed_primary_retry_rejects_new_code_in_plain_markdown(clients):
+    luna, terra, _ = clients
+    translator = model_client_translator.ModelClientMarkdownTranslator(
+        model_run=MarkdownModelRun(MarkdownModelOptions("luna-pilot", "terra-pilot"))
+    )
+
+    def complete(_system, user):
+        if user.startswith("{"):
+            return _translate_fragments(user, {"Follow the guide.": "Sigue la guía."})
+        return ModelResponse(user.replace("the guide", "the `guide`"), "stop")
+
+    luna.complete.side_effect = complete
+    assert await translator.translate_markdown("Follow the guide.\n", "es") == (
+        "Sigue la guía.\n"
+    )
+    assert luna.complete.await_count == 2
+    terra.complete.assert_not_awaited()
+
+
+def test_prose_recovery_preserves_parsed_links_and_reference_labels():
+    source = (
+        'See [Manual](manual.md "Open the guide"), [Guide], [Reference][], '
+        "[Visible][Guide], ![Cover][], and https://example.com/docs.\n\n"
+        "[Guide]: guide.md\n"
+        '[Reference]: reference.md "Reference title"\n'
+        "[Cover]: cover.png\n"
+    )
+    masked, destinations = replace_markdown_link_destinations(source)
+    slots = MarkdownProseSlots.from_source(masked)
+    assert "Open the guide" not in " ".join(slots.fragments.values())
+    assert "Reference title" not in " ".join(slots.fragments.values())
+    translated = {"See": "Consulta", "Manual": "Manual de uso", "Visible": "Guía"}
+    rendered = slots.render(
+        json.dumps(
+            {
+                key: translated.get(fragment, fragment)
+                for key, fragment in slots.fragments.items()
+            }
+        )
+    )
+    rendered = restore_markdown_link_destinations(rendered, destinations)
+
+    def parsed_links(text):
+        return [
+            (child.type, child.attrs)
+            for block in MarkdownIt().parse(text)
+            for child in (block.children or ())
+            if child.type in {"link_open", "image"}
+        ]
+
+    assert parsed_links(rendered) == parsed_links(source)
+    assert '[Manual de uso](manual.md "Open the guide")' in rendered
+    assert "[Guide], [Reference][], [Guía][Guide], ![Cover][]" in rendered
+    assert "https://example.com/docs" in rendered
+
+
+@pytest.mark.parametrize(
+    ("fragment", "error"),
+    [
+        ("Una <b>guía</b>", "fragment 1 contained reserved Markdown"),
+        ("Una\nguía", "fragment 1 contained a line break"),
+    ],
+)
+def test_prose_recovery_rejects_formatting_and_multiline_fragments(fragment, error):
+    slots = MarkdownProseSlots.from_source("[Guide](@@LINK_DESTINATION_0@@)\n")
+    with pytest.raises(ValueError, match=error):
+        slots.render(json.dumps({"1": fragment}))
+
+
+def test_prose_recovery_retains_emphasis_boundaries_for_korean_prose():
+    source = (
+        "This file is _gitignore-d_, keeping secrets safe.\n\n"
+        "**Use your own account**. Then configure HUGGING_FACE_API_KEY and OpenAI.\n\n"
+        "The service returns **base64 (@@INLINE_CODE_0@@)**, not a URL.\n"
+    )
+    slots = MarkdownProseSlots.from_source(source)
+    replacements = {
+        "This file is": "이 파일은",
+        "keeping secrets safe.": "비밀을 안전하게 보호합니다.",
+        "Use your own account": "본인 계정을 사용하세요",
+        "Then configure": "그런 다음",
+        "and OpenAI.": "및 OpenAI를 설정합니다.",
+        "The service returns": "서비스가 반환하는 값은",
+        "not a URL.": "URL이 아닙니다.",
+    }
+    assert "HUGGING_FACE_API_KEY" in slots.layout
+    assert not any(key in slots.fragments.values() for key in ("API", "KEY", "HUGGING"))
+    response = {
+        key: replacements.get(fragment, fragment)
+        for key, fragment in slots.fragments.items()
+    }
+    rendered = slots.render(json.dumps(response, ensure_ascii=False))
+    assert rendered == (
+        "이 파일은 _gitignore-d_, 비밀을 안전하게 보호합니다.\n\n"
+        "**본인 계정을 사용하세요**. 그런 다음 HUGGING_FACE_API_KEY 및 OpenAI를 설정합니다.\n\n"
+        "서비스가 반환하는 값은 **base64 (@@INLINE_CODE_0@@)**, URL이 아닙니다.\n"
+    )
+
+
+def test_prose_recovery_escapes_only_after_markup_would_change():
+    slots = MarkdownProseSlots.from_source(
+        "See [Guide](@@LINK_DESTINATION_0@@) and run @@INLINE_CODE_0@@.\n"
+    )
+    assert slots.render('{"1":"Consulta","2":"Guía","3":"y ejecuta"}') == (
+        "Consulta [Guía](@@LINK_DESTINATION_0@@) y ejecuta @@INLINE_CODE_0@@.\n"
+    )
+    result = slots.render('{"1":"Consulta","2":"**Guía**","3":"y ejecuta"}')
+    assert result == (
+        "Consulta [&#42;&#42;Guía&#42;&#42;](@@LINK_DESTINATION_0@@) "
+        "y ejecuta @@INLINE_CODE_0@@.\n"
+    )
+    inline = MarkdownIt().parse(result)[1].children
+    assert [token.type for token in inline] == [
+        "text",
+        "link_open",
+        "text",
+        "link_close",
+        "text",
+    ]
+    assert inline[2].content == "**Guía**"
+
+
+@pytest.mark.parametrize(
+    "prefix, suffix",
+    [
+        ("", "\nTranslation complete."),
+        ("```json\n", "\n```\nTranslation complete."),
+    ],
+)
+def test_prose_recovery_reads_single_complete_json_object(prefix, suffix):
+    slots = MarkdownProseSlots.from_source("[Guide](@@LINK_DESTINATION_0@@)\n")
+    assert slots.render(prefix + '{"1":"Guía"}' + suffix) == (
+        "[Guía](@@LINK_DESTINATION_0@@)\n"
+    )
+
+
+@pytest.mark.parametrize(
+    "response, error",
+    [
+        ('{"1":"Guía"}\n{"1":"Manual"}', "ambiguous extra JSON"),
+        ('{"1":"Guía"}\n[{"1":"Manual"}]', "ambiguous extra JSON"),
+        ('{"1":"Guía","1":"Manual"}', "Duplicate prose fragment ID"),
+        ('{"2":"Manual"}\nTranslation complete.', "did not preserve all"),
+    ],
+)
+def test_prose_recovery_rejects_ambiguous_or_unexpected_json(response, error):
+    slots = MarkdownProseSlots.from_source("[Guide](@@LINK_DESTINATION_0@@)\n")
+    with pytest.raises(ValueError, match=error):
+        slots.render(response)
 
 
 @pytest.mark.asyncio

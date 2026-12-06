@@ -26,6 +26,7 @@ from co_op_translator.utils.markdown import (
 from co_op_translator.utils.markdown.frontmatter import (
     get_frontmatter_parser,
 )
+from co_op_translator.utils.markdown.recovery import MarkdownProseSlots
 from co_op_translator.config.font_config import FontConfig
 from co_op_translator.config.llm_config.config import LLMConfig
 from co_op_translator.core.llm.markdown_models import MarkdownModelRun
@@ -367,6 +368,11 @@ class MarkdownTranslator(ABC):
         validation_failures = 0
 
         for attempt in range(self.CHUNK_RETRY_ATTEMPTS + 1):
+            preserve_structure = (
+                self._model_run is not None
+                and isinstance(last_validation_error, TranslationIncompleteError)
+                and last_validation_error.protected_placeholder_mismatch
+            )
             try:
                 return await self._translate_chunk_once(
                     chunk,
@@ -378,6 +384,7 @@ class MarkdownTranslator(ABC):
                     index,
                     total,
                     source_line_start,
+                    preserve_structure=preserve_structure,
                 )
             except TranslationContentFilterError:
                 logger.error(
@@ -613,7 +620,7 @@ class MarkdownTranslator(ABC):
         model_run = self._model_run
         if model_run is None or self._recovery_prompt_runner is None:
             raise error
-        if not model_run.reserve_recovery_call():
+        if not model_run.reserve_recovery_call(language_code):
             raise MarkdownRecoveryError(
                 f"Markdown recovery call limit reached for chunk {chunk_label} of "
                 f"'{md_file_path.name}'."
@@ -663,6 +670,10 @@ class MarkdownTranslator(ABC):
                 total,
                 source_line_start,
                 prompt_runner=self._recovery_prompt_runner,
+                preserve_structure=(
+                    isinstance(error, TranslationIncompleteError)
+                    and error.protected_placeholder_mismatch
+                ),
             )
             recovered = translated_prefix + rendered
             if translated_prefix:
@@ -689,58 +700,78 @@ class MarkdownTranslator(ABC):
         source_line_start: int,
         *,
         prompt_runner: PromptRunner | None = None,
+        preserve_structure: bool = False,
     ) -> str:
-        anchored_chunk = self._add_chunk_anchors(chunk, chunk_label)
-        prompt = generate_prompt_template(
-            language_code,
-            language_name,
-            anchored_chunk.text,
-            is_rtl,
-            context=self.context,
-        )
+        slots = MarkdownProseSlots.from_source(chunk) if preserve_structure else None
+        if slots is not None:
+            if not slots.fragments:
+                return chunk
+            prompt = slots.prompt(language_code, language_name, self.context)
+        else:
+            anchored_chunk = self._add_chunk_anchors(chunk, chunk_label)
+            prompt = generate_prompt_template(
+                language_code,
+                language_name,
+                anchored_chunk.text,
+                is_rtl,
+                context=self.context,
+            )
         try:
             run_prompt = self._run_prompt if prompt_runner is None else prompt_runner
             translated = await asyncio.wait_for(
                 run_prompt(prompt, index, total),
                 timeout=self.TRANSLATION_TIMEOUT_SECONDS,
             )
-            try:
-                translated_chunk = self._strip_chunk_anchors(
-                    translated,
-                    anchored_chunk,
-                    md_file_path,
-                    chunk_label,
-                    source_line_start,
-                )
-            except TranslationIncompleteError as exc:
-                if (
-                    exc.terminal_suffix_omission
-                    and exc.translated_prefix is not None
-                    and exc.actual_line_count
-                ):
-                    source_prefix = "".join(
-                        chunk.splitlines(keepends=True)[: exc.actual_line_count]
-                    )
-                    self._validate_protected_placeholders(
-                        source_prefix,
-                        exc.translated_prefix,
+            if slots is not None:
+                try:
+                    translated_chunk = slots.render(translated)
+                except ValueError as exc:
+                    raise TranslationIncompleteError(
+                        f"Markdown translation for chunk {chunk_label} of '{md_file_path.name}' "
+                        f"could not rebuild the protected Markdown layout: {exc}",
+                        protected_placeholder_mismatch=True,
+                    ) from exc
+            else:
+                try:
+                    translated_chunk = self._strip_chunk_anchors(
+                        translated,
+                        anchored_chunk,
                         md_file_path,
                         chunk_label,
                         source_line_start,
                     )
-                    # The prefix is reused verbatim by suffix recovery, so it
-                    # must pass the same script check as a complete chunk.
-                    self._validate_script_quality(
-                        exc.translated_prefix, language_code, md_file_path, chunk_label
-                    )
-                raise
-            self._validate_protected_placeholders(
-                chunk,
-                translated_chunk,
-                md_file_path,
-                chunk_label,
-                source_line_start,
-            )
+                except TranslationIncompleteError as exc:
+                    if (
+                        exc.terminal_suffix_omission
+                        and exc.translated_prefix is not None
+                        and exc.actual_line_count
+                    ):
+                        source_prefix = "".join(
+                            chunk.splitlines(keepends=True)[: exc.actual_line_count]
+                        )
+                        self._validate_protected_placeholders(
+                            source_prefix,
+                            exc.translated_prefix,
+                            md_file_path,
+                            chunk_label,
+                            source_line_start,
+                        )
+                        # The prefix is reused verbatim by suffix recovery, so it
+                        # must pass the same script check as a complete chunk.
+                        self._validate_script_quality(
+                            exc.translated_prefix,
+                            language_code,
+                            md_file_path,
+                            chunk_label,
+                        )
+                    raise
+                self._validate_protected_placeholders(
+                    chunk,
+                    translated_chunk,
+                    md_file_path,
+                    chunk_label,
+                    source_line_start,
+                )
             self._validate_script_quality(
                 translated_chunk, language_code, md_file_path, chunk_label
             )
@@ -1059,8 +1090,12 @@ class MarkdownTranslator(ABC):
 
     @classmethod
     def _line_preserves_protected_placeholders(
-        cls, source_line: str, translated_line: str
+        cls, source_line: str, translated_line: str, *, preserve_order: bool = False
     ) -> bool:
+        if preserve_order and cls.PROTECTED_PLACEHOLDER_RE.findall(
+            source_line
+        ) != cls.PROTECTED_PLACEHOLDER_RE.findall(translated_line):
+            return False
         return cls._structural_placeholders(
             source_line
         ) == cls._structural_placeholders(
@@ -1132,6 +1167,18 @@ class MarkdownTranslator(ABC):
         source_line_start: int,
     ) -> None:
         """Reject unsafe loss, duplication, movement, or structural reordering."""
+        preserve_order = self._model_run is not None
+        if preserve_order:
+            _, source_code = replace_code_blocks(source_chunk)
+            _, translated_code = replace_code_blocks(translated_chunk)
+            if source_code != translated_code:
+                raise TranslationIncompleteError(
+                    f"Markdown translation for chunk {chunk_label} of "
+                    f"'{md_file_path.name}' changed Markdown code outside the "
+                    "protected placeholders.",
+                    protected_placeholder_mismatch=True,
+                )
+
         expected = self.PROTECTED_PLACEHOLDER_RE.findall(source_chunk)
         actual = self.PROTECTED_PLACEHOLDER_RE.findall(translated_chunk)
         if not expected and not actual:
@@ -1140,12 +1187,6 @@ class MarkdownTranslator(ABC):
         source_lines = source_chunk.splitlines()
         translated_lines = translated_chunk.splitlines()
         line_count_matches = len(source_lines) == len(translated_lines)
-        if line_count_matches and all(
-            self._line_preserves_protected_placeholders(source_line, translated_line)
-            for source_line, translated_line in zip(source_lines, translated_lines)
-        ):
-            return
-
         first_unsafe_line = next(
             (
                 index + 1
@@ -1153,12 +1194,14 @@ class MarkdownTranslator(ABC):
                     zip(source_lines, translated_lines)
                 )
                 if not self._line_preserves_protected_placeholders(
-                    source_line, translated_line
+                    source_line, translated_line, preserve_order=preserve_order
                 )
             ),
             None,
         )
-        if first_unsafe_line is None and not line_count_matches:
+        if first_unsafe_line is None:
+            if line_count_matches:
+                return
             first_unsafe_line = min(len(source_lines), len(translated_lines)) + 1
 
         first_missing_line = first_unsafe_line

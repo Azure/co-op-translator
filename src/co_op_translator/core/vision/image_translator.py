@@ -504,22 +504,24 @@ class ImageTranslator(ABC):
         Raises:
             ValueError: If Azure AI Service is not properly configured
         """
-        try:
-            from co_op_translator.config.vision_config.config import VisionConfig
+        from co_op_translator.config.vision_config.config import VisionConfig
 
-            provider = VisionConfig.get_available_provider()
-
-            if provider == VisionProvider.AZURE_COMPUTER_VISION:
-                from co_op_translator.core.vision.providers.azure.image_translator import (
-                    AzureImageTranslator,
-                )
-
-                return AzureImageTranslator(default_output_dir, root_dir)
-
-        except (ImportError, ValueError) as e:
-            logger.warning(f"Azure AI Service is not properly configured: {e}")
+        provider = VisionConfig.get_available_provider()
+        if provider is None:
             raise ValueError(
                 "Image translation is not configured: Missing required environment variables "
                 "(AZURE_AI_SERVICE_API_KEY, AZURE_AI_SERVICE_ENDPOINT). "
                 "Please check your .env file and ensure your Azure AI service credentials are set correctly."
             )
+        if provider == VisionProvider.AZURE_DOCUMENT_INTELLIGENCE:
+            from co_op_translator.core.vision.providers.azure.document_intelligence import (
+                DocumentIntelligenceImageTranslator,
+            )
+
+            return DocumentIntelligenceImageTranslator(default_output_dir, root_dir)
+
+        from co_op_translator.core.vision.providers.azure.image_translator import (
+            AzureImageTranslator,
+        )
+
+        return AzureImageTranslator(default_output_dir, root_dir)

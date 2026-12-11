@@ -105,6 +105,7 @@ At least one LLM provider must be configured. For image translation, Azure AI Se
   - `OPENAI_BASE_URL` (optional; defaults to `https://api.openai.com/v1`)
 
 - Azure AI Service for image text extraction (required when using `-img`):
+  - `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` selects Document Intelligence Read (`2024-11-30`). Omit it or use `azure_computer_vision` for legacy Image Analysis.
   - `AZURE_AI_SERVICE_API_KEY` (preferred) or legacy `AZURE_SUBSCRIPTION_KEY`
   - `AZURE_AI_SERVICE_ENDPOINT`
 

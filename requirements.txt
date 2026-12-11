@@ -233,6 +233,9 @@ az-ai-healthcheck[vision]==0.1.7 ; python_version >= "3.11" and python_version <
 azure-ai-agents==1.2.0b6 ; python_version >= "3.11" and python_version < "3.15" \
     --hash=sha256:ce23ad8fb9791118905be1ec8eae5c907cca2e536a455f1d3b830062c72cf2a7 \
     --hash=sha256:d3c10848c3b19dec98a292f8c10cee4ba4aac1050d4faabf9c2e2456b727f528
+azure-ai-documentintelligence==1.0.2 ; python_version >= "3.11" and python_version < "3.15" \
+    --hash=sha256:4d75a2513f2839365ebabc0e0e1772f5601b3a8c9a71e75da12440da13b63484 \
+    --hash=sha256:e1fb446abbdeccc9759d897898a0fe13141ed29f9ad11fc705f951925822ed59
 azure-ai-projects==2.4.0 ; python_version >= "3.11" and python_version < "3.15" \
     --hash=sha256:121154f70cf7de350a38a75e1da710f4e98b7d8114bc3b1ea25124469e34186f \
     --hash=sha256:d9a9504b3a498d7300d23411f09d49096e2a184473250d6070093828b7b67e49

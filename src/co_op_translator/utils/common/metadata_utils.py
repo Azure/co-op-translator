@@ -443,6 +443,7 @@ def save_image_metadata(
         image_dir: Base directory for translated images (not used, kept for compatibility)
     """
     metadata = create_image_metadata(original_file, language_code, root_dir)
+    metadata["status"] = "succeeded"
 
     # Get the language directory (parent of the image file)
     # Structure: translated_images/<lang>/<filename>
@@ -568,6 +569,10 @@ def is_image_up_to_date(
             return False
 
         stored_metadata = read_image_metadata(translated_path)
+        # Legacy metadata may describe an original copied after a failed attempt.
+        # Reprocess it once rather than treating that fallback as a translation.
+        if stored_metadata.get("status") != "succeeded":
+            return False
         stored_hash = stored_metadata.get("original_hash")
 
         if not stored_hash:

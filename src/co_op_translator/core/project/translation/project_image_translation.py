@@ -5,8 +5,6 @@ import logging
 import os
 from pathlib import Path
 
-from PIL import Image
-
 from co_op_translator.utils.common.file_utils import (
     delete_translated_images_by_language_code,
     generate_translated_filename,
@@ -15,6 +13,7 @@ from co_op_translator.utils.common.file_utils import (
 from co_op_translator.utils.common.metadata_utils import (
     is_image_up_to_date,
     save_image_metadata,
+    remove_image_metadata,
 )
 from co_op_translator.utils.vision.image_utils import save_optimized_image
 
@@ -27,21 +26,6 @@ class ProjectImageTranslationMixin:
             image_path, language_code, self.root_dir
         )
         return Path(self.image_dir) / language_code / translated_filename
-
-    def _save_original_image_translation(
-        self, image_path: Path, translated_path: Path, language_code: str
-    ) -> str:
-        translated_path.parent.mkdir(parents=True, exist_ok=True)
-        original_image = Image.open(image_path)
-        save_optimized_image(original_image, translated_path)
-        save_image_metadata(
-            translated_path,
-            image_path,
-            language_code,
-            self.root_dir,
-            image_dir=Path(self.image_dir),
-        )
-        return str(translated_path)
 
     async def translate_image(
         self, image_path: Path, language_code: str, fast_mode: bool = False
@@ -112,16 +96,9 @@ class ProjectImageTranslationMixin:
             return str(translated_image_path)
         except Exception as e:
             logger.error(f"Failed to translate image {image_path}: {e}", exc_info=True)
-            try:
-                return self._save_original_image_translation(
-                    image_path, translated_image_path, language_code
-                )
-            except Exception:
-                logger.error(
-                    f"Failed to save fallback image translation for {image_path}",
-                    exc_info=True,
-                )
-                return str(image_path)
+            # Keep any previous output, but never cache a failed attempt as current.
+            remove_image_metadata(translated_image_path)
+            return str(image_path)
 
     async def translate_all_image_files(
         self, update: bool = False, fast_mode: bool = False
@@ -195,12 +172,12 @@ class ProjectImageTranslationMixin:
             modified_count = sum(
                 1
                 for (file_path, _lang_code), result in zip(task_info, results)
-                if result != file_path
+                if isinstance(result, str) and result != file_path
             )
             errors = [
                 f"Failed to translate image file: {file_path} (lang: {lang_code})"
                 for (file_path, lang_code), result in zip(task_info, results)
-                if result == file_path
+                if not isinstance(result, str) or result == file_path
             ]
         else:
             logger.warning("No image files found for translation.")

@@ -37,7 +37,7 @@ Choose the translation mode your MCP client will use:
 
 | Mode | Use this for | Credentials |
 | --- | --- | --- |
-| Provider-backed | Co-op Translator calls `translate_markdown_content`, `translate_notebook_content`, `translate_image_content`, or `run_translation`. | Translation requires Azure OpenAI, OpenAI, or Anthropic. Image translation also requires Azure AI Vision. |
+| Provider-backed | Co-op Translator calls `translate_markdown_content`, `translate_notebook_content`, `translate_image_content`, or `run_translation`. | Translation requires Azure OpenAI, OpenAI, or Anthropic. Image translation also requires an image provider. |
 | Agent-assisted | The MCP host agent translates chunks returned by `start_markdown_agent_translation` or `start_notebook_agent_translation`. | No Co-op Translator LLM provider credentials are required for Markdown or notebook chunks. Image translation is not covered by agent-assisted mode yet. |
 
 If you are starting with Markdown or notebook translation inside an agent such as Codex or Claude Code, start with agent-assisted mode. Use provider-backed mode when you want Co-op Translator itself to call your configured providers, when you are translating images, or when you are running repository-level translation like the CLI.
@@ -61,15 +61,16 @@ ANTHROPIC_API_KEY="..."
 ANTHROPIC_MODEL="claude-..."
 ```
 
-Provider-backed image translation additionally needs:
+Images default to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). To use separate OCR instead, configure Document Intelligence Read as follows.
 
 ```bash
+CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"
 AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 ```
 
 !!! note
-    Agent-assisted mode currently covers Markdown and notebook Markdown cells. Image translation still uses the provider-backed image pipeline and requires Azure AI Vision for OCR and layout-aware rendering.
+    Agent-assisted mode currently covers Markdown and notebook Markdown cells. Image translation still uses the provider-backed image pipeline with the selected image provider.
 
 ## Step 2: Configure Your MCP Client
 
@@ -395,7 +396,7 @@ Preview repository translation:
 | The MCP client cannot find `co-op-translator-mcp`. | Use the absolute Python executable path and `["-m", "co_op_translator.mcp.server"]` source checkout configuration. |
 | The server is listed but translation fails. | Call `get_configuration_status` and confirm an LLM provider is available. |
 | You want Markdown or notebook translation without provider credentials. | Use `start_markdown_agent_translation` / `finish_markdown_agent_translation` or the notebook equivalents so the host agent translates the chunks. |
-| Image translation fails. | Confirm Azure AI Vision variables are set and call `get_configuration_status`. |
+| Image translation fails. | Check the selected image provider credentials and call `get_configuration_status`. |
 | Repository translation does not write files. | Set `dry_run=false` and `confirm_write=true` only after explicit user approval. |
 | Changes to client config do not appear. | Restart or reload the MCP client. |
 

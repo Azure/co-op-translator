@@ -178,7 +178,7 @@ translation workers.
 | `--migrate-language-folders` | No | Rename legacy alias folders, such as `cn` or `tw`, to canonical BCP 47 folders. |
 | `--dry-run` | No | Preview language folder migration and translation estimates without writing files. |
 
-If no type flag is provided, `translate` processes Markdown, notebooks, and images. Image translation requires Azure AI Vision configuration.
+If no type flag is provided, `translate` processes Markdown, notebooks, and images. Images default to GPT-6.1 Terra on Azure OpenAI. [Configure Terra or select separate OCR](azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
 ## evaluate
 
@@ -426,9 +426,10 @@ ANTHROPIC_API_KEY="..."
 ANTHROPIC_MODEL="claude-..."
 ```
 
-Image translation additionally requires Azure AI Vision:
+Images default to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). To use separate OCR instead, configure Document Intelligence Read as follows.
 
 ```bash
+CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"
 AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 ```

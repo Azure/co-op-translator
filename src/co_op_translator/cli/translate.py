@@ -103,7 +103,14 @@ ReadmeTranslator = None
     is_flag=True,
     help="Update translations by deleting and recreating them (Warning: Existing translations will be lost).",
 )
-@click.option("--images", "-img", is_flag=True, help="Only translate image files.")
+@click.option(
+    "--images",
+    "-img",
+    is_flag=True,
+    help="Only translate image files. Select the provider with CO_OP_TRANSLATOR_VISION_PROVIDER. "
+    "Default: GPT-6.1 Terra (azure_openai). Optional: azure_document_intelligence. "
+    "Deprecated: azure_computer_vision (retires September 25, 2028).",
+)
 @click.option("--markdown", "-md", is_flag=True, help="Only translate markdown files.")
 @click.option("--notebook", "-nb", is_flag=True, help="Only translate notebook files.")
 @click.option(
@@ -341,9 +348,8 @@ def translate_command(
             cv_available = VisionConfig.check_configuration()
             if not cv_available:
                 raise CliExitError(
-                    "Image translation is enabled but Azure AI Service is not configured.\n"
-                    "Please add AZURE_AI_SERVICE_API_KEY to your environment variables or use --markdown and/or --notebook flags to exclude images.\n"
-                    "See the .env.template file for required variables.",
+                    VisionConfig.missing_credentials_message()
+                    + " See .env.template for required variables.",
                     EXIT_CONFIGURATION,
                 )
 
@@ -380,7 +386,7 @@ def translate_command(
         # If images are selected, validate Vision connectivity as well
         if not dry_run and "images" in translation_types:
             # Vision health check; raises on failure
-            VisionConfig.validate_connectivity()
+            VisionConfig.validate_connectivity(on_warning=reporter.warning)
             logger.info("Vision health check passed.")
             reporter.success("Vision health check passed.")
 

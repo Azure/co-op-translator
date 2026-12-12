@@ -23,7 +23,7 @@ inputs:
     required: false
     default: "false"
   images:
-    description: "Translate image text. Requires Azure AI Vision credentials."
+    description: "Translate image text with GPT-6.1 Terra on Azure OpenAI by default. CO_OP_TRANSLATOR_VISION_PROVIDER also supports azure_document_intelligence and deprecated azure_computer_vision."
     required: false
     default: "false"
   readme-only:

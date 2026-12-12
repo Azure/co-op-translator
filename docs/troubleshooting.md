@@ -32,19 +32,15 @@ Fix:
 
 See [Configuration](configuration.md).
 
-### Image Translation Without Azure AI Vision
+### Image Analysis retirement warning
 
-Error:
+The warning means image translation is using Azure Vision Image Analysis 4.0. Microsoft will retire it on September 25, 2028. Existing calls can continue until retirement. [Choose a replacement](azure-ai-setup.md#migrate-from-azure-vision-image-analysis) in your local environment and CI workflows.
 
-```text
-Image translation requested but Azure AI Service is not configured.
-```
+### Missing image provider credentials
 
-Fix:
-
-- Add `AZURE_AI_SERVICE_API_KEY`.
-- Add `AZURE_AI_SERVICE_ENDPOINT`.
-- Or run a text-only command such as `translate -l "ko" -md`.
+- For Document Intelligence Read, set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence`, `AZURE_AI_SERVICE_API_KEY` and `AZURE_AI_SERVICE_ENDPOINT`.
+- For the default GPT-6.1 Terra provider, check the Azure OpenAI credentials and deployment. If the deployment is missing, verify `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME` on the configured resource.
+- To translate only text, use `-md`, `-nb` or both.
 
 ### Invalid Key or Endpoint
 
@@ -53,7 +49,7 @@ Symptoms can include `401`, redacted permission errors, or endpoint access error
 Fix:
 
 - Confirm the key belongs to the same Azure resource as the endpoint.
-- Confirm the resource supports Vision when using `-img`.
+- Confirm the resource supports the selected image provider when using `-img`.
 - Confirm Azure OpenAI deployment name and API version match your deployment.
 - Run with debug logs: `translate -l "ko" -md -d -s`.
 

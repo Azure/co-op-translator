@@ -725,7 +725,7 @@ The `policy` argument may be a dictionary with these fields:
 | `root_dir` | `str` | `"."` | Project root for a single translation target. Ignored when `root_dirs` or `groups` are supplied. |
 | `source` | `str \| Path \| None` | `None` | Alias for `root_dir` for a single translation target. |
 | `update` | `bool` | `False` | Delete and recreate existing translations for the selected languages. |
-| `images` | `bool` | `False` | Include image translation. Requires Azure AI Vision configuration. |
+| `images` | `bool` | `False` | Include image translation with the [configured provider](configuration.md#azure-ai-vision). |
 | `markdown` | `bool` | `False` | Include Markdown translation. |
 | `notebook` | `bool` | `False` | Include Jupyter notebook translation. |
 | `debug` | `bool` | `False` | Enable debug logging. |
@@ -789,7 +789,7 @@ linguistic correctness or style quality.
 Provider-backed translation APIs require provider configuration before translating:
 
 - Markdown and notebook translation require an LLM provider. Configure Azure OpenAI, OpenAI, or Anthropic.
-- Image translation requires Azure AI Vision in addition to the LLM provider.
+- Image translation uses the [configured image provider](configuration.md#azure-ai-vision).
 - `run_translation` runs lightweight connectivity checks before project translation begins.
 - Agent-assisted `start_*_agent_translation` and `finish_*_agent_translation` APIs do not call Co-op Translator LLM providers. The host application or MCP agent translates the prepared chunks.
 - `rewrite_markdown_paths`, `rewrite_notebook_paths`, and `run_review` are deterministic and do not require provider credentials.
@@ -820,9 +820,10 @@ ANTHROPIC_MODEL="claude-..."
 
 `ANTHROPIC_BASE_URL` and `ANTHROPIC_MAX_TOKENS` are optional. Microsoft Agent Framework is the default model client for all providers starting with Co-op Translator 0.22.0. Semantic Kernel can still be selected temporarily with `CO_OP_TRANSLATOR_MODEL_CLIENT="semantic-kernel"`, but doing so emits a deprecation warning; see [configuration](configuration.md#model-client-backend) for the staged removal plan.
 
-Required Azure AI Vision variables for image translation:
+Images default to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). To use separate OCR instead, configure Document Intelligence Read as follows.
 
 ```bash
+CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"
 AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 ```
@@ -878,4 +879,4 @@ The following classes are useful for maintainers, but are not exported as the pa
 | `LanguageFolderMigrator` | `co_op_translator.core.project.language_migrator` | Detects legacy alias language folders and prepares canonical BCP 47 folder migration plans. |
 | `Config` | `co_op_translator.config.base_config` | Loads `.env` files and checks whether required LLM and optional Vision providers are configured. |
 | `LLMConfig` | `co_op_translator.config.llm_config.config` | Auto-detects Azure OpenAI, OpenAI, or Anthropic, validates required environment variables, and runs provider connectivity checks. |
-| `VisionConfig` | `co_op_translator.config.vision_config.config` | Detects Azure AI Vision configuration and runs connectivity checks for image translation. |
+| `VisionConfig` | `co_op_translator.config.vision_config.config` | Detects the selected image provider and runs connectivity checks for image translation. |

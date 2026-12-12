@@ -1,6 +1,6 @@
 import os
 import pytest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from co_op_translator.config.base_config import Config
 from co_op_translator.config.llm_config.config import LLMConfig
@@ -43,6 +43,28 @@ def vision_env_vars():
     }
 
 
+def test_legacy_vision_warns_once_even_with_fallback(vision_env_vars):
+    env = {**vision_env_vars, **{f"{k}_1": v for k, v in vision_env_vars.items()}}
+    env["CO_OP_TRANSLATOR_VISION_PROVIDER"] = "azure_computer_vision"
+    notices = []
+    with (
+        patch.dict(os.environ, env, clear=True),
+        patch(
+            "co_op_translator.config.vision_config.config.check_azure_ai_vision"
+        ) as probe,
+        patch(
+            "co_op_translator.utils.common.env_set_utils._preferred_env_set_index", {}
+        ),
+    ):
+        probe.side_effect = [TimeoutError(), Mock(ok=True)]
+        assert VisionConfig.validate_connectivity(on_warning=notices.append)
+        assert probe.call_count == 2
+    assert len(notices) == 1
+    assert "Image Analysis 4.0" in notices[0]
+    assert "September 25, 2028" in notices[0]
+    assert "CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence" in notices[0]
+
+
 def test_config_with_azure_openai_and_vision(azure_openai_env_vars, vision_env_vars):
     """Test configuration with Azure OpenAI and Vision services"""
     with patch.dict(
@@ -58,6 +80,11 @@ def test_config_with_openai_and_vision(openai_env_vars, vision_env_vars):
     with patch.dict(os.environ, {**openai_env_vars, **vision_env_vars}, clear=True):
         Config.check_configuration()
         assert LLMConfig.get_available_provider() is not None
+        assert VisionConfig.check_configuration() is False
+        assert (
+            "azure_document_intelligence" in VisionConfig.missing_credentials_message()
+        )
+        os.environ["CO_OP_TRANSLATOR_VISION_PROVIDER"] = "azure_document_intelligence"
         assert VisionConfig.check_configuration() is True
 
 
@@ -66,7 +93,7 @@ def test_config_with_azure_openai_only(azure_openai_env_vars):
     with patch.dict(os.environ, azure_openai_env_vars, clear=True):
         Config.check_configuration()
         assert LLMConfig.get_available_provider() is not None
-        assert VisionConfig.check_configuration() is False
+        assert VisionConfig.check_configuration() is True
 
 
 def test_config_with_openai_only(openai_env_vars):

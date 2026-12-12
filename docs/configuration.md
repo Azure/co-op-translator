@@ -1,6 +1,6 @@
 # Configuration
 
-Co-op Translator requires one language model provider. Image translation additionally requires Azure AI Vision.
+Co-op Translator requires one language model provider. Image translation also needs an [image provider](#azure-ai-vision).
 
 Configuration is read from environment variables. For local projects, place them in a `.env` file at the project root.
 
@@ -107,12 +107,17 @@ Leave `ANTHROPIC_BASE_URL` unset for the Anthropic API. Set it only when using a
 
 ## Azure AI Vision
 
-Image translation requires Azure AI Vision so the tool can extract text from images before the configured language model translates it. Anthropic can translate the extracted text just like Azure OpenAI or OpenAI.
+Image translation defaults to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). It uses the Terra chat deployment or, for a different text model, the deployment named `gpt-6.1-terra`. Set `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME` for a custom deployment. Separate OCR keys do not change the default.
+
+For separate OCR, configure Document Intelligence Read alongside your existing text provider (Azure OpenAI, OpenAI or Anthropic).
 
 ```bash
+CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"
 AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 ```
+
+The legacy provider requires `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_computer_vision`. Microsoft will retire Image Analysis 4.0 on **September 25, 2028**. [Review the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
 If image translation is selected with `-img`, `images=True`, or no content-type filter, the tool validates Vision configuration before translation starts.
 

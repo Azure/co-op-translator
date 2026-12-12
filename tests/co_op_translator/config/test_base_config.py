@@ -1,6 +1,6 @@
 import os
 import pytest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from co_op_translator.config.base_config import Config
 from co_op_translator.config.llm_config.config import LLMConfig
@@ -41,6 +41,30 @@ def vision_env_vars():
         "AZURE_AI_SERVICE_API_KEY": "fake_ai_service_key",
         "AZURE_AI_SERVICE_ENDPOINT": "https://fake-ai-service-endpoint.com",
     }
+
+
+@pytest.mark.parametrize("selector", [None, "azure_computer_vision"])
+def test_legacy_vision_warns_once_even_with_fallback(vision_env_vars, selector):
+    env = {**vision_env_vars, **{f"{k}_1": v for k, v in vision_env_vars.items()}}
+    if selector is not None:
+        env["CO_OP_TRANSLATOR_VISION_PROVIDER"] = selector
+    notices = []
+    with (
+        patch.dict(os.environ, env, clear=True),
+        patch(
+            "co_op_translator.config.vision_config.config.check_azure_ai_vision"
+        ) as probe,
+        patch(
+            "co_op_translator.utils.common.env_set_utils._preferred_env_set_index", {}
+        ),
+    ):
+        probe.side_effect = [TimeoutError(), Mock(ok=True)]
+        assert VisionConfig.validate_connectivity(on_warning=notices.append)
+        assert probe.call_count == 2
+    assert len(notices) == 1
+    assert "Image Analysis 4.0" in notices[0]
+    assert "September 25, 2028" in notices[0]
+    assert "CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence" in notices[0]
 
 
 def test_config_with_azure_openai_and_vision(azure_openai_env_vars, vision_env_vars):

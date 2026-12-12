@@ -430,7 +430,7 @@ def _run_translation_impl(
             reporter.success("LLM health check passed.")
 
         if not dry_run and "images" in translation_types:
-            VisionConfig.validate_connectivity()
+            VisionConfig.validate_connectivity(on_warning=reporter.warning)
             logger.info("Vision health check passed.")
             reporter.success("Vision health check passed.")
 

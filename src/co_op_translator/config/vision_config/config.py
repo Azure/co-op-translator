@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 import logging
 import os
 from co_op_translator.config.llm_config.azure_openai import AzureOpenAIConfig
@@ -113,7 +113,9 @@ class VisionConfig:
         return VisionConfig.get_available_provider() is not None
 
     @staticmethod
-    def validate_connectivity() -> bool:
+    def validate_connectivity(
+        *, on_warning: Callable[[str], None] | None = None
+    ) -> bool:
         """
         Validate the selected vision provider using a small in-memory image.
         """
@@ -128,6 +130,15 @@ class VisionConfig:
 
             check_azure_openai_image()
             return True
+
+        if provider == VisionProvider.AZURE_COMPUTER_VISION and on_warning is not None:
+            on_warning(
+                "Azure Vision Image Analysis 4.0 (azure_computer_vision) is deprecated "
+                "and will retire on September 25, 2028. Before then, configure "
+                "Document Intelligence Read and set "
+                "CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence. "
+                "See https://azure.github.io/co-op-translator/azure-ai-setup/"
+            )
 
         env_sets = AzureAIVisionConfig.get_env_sets()
         if not env_sets:

@@ -30,7 +30,7 @@ co-op-review -l "ko"
 migrate-links -l "ko" --dry-run
 ```
 
-This example translates Markdown and notebooks. Add `-img` only after configuring [Azure AI Vision](configuration.md#azure-ai-vision). For a Markdown-only first run, follow [Your first translation](first-translation.md).
+This example translates Markdown and notebooks. Add `-img` only after configuring [an image provider](configuration.md#azure-ai-vision). For a Markdown-only first run, follow [Your first translation](first-translation.md).
 
 Good fits:
 

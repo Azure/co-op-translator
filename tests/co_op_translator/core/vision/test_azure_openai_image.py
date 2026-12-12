@@ -56,7 +56,9 @@ def test_opt_in_does_not_require_ocr_credentials(client, monkeypatch):
     with patch(
         "co_op_translator.config.vision_config.config.check_azure_ai_vision"
     ) as legacy:
-        assert VisionConfig.validate_connectivity()
+        warning = Mock()
+        assert VisionConfig.validate_connectivity(on_warning=warning) is True
+        warning.assert_not_called()
         legacy.assert_not_called()
     client.return_value.chat.completions.create.assert_called_once()
     monkeypatch.setattr(AzureOpenAIConfig, "get_active_env_set", lambda: None)

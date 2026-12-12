@@ -99,7 +99,9 @@ def test_document_provider_factory_and_service_check(document_env):
             "co_op_translator.config.vision_config.config.check_azure_ai_vision"
         ) as legacy,
     ):
-        assert VisionConfig.validate_connectivity() is True
+        warning = Mock()
+        assert VisionConfig.validate_connectivity(on_warning=warning) is True
+        warning.assert_not_called()
     probe.assert_called_once()
     legacy.assert_not_called()
 

@@ -30,10 +30,10 @@ Text translation requires one language model provider:
 - OpenAI: `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL_ID`, plus optional `OPENAI_ORG_ID` and `OPENAI_BASE_URL`
 - Anthropic: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, plus optional `ANTHROPIC_BASE_URL`
 
-Image translation additionally requires Azure AI Vision:
+For image translation, set `CO_OP_TRANSLATOR_VISION_PROVIDER` in the translation step's `env`. Leaving it unset selects deprecated Azure Vision Image Analysis 4.0, which retires on September 25, 2028. [Check the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
-- `AZURE_AI_SERVICE_API_KEY`
-- `AZURE_AI_SERVICE_ENDPOINT`
+- `azure_document_intelligence` uses `AZURE_AI_SERVICE_API_KEY` and `AZURE_AI_SERVICE_ENDPOINT` secrets alongside your text provider.
+- `azure_openai` (experimental) uses the Azure OpenAI secrets above with a compatible image-capable deployment.
 
 See [Configuration](configuration.md) and [Azure AI Setup](azure-ai-setup.md) for local configuration details.
 
@@ -152,7 +152,7 @@ Change `TARGET_LANGUAGES` to the languages your project needs. The review uses t
 
 ### Optional: notebooks and images
 
-For notebooks, add `-nb` to the translation command and set `notebook=True` in the review step. For image text, configure the two [Azure AI Vision secrets](#prerequisites), pass them in the translation step's `env`, add `-img` to the command, and add `translated_images/` to the PR step's `add-paths`. Review translated images visually; the deterministic review does not certify image text or linguistic accuracy.
+For notebooks, add `-nb` to the translation command and set `notebook=True` in the review step. For image text, pass the [provider selector and required secrets](#prerequisites) in the translation step's `env`, add `-img` to the command, and add `translated_images/` to the PR step's `add-paths`. Review translated images visually; the deterministic review does not certify image text or linguistic accuracy.
 
 ## GitHub App Setup
 

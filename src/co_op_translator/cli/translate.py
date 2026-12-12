@@ -107,7 +107,8 @@ ReadmeTranslator = None
     "--images",
     "-img",
     is_flag=True,
-    help="Only translate image files. Select the provider with CO_OP_TRANSLATOR_VISION_PROVIDER.",
+    help="Only translate image files. Select the provider with CO_OP_TRANSLATOR_VISION_PROVIDER. "
+    "The default azure_computer_vision provider uses Image Analysis 4.0, which retires on September 25, 2028.",
 )
 @click.option("--markdown", "-md", is_flag=True, help="Only translate markdown files.")
 @click.option("--notebook", "-nb", is_flag=True, help="Only translate notebook files.")
@@ -384,7 +385,7 @@ def translate_command(
         # If images are selected, validate Vision connectivity as well
         if not dry_run and "images" in translation_types:
             # Vision health check; raises on failure
-            VisionConfig.validate_connectivity()
+            VisionConfig.validate_connectivity(on_warning=reporter.warning)
             logger.info("Vision health check passed.")
             reporter.success("Vision health check passed.")
 

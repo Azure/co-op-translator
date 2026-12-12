@@ -103,8 +103,7 @@ Agent-assisted translation still consumes the host agent's model usage.
 Repository batches use the configured provider's billing and quota. Review and
 dry runs make no translation model calls, although asking an agent to run them
 still uses that agent's allowance.
-Image text translation uses the provider pipeline and also needs Azure AI
-Vision. See the [API](api.md) and [MCP examples](mcp.md) for the exact contracts.
+Image text translation uses the [configured image provider](configuration.md#azure-ai-vision). See the [API](api.md) and [MCP examples](mcp.md) for the exact contracts.
 
 Normal synchronization retranslates stale files and can overwrite accepted
 human wording. Review the diff. Integrations that preserve accepted edits can

@@ -96,7 +96,7 @@ The high-level project translation flow is:
 
 1. Parse CLI arguments or API parameters.
 2. Validate LLM configuration with `LLMConfig`.
-3. Validate Azure AI Vision when image translation is selected.
+3. Validate the configured image provider when image translation is selected.
 4. Normalize language codes.
 5. Detect legacy language folder aliases.
 6. Estimate translation volume.

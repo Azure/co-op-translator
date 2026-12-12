@@ -2,11 +2,27 @@
 
 Use this guide to configure Azure OpenAI for text and image translation or add a separate OCR service.
 
+## Migrate from Azure Vision Image Analysis
+
+!!! warning "Azure Vision Image Analysis 4.0 retires on September 25, 2028"
+    Microsoft has [deprecated Image Analysis 4.0](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis). Requests to this API will fail after retirement. Co-op Translator still selects it for image translation if `CO_OP_TRANSLATOR_VISION_PROVIDER` is unset or set to `azure_computer_vision`.
+
+This affects `translate -img`, runs with no content-type flags (which include images), and API workflows that translate images with this provider. Text-only runs and the other image providers are unaffected.
+
+Choose one of these options in your project's `.env` file or the translation step's `env` in GitHub Actions.
+
+| Provider | Set `CO_OP_TRANSLATOR_VISION_PROVIDER` to | What to check |
+| --- | --- | --- |
+| [Document Intelligence Read](#configure-separate-image-ocr) | `azure_document_intelligence` | Keep your text model. Verify that the resource behind `AZURE_AI_SERVICE_ENDPOINT` supports Read and that the key belongs to that resource. |
+| [Azure OpenAI (experimental)](#translate-images-with-azure-openai-experimental) | `azure_openai` | Use a compatible deployment such as GPT-6.1 Terra and its `AZURE_OPENAI_*` credentials. You can omit the separate OCR key and endpoint. |
+
+Microsoft's [OCR migration guide](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options) lists Document Intelligence as an alternative. Test the new provider with a fresh image before switching a full workflow. Existing translations can be reused from the cache.
+
 ## Prerequisites
 
 - An Azure subscription.
 - Permission to create or use Azure AI resources and model deployments.
-- A project in Azure AI Foundry or equivalent access to Azure OpenAI and Azure AI Vision resources.
+- Access to the Azure resources required by your chosen provider.
 
 ## Create an Azure AI Project
 
@@ -54,7 +70,7 @@ For new image translation setups, use **Document Intelligence Read** with API ve
 
 Source PNG, JPEG, and WebP images are normalized to PNG for OCR without changing the renderer's pixel grid. As with the existing renderer, only the first frame of an animated image is translated.
 
-Omit the selector, or set it to `azure_computer_vision`, to retain existing Azure Vision Image Analysis behavior. These services are checked independently: selecting Document Intelligence probes Read, not Image Analysis. Microsoft lists [Document Intelligence as the OCR migration option](https://learn.microsoft.com/azure/ai-services/computer-vision/migration-options) before Image Analysis retires on September 25, 2028.
+Selecting Document Intelligence checks connectivity to Read directly.
 
 In your Azure AI project, find the Azure AI Services key and endpoint.
 

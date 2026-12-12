@@ -23,7 +23,7 @@ inputs:
     required: false
     default: "false"
   images:
-    description: "Translate image text. Requires Azure AI Vision credentials."
+    description: "Translate image text with the provider selected by CO_OP_TRANSLATOR_VISION_PROVIDER. The default Image Analysis 4.0 API retires on September 25, 2028."
     required: false
     default: "false"
   readme-only:

@@ -1,5 +1,5 @@
 site_name: Co-op Translator
-site_description: Keep repository translations current with Azure OpenAI, OpenAI, or Anthropic. Translate and review Markdown and notebooks; use Azure AI Vision for image text.
+site_description: Keep repository translations current with Azure OpenAI, OpenAI, or Anthropic. Translate and review Markdown and notebooks; choose an image provider for text in images.
 site_url: https://azure.github.io/co-op-translator/
 repo_url: https://github.com/Azure/co-op-translator
 repo_name: Azure/co-op-translator

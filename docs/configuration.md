@@ -1,6 +1,6 @@
 # Configuration
 
-Co-op Translator requires one language model provider. Image translation additionally requires Azure AI Vision.
+Co-op Translator requires one language model provider. Image translation also needs an [image provider](#azure-ai-vision).
 
 Configuration is read from environment variables. For local projects, place them in a `.env` file at the project root.
 
@@ -107,12 +107,17 @@ Leave `ANTHROPIC_BASE_URL` unset for the Anthropic API. Set it only when using a
 
 ## Azure AI Vision
 
-Image translation requires Azure AI Vision so the tool can extract text from images before the configured language model translates it. Anthropic can translate the extracted text just like Azure OpenAI or OpenAI.
+The default `azure_computer_vision` provider uses deprecated Azure Vision Image Analysis 4.0. Microsoft will retire this API on **September 25, 2028**. [Migrate your image configuration](azure-ai-setup.md#migrate-from-azure-vision-image-analysis) before then, including workflows that leave `CO_OP_TRANSLATOR_VISION_PROVIDER` unset.
+
+For separate OCR, configure Document Intelligence Read alongside your existing text provider (Azure OpenAI, OpenAI or Anthropic).
 
 ```bash
+CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"
 AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 ```
+
+For the experimental Azure OpenAI option, set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_openai` and use a [compatible deployment](azure-ai-setup.md#translate-images-with-azure-openai-experimental). This option uses only Azure OpenAI credentials.
 
 If image translation is selected with `-img`, `images=True`, or no content-type filter, the tool validates Vision configuration before translation starts.
 

@@ -55,6 +55,15 @@ def _parse_regions(content, width, height):
     return boxes, translations
 
 
+def _image_deployment(env):
+    """Resolve the Terra deployment within the active Azure credential set."""
+    if deployment := env.get("AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME"):
+        return deployment
+    if env["AZURE_OPENAI_MODEL_NAME"].lower() == "gpt-6.1-terra":
+        return env["AZURE_OPENAI_CHAT_DEPLOYMENT_NAME"]
+    return "gpt-6.1-terra"
+
+
 def _request(env, png, width, height, language):
     prompt = (
         f"Read the {width} x {height} image and translate its text into {language}. "
@@ -75,7 +84,7 @@ def _request(env, png, width, height, language):
     encoded = base64.b64encode(png).decode("ascii")
     with AzureOpenAIImageTranslator.get_image_analysis_client(env) as client:
         completion = client.chat.completions.create(
-            model=env["AZURE_OPENAI_CHAT_DEPLOYMENT_NAME"],
+            model=_image_deployment(env),
             messages=[
                 {"role": "system", "content": prompt},
                 {

@@ -820,7 +820,7 @@ ANTHROPIC_MODEL="claude-..."
 
 `ANTHROPIC_BASE_URL` and `ANTHROPIC_MAX_TOKENS` are optional. Microsoft Agent Framework is the default model client for all providers starting with Co-op Translator 0.22.0. Semantic Kernel can still be selected temporarily with `CO_OP_TRANSLATOR_MODEL_CLIENT="semantic-kernel"`, but doing so emits a deprecation warning; see [configuration](configuration.md#model-client-backend) for the staged removal plan.
 
-For image translation, [choose an image provider](azure-ai-setup.md#migrate-from-azure-vision-image-analysis). This example uses Document Intelligence Read.
+Images default to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). To use separate OCR instead, configure Document Intelligence Read as follows.
 
 ```bash
 CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"

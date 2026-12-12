@@ -39,7 +39,7 @@ The warning means image translation is using Azure Vision Image Analysis 4.0. Mi
 ### Missing image provider credentials
 
 - For Document Intelligence Read, set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence`, `AZURE_AI_SERVICE_API_KEY` and `AZURE_AI_SERVICE_ENDPOINT`.
-- For Azure OpenAI image translation, set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_openai` and configure a compatible Azure OpenAI deployment.
+- For the default GPT-6.1 Terra provider, check the Azure OpenAI credentials and deployment. If the deployment is missing, verify `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME` on the configured resource.
 - To translate only text, use `-md`, `-nb` or both.
 
 ### Invalid Key or Endpoint

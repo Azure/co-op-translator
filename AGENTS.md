@@ -105,17 +105,16 @@ At least one LLM provider must be configured. For image translation, configure a
   - `OPENAI_BASE_URL` (optional; defaults to `https://api.openai.com/v1`)
 
 - Choose an image translation provider when using `-img`.
-  - `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_openai` uses the Azure OpenAI deployment for both recognition and translation. It requires image input, JSON mode and low reasoning effort. Omit the separate OCR credentials in this mode.
-  - `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` selects Document Intelligence Read (`2024-11-30`). Omit it or use `azure_computer_vision` for legacy Image Analysis.
+  - `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_openai` (default) uses GPT-6.1 Terra on Azure OpenAI for both recognition and translation. It requires image input, JSON mode and low reasoning effort. Omit the separate OCR credentials in this mode.
+  - `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` selects Document Intelligence Read (`2024-11-30`). Only explicit `azure_computer_vision` uses deprecated Image Analysis.
   - `AZURE_AI_SERVICE_API_KEY` (preferred) or legacy `AZURE_SUBSCRIPTION_KEY`
   - `AZURE_AI_SERVICE_ENDPOINT`
 
 Example `.env` snippet:
 
 ```bash
-# Azure AI Service (for image translation)
-AZURE_AI_SERVICE_API_KEY="..."
-AZURE_AI_SERVICE_ENDPOINT="https://<your-ai-service>.cognitiveservices.azure.com/"
+# Custom Terra deployment for image translation
+AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME="<your-terra-deployment>"
 
 # Azure OpenAI (primary option)
 AZURE_OPENAI_API_KEY="..."

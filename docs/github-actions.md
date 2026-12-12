@@ -30,10 +30,11 @@ Text translation requires one language model provider:
 - OpenAI: `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL_ID`, plus optional `OPENAI_ORG_ID` and `OPENAI_BASE_URL`
 - Anthropic: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, plus optional `ANTHROPIC_BASE_URL`
 
-For image translation, set `CO_OP_TRANSLATOR_VISION_PROVIDER` in the translation step's `env`. Leaving it unset selects deprecated Azure Vision Image Analysis 4.0, which retires on September 25, 2028. [Check the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
+Image translation defaults to GPT-6.1 Terra. [Check the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis) before upgrading workflows that omit `CO_OP_TRANSLATOR_VISION_PROVIDER`. Set the provider in the translation step's `env` to override it.
 
 - `azure_document_intelligence` uses `AZURE_AI_SERVICE_API_KEY` and `AZURE_AI_SERVICE_ENDPOINT` secrets alongside your text provider.
-- `azure_openai` (experimental) uses the Azure OpenAI secrets above with a compatible image-capable deployment.
+- `azure_openai` (default) uses the Azure OpenAI secrets above. Set `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME` for a custom Terra deployment separate from the chat model.
+- `azure_computer_vision` is deprecated. Image Analysis 4.0 retires on September 25, 2028.
 
 See [Configuration](configuration.md) and [Azure AI Setup](azure-ai-setup.md) for local configuration details.
 

@@ -61,7 +61,7 @@ ANTHROPIC_API_KEY="..."
 ANTHROPIC_MODEL="claude-..."
 ```
 
-For image translation, [choose an image provider](azure-ai-setup.md#migrate-from-azure-vision-image-analysis). This example uses Document Intelligence Read.
+Images default to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). To use separate OCR instead, configure Document Intelligence Read as follows.
 
 ```bash
 CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"

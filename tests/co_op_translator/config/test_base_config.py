@@ -43,11 +43,9 @@ def vision_env_vars():
     }
 
 
-@pytest.mark.parametrize("selector", [None, "azure_computer_vision"])
-def test_legacy_vision_warns_once_even_with_fallback(vision_env_vars, selector):
+def test_legacy_vision_warns_once_even_with_fallback(vision_env_vars):
     env = {**vision_env_vars, **{f"{k}_1": v for k, v in vision_env_vars.items()}}
-    if selector is not None:
-        env["CO_OP_TRANSLATOR_VISION_PROVIDER"] = selector
+    env["CO_OP_TRANSLATOR_VISION_PROVIDER"] = "azure_computer_vision"
     notices = []
     with (
         patch.dict(os.environ, env, clear=True),
@@ -82,6 +80,11 @@ def test_config_with_openai_and_vision(openai_env_vars, vision_env_vars):
     with patch.dict(os.environ, {**openai_env_vars, **vision_env_vars}, clear=True):
         Config.check_configuration()
         assert LLMConfig.get_available_provider() is not None
+        assert VisionConfig.check_configuration() is False
+        assert (
+            "azure_document_intelligence" in VisionConfig.missing_credentials_message()
+        )
+        os.environ["CO_OP_TRANSLATOR_VISION_PROVIDER"] = "azure_document_intelligence"
         assert VisionConfig.check_configuration() is True
 
 
@@ -90,7 +93,7 @@ def test_config_with_azure_openai_only(azure_openai_env_vars):
     with patch.dict(os.environ, azure_openai_env_vars, clear=True):
         Config.check_configuration()
         assert LLMConfig.get_available_provider() is not None
-        assert VisionConfig.check_configuration() is False
+        assert VisionConfig.check_configuration() is True
 
 
 def test_config_with_openai_only(openai_env_vars):

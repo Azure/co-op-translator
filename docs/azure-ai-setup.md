@@ -5,16 +5,17 @@ Use this guide to configure Azure OpenAI for text and image translation or add a
 ## Migrate from Azure Vision Image Analysis
 
 !!! warning "Azure Vision Image Analysis 4.0 retires on September 25, 2028"
-    Microsoft has [deprecated Image Analysis 4.0](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis). Requests to this API will fail after retirement. Co-op Translator still selects it for image translation if `CO_OP_TRANSLATOR_VISION_PROVIDER` is unset or set to `azure_computer_vision`.
+    Microsoft has [deprecated Image Analysis 4.0](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis). Requests will fail after retirement. To temporarily retain this provider, explicitly set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_computer_vision` and keep the Azure AI Service credentials.
 
-This affects `translate -img`, runs with no content-type flags (which include images), and API workflows that translate images with this provider. Text-only runs and the other image providers are unaffected.
+Starting in 0.25.0, an unset or empty provider selects **GPT-6.1 Terra on Azure OpenAI**. This sends the full image to your configured Azure OpenAI resource, even if separate OCR keys are present. Check your data handling requirements and deployment before upgrading. This affects `translate -img`, runs with no content-type flags and API workflows that translate images. Text-only runs are unaffected.
 
 Choose one of these options in your project's `.env` file or the translation step's `env` in GitHub Actions.
 
 | Provider | Set `CO_OP_TRANSLATOR_VISION_PROVIDER` to | What to check |
 | --- | --- | --- |
+| [GPT-6.1 Terra on Azure OpenAI](#translate-images-with-azure-openai) | `azure_openai` (default) | Configure your Terra deployment. No separate OCR key or endpoint is needed. |
 | [Document Intelligence Read](#configure-separate-image-ocr) | `azure_document_intelligence` | Keep your text model. Verify that the resource behind `AZURE_AI_SERVICE_ENDPOINT` supports Read and that the key belongs to that resource. |
-| [Azure OpenAI (experimental)](#translate-images-with-azure-openai-experimental) | `azure_openai` | Use a compatible deployment such as GPT-6.1 Terra and its `AZURE_OPENAI_*` credentials. You can omit the separate OCR key and endpoint. |
+
 
 Microsoft's [OCR migration guide](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options) lists Document Intelligence as an alternative. Test the new provider with a fresh image before switching a full workflow. Existing translations can be reused from the cache.
 
@@ -35,19 +36,21 @@ Microsoft's [OCR migration guide](https://learn.microsoft.com/en-us/azure/ai-ser
 
 1. In the project, open **Models + endpoints**.
 2. Select **Deploy model**.
-3. Choose a GPT model such as `gpt-4o`.
+3. Choose `gpt-6.1-terra` for the default image workflow, or your preferred model for text.
 4. Deploy the model.
 5. Record the endpoint, deployment name, model name, API key, and API version.
 
 !!! note
     The Azure OpenAI API version is separate from the model version shown in Azure AI Foundry. Choose a supported API version for your deployment.
 
-## Translate images with Azure OpenAI (experimental)
+## Translate images with Azure OpenAI
+
+When `AZURE_OPENAI_MODEL_NAME=gpt-6.1-terra`, images use your chat deployment. With another text model, images default to the deployment named `gpt-6.1-terra` on the same Azure resource. Set `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME` to override either name. For numbered credential sets use the matching suffix, such as `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME_1`. This setting never changes text translation. Co-op Translator does not provision deployments or switch providers automatically.
 
 Use a deployment that supports image input, JSON object responses and low reasoning effort on the Azure OpenAI v1 Chat Completions endpoint. The following example uses GPT-6.1 Terra. Replace the deployment name with the name you chose in Foundry.
 
 ```bash
-CO_OP_TRANSLATOR_VISION_PROVIDER="azure_openai"
+# Default image provider, no selector required
 AZURE_OPENAI_API_KEY="..."
 AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com/"
 AZURE_OPENAI_MODEL_NAME="gpt-6.1-terra"
@@ -66,7 +69,7 @@ Run `translate -l ko -img --root-dir ./sample-images --concurrency 1` on a small
 
 Image translation extracts text and pixel polygons, translates the text, then renders the translated lines back into the source image. It does not regenerate the whole image.
 
-For new image translation setups, use **Document Intelligence Read** with API version `2024-11-30`. Use a Document Intelligence resource or a Foundry/Azure AI Services resource supporting this API. Select it with `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence`. OCR credentials use the same `AZURE_AI_SERVICE_*` variables below, including numbered fallback sets.
+For optional separate OCR, use **Document Intelligence Read** with API version `2024-11-30`. Use a Document Intelligence resource or a Foundry/Azure AI Services resource supporting this API. Select it with `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence`. OCR credentials use the same `AZURE_AI_SERVICE_*` variables below, including numbered fallback sets.
 
 Source PNG, JPEG, and WebP images are normalized to PNG for OCR without changing the renderer's pixel grid. As with the existing renderer, only the first frame of an animated image is translated.
 

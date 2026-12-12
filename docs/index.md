@@ -9,7 +9,7 @@
   <a class="home-link" href="first-translation/">Try a small translation example -></a>
 </section>
 
-**Image translation notice** — Microsoft will retire Azure Vision Image Analysis 4.0 on September 25, 2028. If you use the default image provider, [review the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
+**Image translation now defaults to GPT-6.1 Terra.** [Review the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis) before upgrading. Microsoft will retire Azure Vision Image Analysis 4.0 on September 25, 2028.
 
 Already know your setup? [Choose your workflow](workflows.md).
 

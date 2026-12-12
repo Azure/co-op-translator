@@ -6,15 +6,11 @@ from enum import Enum
 
 
 class VisionProvider(Enum):
-    """
-    Available Vision service providers.
+    """Available vision providers."""
 
-    Providers are listed in order of priority.
-    """
-
-    AZURE_COMPUTER_VISION = "azure_computer_vision"  # Highest priority
-    AZURE_OPENAI = "azure_openai"
+    AZURE_OPENAI = "azure_openai"  # Default
     AZURE_DOCUMENT_INTELLIGENCE = "azure_document_intelligence"
+    AZURE_COMPUTER_VISION = "azure_computer_vision"  # Deprecated
 
     @property
     def display_name(self) -> str:

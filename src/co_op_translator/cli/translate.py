@@ -108,7 +108,8 @@ ReadmeTranslator = None
     "-img",
     is_flag=True,
     help="Only translate image files. Select the provider with CO_OP_TRANSLATOR_VISION_PROVIDER. "
-    "The default azure_computer_vision provider uses Image Analysis 4.0, which retires on September 25, 2028.",
+    "Default: GPT-6.1 Terra (azure_openai). Optional: azure_document_intelligence. "
+    "Deprecated: azure_computer_vision (retires September 25, 2028).",
 )
 @click.option("--markdown", "-md", is_flag=True, help="Only translate markdown files.")
 @click.option("--notebook", "-nb", is_flag=True, help="Only translate notebook files.")

@@ -24,6 +24,18 @@ class VisionServiceConfig:
 class VisionConfig:
     """Configuration for Vision-related services."""
 
+    @staticmethod
+    def selected_provider() -> VisionProvider:
+        value = os.getenv("CO_OP_TRANSLATOR_VISION_PROVIDER", "").strip()
+        try:
+            return VisionProvider(value or VisionProvider.AZURE_OPENAI.value)
+        except ValueError as exc:
+            raise ValueError(
+                "Unsupported CO_OP_TRANSLATOR_VISION_PROVIDER: "
+                f"{value!r}. Expected one of: "
+                + ", ".join(item.value for item in VisionProvider)
+            ) from exc
+
     @classmethod
     def get_available_provider(cls) -> Optional[VisionProvider]:
         """
@@ -32,18 +44,7 @@ class VisionConfig:
         Returns:
             Optional[VisionProvider]: The available provider to use, or None if no provider is configured
         """
-        value = os.getenv(
-            "CO_OP_TRANSLATOR_VISION_PROVIDER",
-            VisionProvider.AZURE_COMPUTER_VISION.value,
-        ).strip()
-        try:
-            provider = VisionProvider(value)
-        except ValueError as exc:
-            raise ValueError(
-                "Unsupported CO_OP_TRANSLATOR_VISION_PROVIDER: "
-                f"{value!r}. Expected one of: "
-                + ", ".join(item.value for item in VisionProvider)
-            ) from exc
+        provider = cls.selected_provider()
         config = cls.get_service_config(provider)
         if config and all(
             value and value.strip() for value in config.env_vars.values()
@@ -89,13 +90,13 @@ class VisionConfig:
 
     @staticmethod
     def missing_credentials_message() -> str:
-        if (
-            os.getenv("CO_OP_TRANSLATOR_VISION_PROVIDER", "").strip()
-            == VisionProvider.AZURE_OPENAI.value
-        ):
+        if VisionConfig.selected_provider() == VisionProvider.AZURE_OPENAI:
             return (
-                "Azure OpenAI image translation requires a complete "
-                "AZURE_OPENAI_* configuration including AZURE_OPENAI_CHAT_DEPLOYMENT_NAME."
+                "Image translation defaults to GPT-6.1 Terra. Configure AZURE_OPENAI_* "
+                "including AZURE_OPENAI_CHAT_DEPLOYMENT_NAME and, for a custom Terra "
+                "deployment, AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME. For separate OCR set "
+                "CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence "
+                "and configure AZURE_AI_SERVICE_API_KEY and AZURE_AI_SERVICE_ENDPOINT."
             )
         return (
             "Image translation is not configured. Set AZURE_AI_SERVICE_API_KEY "
@@ -134,7 +135,7 @@ class VisionConfig:
         if provider == VisionProvider.AZURE_COMPUTER_VISION and on_warning is not None:
             on_warning(
                 "Azure Vision Image Analysis 4.0 (azure_computer_vision) is deprecated "
-                "and will retire on September 25, 2028. Before then, configure "
+                "and will retire on September 25, 2028. Switch to the default Azure OpenAI provider or configure "
                 "Document Intelligence Read and set "
                 "CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence. "
                 "See https://azure.github.io/co-op-translator/azure-ai-setup/"

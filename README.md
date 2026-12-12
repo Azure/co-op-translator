@@ -6,10 +6,10 @@ Co-op Translator detects changed source content, updates stale translations, and
 
 **Using an AI agent?** Install the [Co-op Translator skill](./docs/agents.md) to translate repository documentation, sync changed files, and review the results. Use it when multiple languages, linked documents, or recurring updates need a repeatable workflow.
 
-Translate Markdown and notebooks with **Azure OpenAI, OpenAI, or Anthropic**. For images, use Document Intelligence Read or the experimental Azure OpenAI image provider.
+Translate Markdown and notebooks with **Azure OpenAI, OpenAI, or Anthropic**. Image translation defaults to **GPT-6.1 Terra on Azure OpenAI**. It reads and translates text in one request, then the existing renderer places it on the original image. [Configure Terra or choose Document Intelligence Read](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
 > [!WARNING]
-> **Azure Vision Image Analysis 4.0 is deprecated.** Microsoft will [retire the API on September 25, 2028](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). This affects image translation when `CO_OP_TRANSLATOR_VISION_PROVIDER` is unset or set to `azure_computer_vision`. [Migrate to Document Intelligence Read or Azure OpenAI](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis) before then. Markdown-only and notebook-only runs are unaffected.
+> **Upgrading from 0.24.x** — With no image provider selected, image runs now send the full image to Azure OpenAI. Configure your Terra deployment before upgrading, or set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` for separate OCR. To temporarily retain the previous provider, set `azure_computer_vision` explicitly. Microsoft will [retire Image Analysis 4.0 on September 25, 2028](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). Text-only runs are unaffected.
 
 ![Python 3.11–3.14](https://img.shields.io/badge/python-3.11--3.14-blue)
 [![Python package](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)

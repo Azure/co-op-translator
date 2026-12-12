@@ -23,7 +23,7 @@ inputs:
     required: false
     default: "false"
   images:
-    description: "Translate image text with the provider selected by CO_OP_TRANSLATOR_VISION_PROVIDER. The default Image Analysis 4.0 API retires on September 25, 2028."
+    description: "Translate image text with GPT-6.1 Terra on Azure OpenAI by default. CO_OP_TRANSLATOR_VISION_PROVIDER also supports azure_document_intelligence and deprecated azure_computer_vision."
     required: false
     default: "false"
   readme-only:

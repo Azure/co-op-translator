@@ -10,6 +10,7 @@ class AzureOpenAIConfig:
     """Azure OpenAI specific configuration."""
 
     _GROUP = "azure_openai"
+    _OPTIONAL = ("AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME",)
     _REQUIRED = (
         "AZURE_OPENAI_API_KEY",
         "AZURE_OPENAI_ENDPOINT",
@@ -21,13 +22,17 @@ class AzureOpenAIConfig:
     @staticmethod
     def get_env_sets():
         return get_env_sets(
-            group=AzureOpenAIConfig._GROUP, required=AzureOpenAIConfig._REQUIRED
+            group=AzureOpenAIConfig._GROUP,
+            required=AzureOpenAIConfig._REQUIRED,
+            optional=AzureOpenAIConfig._OPTIONAL,
         )
 
     @staticmethod
     def get_active_env_set():
         return get_active_env_set(
-            group=AzureOpenAIConfig._GROUP, required=AzureOpenAIConfig._REQUIRED
+            group=AzureOpenAIConfig._GROUP,
+            required=AzureOpenAIConfig._REQUIRED,
+            optional=AzureOpenAIConfig._OPTIONAL,
         )
 
     @staticmethod

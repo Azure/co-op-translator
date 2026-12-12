@@ -107,7 +107,7 @@ Leave `ANTHROPIC_BASE_URL` unset for the Anthropic API. Set it only when using a
 
 ## Azure AI Vision
 
-The default `azure_computer_vision` provider uses deprecated Azure Vision Image Analysis 4.0. Microsoft will retire this API on **September 25, 2028**. [Migrate your image configuration](azure-ai-setup.md#migrate-from-azure-vision-image-analysis) before then, including workflows that leave `CO_OP_TRANSLATOR_VISION_PROVIDER` unset.
+Image translation defaults to [GPT-6.1 Terra on Azure OpenAI](azure-ai-setup.md#translate-images-with-azure-openai). It uses the Terra chat deployment or, for a different text model, the deployment named `gpt-6.1-terra`. Set `AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME` for a custom deployment. Separate OCR keys do not change the default.
 
 For separate OCR, configure Document Intelligence Read alongside your existing text provider (Azure OpenAI, OpenAI or Anthropic).
 
@@ -117,7 +117,7 @@ AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 ```
 
-For the experimental Azure OpenAI option, set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_openai` and use a [compatible deployment](azure-ai-setup.md#translate-images-with-azure-openai-experimental). This option uses only Azure OpenAI credentials.
+The legacy provider requires `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_computer_vision`. Microsoft will retire Image Analysis 4.0 on **September 25, 2028**. [Review the migration steps](azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
 If image translation is selected with `-img`, `images=True`, or no content-type filter, the tool validates Vision configuration before translation starts.
 

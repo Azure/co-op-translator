@@ -19,7 +19,8 @@ from co_op_translator.utils.common import env_set_utils
 @pytest.fixture
 def config(monkeypatch):
     monkeypatch.setattr(env_set_utils, "_preferred_env_set_index", {})
-    monkeypatch.setenv("CO_OP_TRANSLATOR_VISION_PROVIDER", "azure_openai")
+    monkeypatch.delenv("CO_OP_TRANSLATOR_VISION_PROVIDER", raising=False)
+    monkeypatch.delenv("AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME", raising=False)
     monkeypatch.delenv("AZURE_AI_SERVICE_API_KEY", raising=False)
     monkeypatch.delenv("AZURE_AI_SERVICE_ENDPOINT", raising=False)
     values = {
@@ -50,7 +51,10 @@ def response(lines, finish="stop", refusal=None):
     )
 
 
-def test_opt_in_does_not_require_ocr_credentials(client, monkeypatch):
+@pytest.mark.parametrize("selector", [None, "", "azure_openai"])
+def test_default_does_not_require_ocr_credentials(client, monkeypatch, selector):
+    if selector is not None:
+        monkeypatch.setenv("CO_OP_TRANSLATOR_VISION_PROVIDER", selector)
     assert VisionConfig.get_available_provider() == VisionProvider.AZURE_OPENAI
     client.return_value.chat.completions.create.return_value = response([])
     with patch(
@@ -170,6 +174,22 @@ def test_truncation_and_refusal_fail(client, result):
         VisionConfig.validate_connectivity()
 
 
+def test_terra_default_is_independent_of_text_model_and_legacy_keys(
+    client, monkeypatch
+):
+    monkeypatch.setenv("AZURE_OPENAI_MODEL_NAME", "gpt-4o")
+    monkeypatch.setenv("AZURE_AI_SERVICE_API_KEY", "legacy")
+    monkeypatch.setenv("AZURE_AI_SERVICE_ENDPOINT", "https://example.com")
+    create = client.return_value.chat.completions.create
+    create.return_value = response([])
+    assert VisionConfig.validate_connectivity()
+    assert create.call_args.kwargs["model"] == "gpt-6.1-terra"
+    monkeypatch.setenv("AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME", "custom-terra")
+    assert VisionConfig.validate_connectivity()
+    assert create.call_args.kwargs["model"] == "custom-terra"
+    assert AzureOpenAIConfig.get_chat_deployment_name() == "my-deployment"
+
+
 def test_numbered_fallback_uses_matching_deployment(client, config, monkeypatch):
     for key, value in config.items():
         monkeypatch.setenv(key + "_1", value)
@@ -177,6 +197,7 @@ def test_numbered_fallback_uses_matching_deployment(client, config, monkeypatch)
     monkeypatch.setenv(
         "AZURE_OPENAI_ENDPOINT_1", "https://backup.openai.azure.com/openai/v1/"
     )
+    monkeypatch.setenv("AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME_1", "backup-terra")
     error = RuntimeError("rate limited")
     error.status_code = 429
     create = client.return_value.chat.completions.create
@@ -184,7 +205,7 @@ def test_numbered_fallback_uses_matching_deployment(client, config, monkeypatch)
     assert VisionConfig.validate_connectivity()
     assert [call.kwargs["model"] for call in create.call_args_list] == [
         "my-deployment",
-        "backup",
+        "backup-terra",
     ]
     assert (
         client.call_args.kwargs["base_url"]

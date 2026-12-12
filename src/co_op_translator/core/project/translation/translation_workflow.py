@@ -235,10 +235,9 @@ class TranslationWorkflowMixin:
                     )
                     check_progress.update(1)
 
-                if outdated_images:
-                    await self.retranslate_outdated_images(
-                        outdated_images, fast_mode=fast_mode
-                    )
+                # translate_all_image_files below already schedules stale images.
+                # Processing them here hides their results from the run totals and
+                # can retry failures twice or delete a previous usable output.
 
             # Execute translation for markdown, notebook and image files
             if "markdown" in self.translation_types:

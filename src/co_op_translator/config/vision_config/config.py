@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Dict, Optional
 import logging
+import os
 from co_op_translator.config.vision_config.provider import VisionProvider
 from co_op_translator.config.vision_config.azure_computer_vision import (
     AzureAIVisionConfig,
@@ -31,12 +32,23 @@ class VisionConfig:
         Returns:
             Optional[VisionProvider]: The available provider to use, or None if no provider is configured
         """
-        for provider in VisionProvider:
-            config = cls.get_service_config(provider)
-            if config and all(
-                value and value.strip() for value in config.env_vars.values()
-            ):
-                return provider
+        value = os.getenv(
+            "CO_OP_TRANSLATOR_VISION_PROVIDER",
+            VisionProvider.AZURE_COMPUTER_VISION.value,
+        ).strip()
+        try:
+            provider = VisionProvider(value)
+        except ValueError as exc:
+            raise ValueError(
+                "Unsupported CO_OP_TRANSLATOR_VISION_PROVIDER: "
+                f"{value!r}. Expected one of: "
+                + ", ".join(item.value for item in VisionProvider)
+            ) from exc
+        config = cls.get_service_config(provider)
+        if config and all(
+            value and value.strip() for value in config.env_vars.values()
+        ):
+            return provider
         return None
 
     @classmethod
@@ -52,7 +64,10 @@ class VisionConfig:
         Returns:
             Optional[VisionServiceConfig]: Service configuration if available, None if not configured
         """
-        if provider == VisionProvider.AZURE_COMPUTER_VISION:
+        if provider in (
+            VisionProvider.AZURE_COMPUTER_VISION,
+            VisionProvider.AZURE_DOCUMENT_INTELLIGENCE,
+        ):
             azure_config = AzureAIVisionConfig()
             # If any required environment variable is missing, return None
             if not azure_config.get_api_key() or not azure_config.get_endpoint():
@@ -88,7 +103,7 @@ class VisionConfig:
         - ok == False -> raise ValueError with details
         """
         provider = VisionConfig.get_available_provider()
-        if provider != VisionProvider.AZURE_COMPUTER_VISION:
+        if provider is None:
             return
 
         env_sets = AzureAIVisionConfig.get_env_sets()
@@ -105,11 +120,20 @@ class VisionConfig:
                 continue
 
             try:
-                res = check_azure_ai_vision(
-                    endpoint=endpoint,
-                    api_key=api_key,
-                    timeout=10.0,
-                )
+                if provider == VisionProvider.AZURE_DOCUMENT_INTELLIGENCE:
+                    from co_op_translator.core.vision.providers.azure.document_intelligence import (
+                        check_document_intelligence,
+                    )
+
+                    check_document_intelligence(endpoint, api_key)
+                    set_preferred_env_set(AzureAIVisionConfig._GROUP, env_set.index)
+                    return True
+                else:
+                    res = check_azure_ai_vision(
+                        endpoint=endpoint,
+                        api_key=api_key,
+                        timeout=10.0,
+                    )
             except Exception as e:
                 last_message = str(e)
                 continue

@@ -4,7 +4,7 @@ import asyncio
 import logging
 from functools import partial
 
-from co_op_translator.utils.common.task_utils import run_tasks_concurrently, worker
+from co_op_translator.utils.common.task_utils import run_tasks_concurrently
 from co_op_translator.utils.common.progress import get_progress_reporter
 
 logger = logging.getLogger(__name__)
@@ -28,34 +28,32 @@ class TranslationTaskExecutorMixin:
             logger.warning("No tasks available for processing.")
             return []
 
-        task_queue = asyncio.Queue()
-
-        # Initialize queue with all translation tasks
-        for task in tasks:
-            task_queue.put_nowait(task)
-
-        # Add sentinel values so workers can exit cleanly after processing tasks
-        worker_count = 5
-        for _ in range(worker_count):
-            task_queue.put_nowait(None)
-
         reporter = get_progress_reporter()
-
-        # Setup progress tracking UI
         with reporter.task(task_desc, total=len(tasks), unit="request") as progress_bar:
-            # Launch parallel worker tasks for processing
-            workers = [
-                asyncio.create_task(worker(task_queue, progress_bar))
-                for _ in range(worker_count)
-            ]
 
-            # Wait for all queued tasks to complete
-            await task_queue.join()
+            async def execute(task):
+                try:
+                    if asyncio.iscoroutine(task):
+                        return await task
+                    if asyncio.iscoroutinefunction(task):
+                        return await task()
+                    return await asyncio.to_thread(task)
+                except Exception:
+                    logger.exception("Error processing image translation task")
+                    return None
+                finally:
+                    progress_bar.update(1)
 
-            # Gather worker completion to avoid InvalidStateError from unfinished tasks
-            results = [t.result() for t in workers]
-
-        return results
+            try:
+                return await run_tasks_concurrently(
+                    [partial(execute, task) for task in tasks],
+                    concurrency=getattr(self, "concurrency", 5),
+                )
+            finally:
+                # Cancellation can leave queued, pre-created coroutines unstarted.
+                for task in tasks:
+                    if asyncio.iscoroutine(task):
+                        task.close()
 
     async def process_api_requests_sequential(
         self,

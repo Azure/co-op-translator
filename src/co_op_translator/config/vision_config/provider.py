@@ -13,7 +13,7 @@ class VisionProvider(Enum):
     """
 
     AZURE_COMPUTER_VISION = "azure_computer_vision"  # Highest priority
-    # Future vision services can be added here
+    AZURE_DOCUMENT_INTELLIGENCE = "azure_document_intelligence"
 
     @property
     def display_name(self) -> str:

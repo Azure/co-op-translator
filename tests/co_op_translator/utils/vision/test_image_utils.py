@@ -22,6 +22,10 @@ from co_op_translator.utils.vision.image_utils import (
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 
 
+def test_webp_rendering_keeps_alpha_support():
+    assert get_image_mode("source.webp") == "RGBA"
+
+
 @pytest.fixture
 def setup_test_environment(tmp_path):
     """

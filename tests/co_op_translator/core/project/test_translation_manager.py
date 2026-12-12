@@ -11,6 +11,8 @@ from co_op_translator.utils.common.metadata_utils import (
     TEXT_TRANSLATION_FAILURES_KEY,
     calculate_file_hash,
     save_text_failure_metadata_for_source,
+    is_image_up_to_date,
+    read_image_metadata,
 )
 
 
@@ -271,6 +273,154 @@ async def test_process_api_requests_parallel_executes_tasks(translation_manager)
     )
 
     assert sorted(seen) == [1, 2, 3]
+
+
+@pytest.mark.asyncio
+async def test_image_executor_returns_every_result_in_order_and_keeps_failures(
+    translation_manager,
+):
+    import asyncio
+
+    translation_manager.concurrency = 3
+    active = peak = 0
+
+    async def task(index):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        try:
+            await asyncio.sleep((7 - index) * 0.001)
+            if index == 3:
+                raise RuntimeError("failed image")
+            return f"output-{index}"
+        finally:
+            active -= 1
+
+    results = await translation_manager.process_api_requests_parallel(
+        [task(index) for index in range(7)], "Image regression"
+    )
+    assert results == [
+        "output-0",
+        "output-1",
+        "output-2",
+        None,
+        "output-4",
+        "output-5",
+        "output-6",
+    ]
+    assert peak <= 3
+
+
+@pytest.mark.asyncio
+async def test_failed_image_is_counted_and_retried_without_success_cache(
+    translation_manager, temp_project_dir
+):
+    image = temp_project_dir / "images" / "test.png"
+    translation_manager.language_codes = ["ko"]
+    translation_manager._filter_source_files = lambda: [image]
+    translator = MagicMock()
+    translator.translate_image_async = AsyncMock(
+        side_effect=RuntimeError("OCR unavailable")
+    )
+    translation_manager.image_translator = translator
+    output = translation_manager._get_translated_image_path(image.resolve(), "ko")
+
+    # A prior fallback file and legacy metadata must not suppress this attempt.
+    output.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (10, 10), "white").save(output)
+    _write_lang_metadata(
+        output.parent, {output.name: {"original_hash": calculate_file_hash(image)}}
+    )
+    assert await translation_manager.translate_all_image_files() == (
+        0,
+        [f"Failed to translate image file: {image.resolve()} (lang: ko)"],
+    )
+    assert read_image_metadata(output) == {}
+    assert not is_image_up_to_date(image, output)
+
+    translator.translate_image_async.side_effect = None
+    translator.translate_image_async.return_value = Image.new("RGB", (10, 10), "blue")
+    assert await translation_manager.translate_all_image_files() == (1, [])
+    assert translator.translate_image_async.await_count == 2
+    assert is_image_up_to_date(image, output)
+    assert read_image_metadata(output)["status"] == "succeeded"
+    # The third run skips the successful result without calling the service.
+    assert await translation_manager.translate_all_image_files() == (0, [])
+    assert translator.translate_image_async.await_count == 2
+
+
+@pytest.mark.asyncio
+async def test_image_batch_counts_more_than_five_mixed_results(
+    translation_manager, temp_project_dir
+):
+    files = [temp_project_dir / "images" / f"batch-{i}.png" for i in range(7)]
+    for path in files:
+        Image.new("RGB", (10, 10), "white").save(path)
+    translation_manager.language_codes = ["ko"]
+    translation_manager._filter_source_files = lambda: files
+
+    class MixedTranslator(FakeImageTranslator):
+        def translate_image(self, image_path, language_code, fast_mode=False):
+            if image_path.name in {"batch-2.png", "batch-6.png"}:
+                raise RuntimeError("bad image")
+            return super().translate_image(image_path, language_code, fast_mode)
+
+    translation_manager.image_translator = MixedTranslator()
+    translated, errors = await translation_manager.translate_all_image_files()
+    assert translated == 5
+    assert len(errors) == 2
+    assert "batch-2.png" in errors[0]
+    assert "batch-6.png" in errors[1]
+
+
+@pytest.mark.asyncio
+async def test_stale_image_is_translated_once_and_included_in_project_totals(
+    translation_manager, temp_project_dir
+):
+    image = temp_project_dir / "images" / "test.png"
+    Image.new("RGB", (10, 10), "white").save(image)
+    translation_manager.language_codes = ["ko"]
+    translation_manager.translation_types = ["images"]
+    output = translation_manager._get_translated_image_path(image.resolve(), "ko")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (10, 10), "red").save(output)
+    _write_lang_metadata(
+        output.parent, {output.name: {"original_hash": calculate_file_hash(image)}}
+    )
+    assert await translation_manager.translate_project_async() == (1, [])
+    assert len(translation_manager.image_translator.calls) == 1
+    assert is_image_up_to_date(image, output)
+
+
+@pytest.mark.asyncio
+async def test_cancelling_image_executor_drains_workers_and_closes_queued_coroutines(
+    translation_manager,
+):
+    import asyncio
+
+    started = asyncio.Event()
+    active = 0
+    translation_manager.concurrency = 1
+
+    async def task():
+        nonlocal active
+        active += 1
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            active -= 1
+
+    jobs = [task() for _ in range(7)]
+    running = asyncio.create_task(
+        translation_manager.process_api_requests_parallel(jobs, "Cancellation")
+    )
+    await started.wait()
+    running.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await running
+    assert active == 0
+    assert all(job.cr_frame is None for job in jobs)
 
 
 def test_get_outdated_translations_detects_stale_metadata(

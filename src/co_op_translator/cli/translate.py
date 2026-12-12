@@ -95,7 +95,7 @@ ReadmeTranslator = None
     type=click.IntRange(min=1),
     default=1,
     show_default=True,
-    help="Maximum simultaneous text file/language translations (Markdown, notebooks, and README-only).",
+    help="Maximum simultaneous file/language translations (including images).",
 )
 @click.option(
     "--update",

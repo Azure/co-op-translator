@@ -16,6 +16,7 @@ from co_op_translator.utils.common.file_utils import get_filename_and_extension
 from co_op_translator.config.constants import (
     RGB_IMAGE_EXTENSIONS,
     RGBA_IMAGE_EXTENSIONS,
+    WEBP_EXTENSION,
 )
 
 logger = logging.getLogger(__name__)
@@ -627,10 +628,10 @@ def get_image_mode(image_path):
         image_path (str or Path): The path to the image file.
 
     Returns:
-        str: 'RGBA' for PNG files, 'RGB' for JPG/JPEG files.
+        str: 'RGBA' for PNG/WebP files, 'RGB' for JPG/JPEG files.
     """
     extension = get_filename_and_extension(image_path)[1]
-    if extension in RGBA_IMAGE_EXTENSIONS:
+    if extension in RGBA_IMAGE_EXTENSIONS or extension == WEBP_EXTENSION:
         return "RGBA"
     elif extension in RGB_IMAGE_EXTENSIONS:
         return "RGB"

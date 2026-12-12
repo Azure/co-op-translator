@@ -164,13 +164,13 @@ class MarkdownTranslator(ABC):
         self.font_config = FontConfig()
 
     def calculate_file_hash(self, file_path: Path) -> str:
-        """Calculate MD5 hash of a file for change detection.
+        """Calculate SHA-256 hash of a file for change detection.
 
         Args:
             file_path: Path to the file to hash
 
         Returns:
-            MD5 hash of the file content
+            SHA-256 hash of the file content
         """
         return calculate_file_hash(file_path)
 

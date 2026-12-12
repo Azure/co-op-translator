@@ -1,11 +1,11 @@
+import re
+import tomllib
 from pathlib import Path
 
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 import yaml
-
-import tomllib
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,15 +22,17 @@ def _poetry_dependency_names() -> tuple[set[str], set[str]]:
     )
 
 
-def _requirements(path: Path) -> dict[str, Requirement]:
-    parsed = {}
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith(("#", "-r ")):
+def _entries(path: Path):
+    text = path.read_text(encoding="utf-8").replace("\\\n", "")
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith(("#", "-r ")):
             continue
-        requirement = Requirement(line)
-        parsed[canonicalize_name(requirement.name)] = requirement
-    return parsed
+        spec, *hashes = line.split("--hash=")
+        yield Requirement(spec.strip()), {value.strip() for value in hashes}
+
+
+def _requirements(path: Path) -> dict[str, Requirement]:
+    return {canonicalize_name(req.name): req for req, _ in _entries(path)}
 
 
 def _pinned_version(requirement: Requirement) -> Version:
@@ -41,6 +43,35 @@ def _pinned_version(requirement: Requirement) -> Version:
     ]
     assert len(pins) == 1, f"Expected one exact pin for {requirement.name}"
     return pins[0]
+
+
+def test_exported_versions_and_hashes_match_poetry_lock():
+    lock = tomllib.loads((REPO_ROOT / "poetry.lock").read_text(encoding="utf-8"))
+    for group, filename in [
+        ("main", "requirements.txt"),
+        ("dev", "requirements-dev.txt"),
+    ]:
+        expected = {
+            (canonicalize_name(package["name"]), Version(package["version"])): {
+                file["hash"] for file in package["files"]
+            }
+            for package in lock["package"]
+            if group in package["groups"]
+        }
+        exported = {
+            (canonicalize_name(req.name), _pinned_version(req)): hashes
+            for req, hashes in _entries(REPO_ROOT / filename)
+        }
+        assert exported == expected
+
+
+def test_install_manifests_pin_artifacts_by_sha256():
+    for path in REPO_ROOT.glob("requirements*.txt"):
+        for req, hashes in _entries(path):
+            _pinned_version(req)
+            assert hashes and all(
+                re.fullmatch(r"sha256:[0-9a-f]{64}", value) for value in hashes
+            ), (path.name, req.name)
 
 
 def test_direct_dependencies_are_present_in_requirements_files():

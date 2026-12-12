@@ -8,6 +8,8 @@
 name: Label pull request
 on: [pull_request]
 
+permissions: {}
+
 jobs:
   add_label:
     runs-on: ubuntu-latest

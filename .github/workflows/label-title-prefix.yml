@@ -6,6 +6,8 @@ on:
   pull_request:
     types: [labeled]
 
+permissions: {}
+
 jobs:
   add_title_prefix:
     name: "Add title prefix based on label"

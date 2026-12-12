@@ -390,10 +390,8 @@ def _run_translation_impl(
             cv_available = VisionConfig.check_configuration()
             if not cv_available:
                 raise RuntimeError(
-                    "Image translation is enabled but Azure AI Service is not configured.\n"
-                    "Please add AZURE_AI_SERVICE_API_KEY to your environment variables or use "
-                    "translation_types without 'images'.\n"
-                    "See the .env.template file for required variables."
+                    VisionConfig.missing_credentials_message()
+                    + " See .env.template for required variables."
                 )
 
         path_config = ProjectPathConfig.resolve(

@@ -12,8 +12,8 @@ from co_op_translator.core.vision.providers.azure.document_intelligence import (
     DocumentIntelligenceImageTranslator,
     _analyze_image,
     _extract_lines,
-    _image_bytes,
 )
+from co_op_translator.utils.vision.image_utils import image_png_bytes
 
 
 def page(text="first", unit="pixel"):
@@ -152,7 +152,7 @@ def test_image_formats_keep_renderer_dimensions_and_use_supported_ocr_input(
 ):
     source = tmp_path / f"input.{extension}"
     Image.new("RGB", (200, 80), "white").save(source)
-    with Image.open(BytesIO(_image_bytes(source))) as submitted:
+    with Image.open(BytesIO(image_png_bytes(source))) as submitted:
         assert submitted.format == "PNG"
         assert submitted.size == (200, 80)
 
@@ -163,6 +163,6 @@ def test_ocr_does_not_apply_exif_orientation_separately_from_renderer(tmp_path):
     exif = image.getexif()
     exif[274] = 6
     image.save(source, exif=exif)
-    with Image.open(BytesIO(_image_bytes(source))) as submitted:
+    with Image.open(BytesIO(image_png_bytes(source))) as submitted:
         assert submitted.size == (200, 80)
         assert submitted.getexif().get(274) is None

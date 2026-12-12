@@ -1,6 +1,6 @@
 # Azure AI Setup
 
-Use this guide to configure Azure OpenAI for text translation and Document Intelligence Read or Azure AI Vision for image text extraction.
+Use this guide to configure Azure OpenAI for text and image translation or add a separate OCR service.
 
 ## Prerequisites
 
@@ -26,7 +26,27 @@ Use this guide to configure Azure OpenAI for text translation and Document Intel
 !!! note
     The Azure OpenAI API version is separate from the model version shown in Azure AI Foundry. Choose a supported API version for your deployment.
 
-## Configure Image OCR
+## Translate images with Azure OpenAI (experimental)
+
+Use a deployment that supports image input, JSON object responses and low reasoning effort on the Azure OpenAI v1 Chat Completions endpoint. The following example uses GPT-6.1 Terra. Replace the deployment name with the name you chose in Foundry.
+
+```bash
+CO_OP_TRANSLATOR_VISION_PROVIDER="azure_openai"
+AZURE_OPENAI_API_KEY="..."
+AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com/"
+AZURE_OPENAI_MODEL_NAME="gpt-6.1-terra"
+AZURE_OPENAI_CHAT_DEPLOYMENT_NAME="<your-terra-deployment>"
+AZURE_OPENAI_API_VERSION="2024-12-01-preview"
+```
+
+Run `translate -l ko -img --root-dir ./sample-images --concurrency 1` on a small folder with fresh images. Existing translations are cached by source, so switching providers alone does not refresh them.
+
+- This mode sends the full first frame to your configured Azure OpenAI deployment. You can skip the separate OCR setup and omit `AZURE_AI_SERVICE_*`. Keep the API version for the standard Azure OpenAI configuration and health check.
+- After startup checks, including a small image probe, one request per image and target language returns the source text, translation and rectangles. A fallback to a numbered credential set can add requests. Each deployment must support the same capabilities.
+- The renderer leaves unchanged text in place. Missing, invalid or collapsed rectangles and incomplete responses fail the image before saving. An explicit empty list keeps the original.
+- Inspect the results before publishing. Small labels, rotated text, wrapped sentences and nearby icons can be misplaced even when the words are correct.
+
+## Configure separate image OCR
 
 Image translation extracts text and pixel polygons, translates the text, then renders the translated lines back into the source image. It does not regenerate the whole image.
 
@@ -50,12 +70,12 @@ Record:
 Add the credentials to your `.env` file or CI secrets.
 
 ```bash
-# Document Intelligence Read, required for image translation
+# Separate OCR with Document Intelligence Read
 CO_OP_TRANSLATOR_VISION_PROVIDER="azure_document_intelligence"
 AZURE_AI_SERVICE_API_KEY="..."
 AZURE_AI_SERVICE_ENDPOINT="https://<resource>.cognitiveservices.azure.com/"
 
-# Azure OpenAI, required for text translation
+# Example text provider for translating extracted lines
 AZURE_OPENAI_API_KEY="..."
 AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com/"
 AZURE_OPENAI_MODEL_NAME="gpt-6.1-terra"

@@ -189,13 +189,7 @@ class ProjectTranslator:
                     default_output_dir=self.image_dir, root_dir=self.root_dir
                 )
             except ValueError as e:
-                logger.error(
-                    f"Azure AI Service not configured for project '{self.root_dir.name}' but image translation was requested. "
-                    f"Please configure AZURE_AI_SERVICE_API_KEY in your .env file."
-                )
-                raise ValueError(
-                    "Image translation requested but Azure AI Service not configured"
-                ) from e
+                raise ValueError(f"Image translation configuration failed: {e}") from e
         else:
             logger.debug(
                 f"Image translation disabled for project '{self.root_dir.name}': Only {', '.join(self.translation_types)} files will be processed."

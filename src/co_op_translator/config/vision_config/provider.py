@@ -13,6 +13,7 @@ class VisionProvider(Enum):
     """
 
     AZURE_COMPUTER_VISION = "azure_computer_vision"  # Highest priority
+    AZURE_OPENAI = "azure_openai"
     AZURE_DOCUMENT_INTELLIGENCE = "azure_document_intelligence"
 
     @property

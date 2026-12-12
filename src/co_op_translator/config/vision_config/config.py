@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional
 import logging
 import os
+from co_op_translator.config.llm_config.azure_openai import AzureOpenAIConfig
 from co_op_translator.config.vision_config.provider import VisionProvider
 from co_op_translator.config.vision_config.azure_computer_vision import (
     AzureAIVisionConfig,
@@ -27,7 +28,6 @@ class VisionConfig:
     def get_available_provider(cls) -> Optional[VisionProvider]:
         """
         Check environment variables and return the available Vision provider.
-        Currently only supports Azure AI Service.
 
         Returns:
             Optional[VisionProvider]: The available provider to use, or None if no provider is configured
@@ -64,6 +64,11 @@ class VisionConfig:
         Returns:
             Optional[VisionServiceConfig]: Service configuration if available, None if not configured
         """
+        if provider == VisionProvider.AZURE_OPENAI:
+            active = AzureOpenAIConfig.get_active_env_set()
+            if active is None:
+                return None
+            return VisionServiceConfig(required=True, env_vars=active.values.copy())
         if provider in (
             VisionProvider.AZURE_COMPUTER_VISION,
             VisionProvider.AZURE_DOCUMENT_INTELLIGENCE,
@@ -83,6 +88,21 @@ class VisionConfig:
         return None
 
     @staticmethod
+    def missing_credentials_message() -> str:
+        if (
+            os.getenv("CO_OP_TRANSLATOR_VISION_PROVIDER", "").strip()
+            == VisionProvider.AZURE_OPENAI.value
+        ):
+            return (
+                "Azure OpenAI image translation requires a complete "
+                "AZURE_OPENAI_* configuration including AZURE_OPENAI_CHAT_DEPLOYMENT_NAME."
+            )
+        return (
+            "Image translation is not configured. Set AZURE_AI_SERVICE_API_KEY "
+            "and AZURE_AI_SERVICE_ENDPOINT."
+        )
+
+    @staticmethod
     def check_configuration() -> bool:
         """
         Check if Azure AI Service is available and properly configured.
@@ -95,16 +115,19 @@ class VisionConfig:
     @staticmethod
     def validate_connectivity() -> bool:
         """
-        Perform a lightweight connectivity and credential validation for Azure AI Vision
-        using a tiny in-memory PNG via az-ai-healthcheck helper.
-
-        Uses az-ai-healthcheck's result directly:
-        - ok == True  -> return True
-        - ok == False -> raise ValueError with details
+        Validate the selected vision provider using a small in-memory image.
         """
         provider = VisionConfig.get_available_provider()
         if provider is None:
             return
+
+        if provider == VisionProvider.AZURE_OPENAI:
+            from co_op_translator.core.vision.providers.azure.azure_openai import (
+                check_azure_openai_image,
+            )
+
+            check_azure_openai_image()
+            return True
 
         env_sets = AzureAIVisionConfig.get_env_sets()
         if not env_sets:

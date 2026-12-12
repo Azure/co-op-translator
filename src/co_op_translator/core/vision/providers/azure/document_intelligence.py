@@ -11,6 +11,7 @@ from co_op_translator.config.vision_config.azure_computer_vision import (
     AzureAIVisionConfig,
 )
 from co_op_translator.core.vision.image_translator import ImageTranslator
+from co_op_translator.utils.vision.image_utils import image_png_bytes
 from co_op_translator.utils.common.env_set_utils import run_with_env_set_fallback
 
 
@@ -68,22 +69,6 @@ def _analyze_image(client, image_data, timeout=120):
     return _extract_lines(result)
 
 
-def _image_bytes(image_path):
-    """Send the same pixel grid the renderer uses, including WebP/GIF inputs."""
-    stream = BytesIO()
-    with Image.open(image_path) as source:
-        mode = (
-            "RGBA"
-            if source.mode in {"RGBA", "LA"} or "transparency" in source.info
-            else "RGB"
-        )
-        frame = source.convert(mode)
-        # Do not let EXIF orientation rotate OCR independently of the renderer.
-        frame.info.clear()
-        frame.save(stream, format="PNG")
-    return stream.getvalue()
-
-
 def check_document_intelligence(endpoint, key):
     """Validate the selected OCR service rather than probing Image Analysis."""
     image = Image.new("RGB", (200, 80), "white")
@@ -103,7 +88,7 @@ class DocumentIntelligenceImageTranslator(ImageTranslator):
         )
 
     def extract_line_bounding_boxes(self, image_path):
-        image_data = _image_bytes(image_path)
+        image_data = image_png_bytes(image_path)
 
         def extract():
             with self.get_image_analysis_client() as client:

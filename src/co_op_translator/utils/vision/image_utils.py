@@ -3,6 +3,7 @@ This module contains utility functions for handling images.
 Functions include saving and loading bounding boxes, drawing text on images, and plotting images with bounding boxes.
 """
 
+from io import BytesIO
 import os
 import logging
 import json
@@ -183,6 +184,22 @@ def load_bounding_boxes(json_path):
     """
     with open(json_path, "r", encoding="utf-8") as json_file:
         return json.load(json_file)
+
+
+def image_png_bytes(image_path):
+    """Send the same pixel grid the renderer uses, including WebP/GIF inputs."""
+    stream = BytesIO()
+    with Image.open(image_path) as source:
+        mode = (
+            "RGBA"
+            if source.mode in {"RGBA", "LA"} or "transparency" in source.info
+            else "RGB"
+        )
+        frame = source.convert(mode)
+        # Do not let EXIF orientation rotate OCR independently of the renderer.
+        frame.info.clear()
+        frame.save(stream, format="PNG")
+    return stream.getvalue()
 
 
 def group_bounding_boxes(original_boxes):

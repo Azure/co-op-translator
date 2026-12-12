@@ -6,12 +6,15 @@ import json
 from io import BytesIO
 from pathlib import Path
 
-from openai import OpenAI
+from openai import NotFoundError, OpenAI
 from PIL import Image, ImageDraw
 
 from co_op_translator.config.llm_config.azure_openai import AzureOpenAIConfig
 from co_op_translator.core.vision.image_translator import ImageTranslator
-from co_op_translator.utils.common.env_set_utils import run_with_env_set_fallback
+from co_op_translator.utils.common.env_set_utils import (
+    is_fallback_eligible_error,
+    run_with_env_set_fallback,
+)
 from co_op_translator.utils.vision.image_utils import image_png_bytes
 
 
@@ -123,12 +126,21 @@ def _translate_regions(png, width, height, language):
     def translate():
         return _request(_active_credentials(), png, width, height, language)
 
-    return run_with_env_set_fallback(
-        env_sets=AzureOpenAIConfig.get_env_sets(),
-        group=AzureOpenAIConfig._GROUP,
-        op_name="Azure OpenAI image translation",
-        fn=translate,
-    )
+    try:
+        return run_with_env_set_fallback(
+            env_sets=AzureOpenAIConfig.get_env_sets(),
+            group=AzureOpenAIConfig._GROUP,
+            op_name="Azure OpenAI image translation",
+            fn=translate,
+            is_eligible_error=lambda exc: isinstance(exc, NotFoundError)
+            or is_fallback_eligible_error(exc),
+        )
+    except NotFoundError as exc:
+        raise ValueError(
+            "Azure OpenAI image deployment not found. Check AZURE_OPENAI_ENDPOINT "
+            "and set AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME to your Terra deployment. "
+            "For separate OCR set CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence."
+        ) from exc
 
 
 def _fit_wrapped_lines(image, boxes):

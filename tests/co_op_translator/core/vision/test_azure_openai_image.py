@@ -5,6 +5,7 @@ from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import httpx
 import pytest
 from PIL import Image
 
@@ -190,7 +191,26 @@ def test_terra_default_is_independent_of_text_model_and_legacy_keys(
     assert AzureOpenAIConfig.get_chat_deployment_name() == "my-deployment"
 
 
-def test_numbered_fallback_uses_matching_deployment(client, config, monkeypatch):
+def missing_deployment():
+    return vision.NotFoundError(
+        "DeploymentNotFound",
+        response=httpx.Response(
+            404, request=httpx.Request("POST", "https://example.com")
+        ),
+        body=None,
+    )
+
+
+def test_missing_terra_deployment_has_migration_hint(client):
+    client.return_value.chat.completions.create.side_effect = missing_deployment()
+    with pytest.raises(ValueError, match="AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME"):
+        VisionConfig.validate_connectivity()
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_numbered_fallback_uses_matching_deployment(
+    client, config, monkeypatch, missing
+):
     for key, value in config.items():
         monkeypatch.setenv(key + "_1", value)
     monkeypatch.setenv("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME_1", "backup")
@@ -201,7 +221,7 @@ def test_numbered_fallback_uses_matching_deployment(client, config, monkeypatch)
     error = RuntimeError("rate limited")
     error.status_code = 429
     create = client.return_value.chat.completions.create
-    create.side_effect = [error, response([])]
+    create.side_effect = [missing_deployment() if missing else error, response([])]
     assert VisionConfig.validate_connectivity()
     assert [call.kwargs["model"] for call in create.call_args_list] == [
         "my-deployment",

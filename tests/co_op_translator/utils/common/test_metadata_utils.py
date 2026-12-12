@@ -7,6 +7,9 @@ from PIL import Image
 
 from co_op_translator.utils.common.metadata_utils import (
     calculate_file_hash,
+    calculate_string_hash,
+    extract_metadata_from_content,
+    extract_content_without_metadata,
     create_metadata,
     format_metadata_comment,
     read_notebook_metadata,
@@ -31,9 +34,30 @@ def test_calculate_file_hash(tmp_path):
     # Calculate hash
     result = calculate_file_hash(test_file)
 
-    # MD5 hash of "Hello, World!" is 65a8e27d8879283831b664bd8b7f0ad4
-    expected_hash = "65a8e27d8879283831b664bd8b7f0ad4"
-    assert result == expected_hash
+    assert result == "dffd6021bb2bd5b0af676290809ec3a53191dd81c7f70a4b28688a362182986f"
+
+
+def test_cell_hash_matches_utf8_file_hash(tmp_path):
+    source = tmp_path / "cell.txt"
+    text = "번역 🌐\n" * 1000
+    source.write_bytes(text.encode("utf-8"))
+    assert calculate_string_hash(text) == calculate_file_hash(source)
+    assert calculate_string_hash(text.rstrip()) != calculate_string_hash(text)
+
+
+def test_metadata_comment_round_trips_comment_terminator():
+    metadata = {"source_file": "notes-->example.md"}
+    content = format_metadata_comment(metadata) + "Body"
+    assert extract_metadata_from_content(content) == metadata
+    assert extract_content_without_metadata(content) == "Body"
+
+
+def test_metadata_accepts_only_json_objects():
+    assert extract_metadata_from_content('<!-- {"source_file": "a.md"} -->') == {
+        "source_file": "a.md"
+    }
+    for value in ["null", "[]", "false", "[" * 2000 + "]" * 2000, "9" * 5000]:
+        assert extract_metadata_from_content(f"<!-- {value} -->") == {}
 
 
 @freeze_time("2025-01-26T14:30:00Z")  # Using UTC time

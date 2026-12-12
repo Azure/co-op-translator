@@ -32,9 +32,11 @@ agent-framework-core = "^1.16.0"
 agent-framework-anthropic = { version = "1.0.0b260827", allow-prereleases = true }
 agent-framework-openai = "^1.14.1"
 ai-healthcheck = "^0.1.2"
+aiohttp = "^3.14.4"
 anthropic = "^0.116.0"
 azure-ai-vision-imageanalysis = "^1.0.0"
 azure-core = "^1.41.0"
+certifi = ">=2026.10.18"
 click = "^8.5.0"
 # Keep the DNS dependency used by aioice on a security-patched version.
 dnspython = "^2.9.2"
@@ -42,6 +44,7 @@ khatt = ">=0.10.0"
 markdown-it-py = "^4.2.0"
 # Semantic Kernel 1.x requires the MCP 1.x API.
 mcp = ">=1.28.1,<2"
+multidict = "^6.9.1"
 # NumPy 2.5 requires Python 3.12; keep the newest compatible line on Python 3.11.
 numpy = [
     { version = ">=2.4,<2.5", python = "3.11" },
@@ -50,19 +53,24 @@ numpy = [
 # Microsoft Agent Framework's OpenAI provider currently requires OpenAI 2.x.
 openai = ">=2.25,<3"
 opencv-python = ">=5.0,<6"
+opentelemetry-api = "^1.45.2"
 pillow = ">=12.3,<14.0"
 # Semantic Kernel 1.44 supports Pydantic releases below 2.14.
 pydantic = ">=2.13,<2.14"
+pyjwt = { version = "^2.15.0", extras = ["crypto"] }
 python-dotenv = "^1.2.3"
 pyyaml = "^6.0.3"
 rich = ">=15,<16"
 semantic-kernel = "^1.44.1"
 tiktoken = "^0.14.0"
+urllib3 = "^2.8.0"
+# openapi-core 0.19.5 caps Werkzeug below the patched versions.
+werkzeug = "^3.1.9"
 az-ai-healthcheck = { version = "^0.1.7", extras = ["vision"] }
 
 [tool.poetry.group.dev.dependencies]
 agent-framework-ollama = { version = "1.0.0b260813", allow-prereleases = true }
-black = "^26.5.1"
+black = "^26.10.1"
 coverage = "^7.16.0"
 freezegun = "^1.5.5"
 mypy = "^2.3.1"

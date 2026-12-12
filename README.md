@@ -111,6 +111,8 @@ Want a translation pull request first? Follow [Your first README translation PR]
 
 Translated content remains in the repository, where it can be reviewed, versioned, and updated with the source.
 
+Source files and notebook cells now use SHA-256. On upgrade, older MD5 metadata marks translations as stale once. Preview the affected files with `translate -l "ko" -md --dry-run` before running a paid translation batch.
+
 Language-scoped metadata tracks translation freshness; read more about [managing translations as versioned software artifacts](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755).
 
 ## Choose your interface

@@ -130,6 +130,20 @@ The deterministic review flow is:
 
 The review flow does not require API keys and remains available for local checks or opt-in consumer CI. This repository does not run `co-op-review` automatically on every pull request.
 
+## Updating pinned dependencies
+
+After changing a dependency in `pyproject.toml`, run `poetry lock` and regenerate both exports with `poetry-plugin-export`. Keep the SHA-256 hashes.
+
+```bash
+poetry export --only main -o requirements.txt
+echo '-r requirements.txt' > requirements-dev.txt
+poetry export --only dev >> requirements-dev.txt
+```
+
+Keep `az-ai-healthcheck[vision]` and `pyjwt[crypto]` in `requirements.txt` if the exporter omits the extra names. Run `python -m pytest tests/test_dependency_manifests.py` to check the versions, hashes and extras against the lock file.
+
+The build, docs and Poetry bootstrap environments have separate `requirements-*.in` files. To refresh one, run the command in the corresponding `.txt` header with `--upgrade`. The fuzz job uses the Linux x86-64 wheel for Python 3.12 in `requirements-fuzz.txt`.
+
 ## Documentation site
 
 The docs site is configured by:
@@ -145,7 +159,7 @@ The `docs/` directory is the canonical documentation source. Do not add new end-
 Build locally:
 
 ```bash
-python -m pip install -r requirements-docs.txt
+python -m pip install --require-hashes -r requirements-docs.txt
 python -m mkdocs build --strict
 ```
 
@@ -164,7 +178,7 @@ The generated site is written to `site/`, which is ignored by git.
 The workflow installs:
 
 ```bash
-pip install -r requirements-docs.txt
+pip install --require-hashes -r requirements-docs.txt
 ```
 
 The docs workflow installs only the documentation toolchain. `mkdocs.yml` points `mkdocstrings` at `src/` so public API pages can be rendered from the source tree without installing the full runtime dependency set. If future API docs require importing optional runtime providers during the build, update both `.github/workflows/docs.yml` and this guide together.

@@ -1,6 +1,6 @@
 # Multi-stage build for Co‑op Translator
-# Builder stage: build wheel using Poetry
-FROM python:3.13-slim AS builder
+# Builder stage: verify upstream artifacts before building local wheels
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS builder
 
 ENV PIP_NO_CACHE_DIR=1 \
     PYTHONUNBUFFERED=1
@@ -16,29 +16,19 @@ RUN apt-get update \
     git \
  && rm -rf /var/lib/apt/lists/*
 
-# Install Poetry
-RUN pip install --no-cache-dir poetry==2.4.2 poetry-plugin-export==1.10.0
+COPY requirements-build.txt requirements.txt ./
+RUN python -m pip install --require-hashes -r requirements-build.txt
+RUN python -m pip wheel --require-hashes --no-deps -r requirements.txt -w /wheels
 
-# Copy only dependency files first for better caching
-COPY pyproject.toml poetry.lock* ./
-
-# Export env to ensure Poetry installs with the same Python
-ENV POETRY_VIRTUALENVS_CREATE=false
-
-# Export main dependencies and build a local wheelhouse for all deps
-RUN poetry export --without-hashes --only main -f requirements.txt -o requirements.txt
-RUN pip wheel -r requirements.txt -w /wheels
-
-# Now copy the application source
+COPY pyproject.toml README.md ./
 COPY src ./src
-COPY README.md ./
-
-# Build a wheel from the current source
-RUN poetry build --no-interaction --format wheel
-
+# Locally built wheels can have different hashes from the source archives.
+RUN python -m build --no-isolation --wheel --outdir /wheels \
+ && cd /wheels \
+ && sha256sum *.whl | awk '{ print "/wheels/" $2 " --hash=sha256:" $1 }' > install.txt
 
 # Runtime stage: minimal image with just runtime libs and the package wheel
-FROM python:3.13-slim AS runtime
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS runtime
 
 ENV PIP_NO_CACHE_DIR=1 \
     PYTHONUNBUFFERED=1 \
@@ -54,11 +44,10 @@ RUN apt-get update \
 WORKDIR /work
 VOLUME ["/work"]
 
-# Copy the built wheel and dependency wheelhouse from the builder and install them
-COPY --from=builder /app/dist/*.whl /tmp/
-COPY --from=builder /wheels /wheels
-RUN pip install --no-index --find-links=/wheels /tmp/*.whl \
- && rm -f /tmp/*.whl
+# Verify and install only the builder's wheels, without retaining the wheelhouse.
+RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
+    python -m pip install --no-index --require-hashes --no-deps -r /wheels/install.txt \
+ && python -m pip check
 
 # Default entrypoint to the primary CLI; override with --entrypoint for other commands
 ENTRYPOINT ["translate"]

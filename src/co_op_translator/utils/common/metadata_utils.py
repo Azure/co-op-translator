@@ -20,24 +20,21 @@ _MAX_FAILURE_MESSAGE_LENGTH = 1000
 
 def calculate_file_hash(file_path: Path) -> str:
     """
-    Calculate MD5 hash of a file.
+    Calculate SHA-256 hash of a file.
 
     Args:
         file_path (Path): Path to the file to calculate hash for.
 
     Returns:
-        str: MD5 hash of the file content.
+        str: SHA-256 hash of the file content.
     """
-    hasher = hashlib.md5()
     with open(file_path, "rb") as f:
-        for chunk in iter(lambda: f.read(4096), b""):
-            hasher.update(chunk)
-    return hasher.hexdigest()
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def calculate_string_hash(text: str) -> str:
     """
-    Calculate MD5 hash of a Unicode string.
+    Calculate SHA-256 hash of a Unicode string.
 
     This is used for per-cell source hashing in notebooks to detect changes.
 
@@ -45,11 +42,9 @@ def calculate_string_hash(text: str) -> str:
         text (str): Input text to hash.
 
     Returns:
-        str: MD5 hash of the UTF-8 encoded text.
+        str: SHA-256 hash of the UTF-8 encoded text.
     """
-    hasher = hashlib.md5()
-    hasher.update(text.encode("utf-8"))
-    return hasher.hexdigest()
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def create_metadata(
@@ -85,6 +80,11 @@ def create_metadata(
     }
 
 
+def _parse_metadata_object(text: str) -> dict:
+    value = json.loads(text)
+    return value if isinstance(value, dict) else {}
+
+
 def extract_metadata_from_content(content: str) -> dict:
     """
     Extract metadata from the content of a markdown file.
@@ -109,8 +109,8 @@ def extract_metadata_from_content(content: str) -> dict:
             if comment_end != -1:
                 json_content = content[json_start:comment_end].strip()
                 try:
-                    return json.loads(json_content)
-                except json.JSONDecodeError:
+                    return _parse_metadata_object(json_content)
+                except (ValueError, RecursionError):
                     pass
 
     # Fallback: find the first HTML comment and attempt to parse JSON inside
@@ -129,15 +129,15 @@ def extract_metadata_from_content(content: str) -> dict:
 
     # Try direct JSON
     try:
-        return json.loads(inner)
-    except json.JSONDecodeError:
+        return _parse_metadata_object(inner)
+    except (ValueError, RecursionError):
         # Try to extract JSON between the first '{' and last '}'
         brace_start = inner.find("{")
         brace_end = inner.rfind("}")
         if brace_start != -1 and brace_end != -1 and brace_end > brace_start:
             try:
-                return json.loads(inner[brace_start : brace_end + 1])
-            except json.JSONDecodeError:
+                return _parse_metadata_object(inner[brace_start : brace_end + 1])
+            except (ValueError, RecursionError):
                 return {}
         return {}
 
@@ -203,6 +203,8 @@ def format_metadata_comment(metadata: dict) -> str:
     Total lines: 9
     """
     metadata_json = json.dumps(metadata, indent=2, ensure_ascii=False)
+    # A filename containing a comment terminator must stay inside the JSON.
+    metadata_json = metadata_json.replace("-->", r"--\u003e")
     formatted_comment = f"<!--\nCO_OP_TRANSLATOR_METADATA:\n{metadata_json}\n-->\n"
     return formatted_comment
 

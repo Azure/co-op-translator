@@ -8,18 +8,23 @@ on:
       - "Dockerfile"
       - "pyproject.toml"
       - "poetry.lock"
+      - "requirements.txt"
+      - "requirements-build.txt"
       - ".github/workflows/docker-publish.yml"
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 jobs:
   build-and-push:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Log in to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0

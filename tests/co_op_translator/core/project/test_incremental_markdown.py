@@ -77,6 +77,28 @@ async def test_incremental_markdown_preserves_human_edits_and_translates_changes
 
 
 @pytest.mark.asyncio
+async def test_incremental_markdown_restores_spacing_without_retranslating():
+    source = "".join(f"# Section {index}\n\n" for index in range(20))
+    accepted = "".join(f"# 번역 {index}\n" for index in range(20))
+    reviewed = accepted.replace("# 번역 0\n", "# 사람이 다듬은 제목  \n", 1)
+
+    async def translate_block(block):
+        pytest.fail(f"Unexpected translation request for {block!r}")
+
+    result = await build_incremental_markdown(
+        baseline=TranslationBaseline(source_text=source, target_text=accepted),
+        current_source=source,
+        current_target=reviewed,
+        translate_block=translate_block,
+    )
+
+    assert result.mode == "incremental"
+    assert result.content == reviewed.replace("\n", "\n\n")
+    assert result.preserved_units == 20
+    assert result.translated_units == 0
+
+
+@pytest.mark.asyncio
 async def test_incremental_markdown_translates_insertions_and_removes_deletions():
     baseline = TranslationBaseline(
         source_text="# Title\n\nKeep.\n\nDelete me.\n",

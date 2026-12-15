@@ -133,6 +133,12 @@ def _restore_trailing_whitespace(source: str, translated: str) -> str:
     return translated.rstrip() + trailing
 
 
+def _restore_block_spacing(source: str, translated: str) -> str:
+    separator = re.search(r"\r?\n\s*\Z", source)
+    trailing_line_breaks = separator.group(0) if separator else ""
+    return re.sub(r"\r?\n\s*\Z", "", translated) + trailing_line_breaks
+
+
 async def build_incremental_markdown(
     *,
     baseline: TranslationBaseline,
@@ -196,7 +202,12 @@ async def build_incremental_markdown(
     for tag, old_start, old_end, new_start, new_end in opcodes:
         if tag == "equal":
             output.extend(
-                block.text for block in current_target_blocks[old_start:old_end]
+                _restore_block_spacing(source.text, target.text)
+                for source, target in zip(
+                    current_source_blocks[new_start:new_end],
+                    current_target_blocks[old_start:old_end],
+                    strict=True,
+                )
             )
             preserved += old_end - old_start
             continue

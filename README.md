@@ -8,6 +8,8 @@ Co-op Translator detects changed source content, updates stale translations, and
 
 Translate Markdown and notebooks with **Azure OpenAI, OpenAI, or Anthropic**. Image translation defaults to **GPT-6.1 Terra on Azure OpenAI**. It reads and translates text in one request, then the existing renderer places it on the original image. [Configure Terra or choose Document Intelligence Read](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
+With Document Intelligence credentials configured, an invalid Azure OpenAI image response is retried for that image and language using separate OCR and text translation.
+
 > [!WARNING]
 > **Upgrading from 0.24.x** — With no image provider selected, image runs now send the full image to Azure OpenAI. Configure your Terra deployment before upgrading, or set `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` for separate OCR. To temporarily retain the previous provider, set `azure_computer_vision` explicitly. Microsoft will [retire Image Analysis 4.0 on September 25, 2028](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). Text-only runs are unaffected.
 

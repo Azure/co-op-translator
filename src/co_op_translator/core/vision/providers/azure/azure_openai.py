@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import json
+import logging
 from io import BytesIO
 from pathlib import Path
 
@@ -10,12 +11,26 @@ from openai import NotFoundError, OpenAI
 from PIL import Image, ImageDraw
 
 from co_op_translator.config.llm_config.azure_openai import AzureOpenAIConfig
+from co_op_translator.config.vision_config.azure_computer_vision import (
+    AzureAIVisionConfig,
+)
+from co_op_translator.core.llm.text_translator import ImageTextResponseError
 from co_op_translator.core.vision.image_translator import ImageTranslator
+from co_op_translator.core.vision.providers.azure.document_intelligence import (
+    DocumentIntelligenceImageTranslator,
+)
 from co_op_translator.utils.common.env_set_utils import (
     is_fallback_eligible_error,
     run_with_env_set_fallback,
 )
 from co_op_translator.utils.vision.image_utils import image_png_bytes
+
+logger = logging.getLogger(__name__)
+_OCR_TRANSLATION_BATCH_SIZE = 16
+
+
+class ImageRegionResponseError(ValueError):
+    """The combined image response cannot be safely rendered."""
 
 
 def _parse_regions(content, width, height):
@@ -23,22 +38,24 @@ def _parse_regions(content, width, height):
     try:
         result = json.loads(content)
     except (TypeError, ValueError) as exc:
-        raise ValueError("Invalid Azure OpenAI image response.") from exc
+        raise ImageRegionResponseError("Invalid Azure OpenAI image response.") from exc
     if not isinstance(result, dict) or not isinstance(result.get("lines"), list):
-        raise ValueError("Expected a list of image text lines.")
+        raise ImageRegionResponseError("Expected a list of image text lines.")
 
     boxes, translations = [], []
     for row in result["lines"]:
         if not isinstance(row, list) or len(row) != 6:
-            raise ValueError("Expected source, translation and four coordinates.")
+            raise ImageRegionResponseError(
+                "Expected source, translation and four coordinates."
+            )
         source, target, *coords = row
         if not all(
             isinstance(t, str) and t.strip() and "\n" not in t and "\r" not in t
             for t in (source, target)
         ):
-            raise ValueError("Expected nonempty single-line image text.")
+            raise ImageRegionResponseError("Expected nonempty single-line image text.")
         if not all(type(c) in (int, float) and 0 <= c <= 1000 for c in coords):
-            raise ValueError(
+            raise ImageRegionResponseError(
                 "Invalid image coordinates. Expected numbers in [0, 1000]."
             )
         x0, y0, x1, y1 = (
@@ -46,7 +63,9 @@ def _parse_regions(content, width, height):
             for c, size in zip(coords, (width, height, width, height))
         )
         if x0 >= x1 or y0 >= y1:
-            raise ValueError("Image coordinates describe an empty or reversed region.")
+            raise ImageRegionResponseError(
+                "Image coordinates describe an empty or reversed region."
+            )
         if source.strip() == target.strip():
             # Do not repaint unchanged logos, filenames or numeric badges.
             continue
@@ -107,12 +126,16 @@ def _request(env, png, width, height, language):
             reasoning_effort="low",
             max_completion_tokens=8192,
         )
-    if not completion.choices or completion.choices[0].finish_reason != "stop":
-        raise ValueError("Incomplete Azure OpenAI image response.")
-    message = completion.choices[0].message
-    if message.refusal:
+    if not completion.choices:
+        raise ImageRegionResponseError("Missing Azure OpenAI image response.")
+    choice = completion.choices[0]
+    if choice.message.refusal or choice.finish_reason == "content_filter":
         raise ValueError("Azure OpenAI declined image translation.")
-    return _parse_regions(message.content, width, height)
+    if choice.finish_reason == "length":
+        raise ImageRegionResponseError("Truncated Azure OpenAI image response.")
+    if choice.finish_reason != "stop":
+        raise ValueError("Incomplete Azure OpenAI image response.")
+    return _parse_regions(choice.message.content, width, height)
 
 
 def _active_credentials():
@@ -170,6 +193,26 @@ def check_azure_openai_image():
     _translate_regions(stream.getvalue(), *image.size, "English")
 
 
+def _translate_ocr_batch(text_translator, lines, language):
+    try:
+        translations = [
+            " ".join(line.split())
+            for line in text_translator.translate_image_text(lines, language)
+        ]
+        if len(translations) != len(lines) or not all(translations):
+            raise ImageTextResponseError(
+                "Expected one nonempty translation per OCR line."
+            )
+        return translations
+    except ImageTextResponseError:
+        if len(lines) == 1:
+            raise
+        middle = len(lines) // 2
+        return _translate_ocr_batch(
+            text_translator, lines[:middle], language
+        ) + _translate_ocr_batch(text_translator, lines[middle:], language)
+
+
 class AzureOpenAIImageTranslator(ImageTranslator):
     """Use the configured Azure deployment for both OCR and translation."""
 
@@ -201,7 +244,21 @@ class AzureOpenAIImageTranslator(ImageTranslator):
         language = self.font_config.get_language_name(target_language_code)
         png = image_png_bytes(image_path)
         with Image.open(BytesIO(png)) as image:
-            boxes, translations = _translate_regions(png, *image.size, language)
+            try:
+                boxes, translations = _translate_regions(png, *image.size, language)
+            except ImageRegionResponseError as error:
+                if not AzureAIVisionConfig.get_env_sets():
+                    raise
+                logger.warning(
+                    "Invalid combined image response for %s (%s). Retrying with "
+                    "Document Intelligence Read and separate text translation: %s",
+                    image_path.name,
+                    target_language_code,
+                    error,
+                )
+                return self._translate_with_separate_ocr(
+                    image_path, image, target_language_code, fast_mode, verbose
+                )
             if not boxes:
                 return image.copy()
             _fit_wrapped_lines(image, boxes)
@@ -212,6 +269,40 @@ class AzureOpenAIImageTranslator(ImageTranslator):
             target_language_code,
             verbose=verbose,
             fast_mode=fast_mode,
+        )
+
+    @staticmethod
+    def _translate_with_separate_ocr(image_path, image, language, fast_mode, verbose):
+        ocr = DocumentIntelligenceImageTranslator()
+        boxes = ocr.extract_line_bounding_boxes(image_path)
+        if not boxes:
+            raise ImageRegionResponseError("Document Intelligence found no OCR lines.")
+
+        lines = [box["text"] for box in boxes]
+        translations = []
+        for start in range(0, len(lines), _OCR_TRANSLATION_BATCH_SIZE):
+            translations.extend(
+                _translate_ocr_batch(
+                    ocr.text_translator,
+                    lines[start : start + _OCR_TRANSLATION_BATCH_SIZE],
+                    language,
+                )
+            )
+        changed = [
+            (box, translation)
+            for box, translation in zip(boxes, translations, strict=True)
+            if " ".join(box["text"].split()) != translation
+        ]
+        if not changed:
+            return image.copy()
+        changed_boxes, changed_text = zip(*changed)
+        return ocr.render_translated_image(
+            image_path,
+            list(changed_boxes),
+            list(changed_text),
+            language,
+            fast_mode=fast_mode,
+            verbose=verbose,
         )
 
     async def translate_image_async(

@@ -5,6 +5,10 @@ from typing import TypeVar
 from co_op_translator.config.llm_config.config import LLMConfig
 
 
+class ImageTextResponseError(ValueError):
+    """The text model did not return one valid translation per OCR line."""
+
+
 class TextTranslator:
     """Translate short text used by the image rendering pipeline."""
 

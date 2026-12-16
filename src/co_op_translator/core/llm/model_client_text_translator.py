@@ -9,6 +9,7 @@ from co_op_translator.core.llm.model_clients import (
     create_translation_model_client,
 )
 from co_op_translator.core.llm.text_translator import (
+    ImageTextResponseError,
     TextTranslator,
     run_async_from_sync,
 )
@@ -114,7 +115,7 @@ class ModelClientTextTranslator(TextTranslator):
                 TranslationResponse,
             )
             if len(response.translations) != len(text_data):
-                raise ValueError(
+                raise ImageTextResponseError(
                     "Structured translation returned "
                     f"{len(response.translations)} lines for {len(text_data)} inputs."
                 )

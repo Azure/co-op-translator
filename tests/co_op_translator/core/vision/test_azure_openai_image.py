@@ -2,8 +2,9 @@ import asyncio
 import base64
 import json
 from io import BytesIO
+from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import httpx
 import pytest
@@ -12,9 +13,14 @@ from PIL import Image
 from co_op_translator.config.llm_config.azure_openai import AzureOpenAIConfig
 from co_op_translator.config.vision_config.config import VisionConfig
 from co_op_translator.config.vision_config.provider import VisionProvider
+from co_op_translator.core.llm.text_translator import ImageTextResponseError
+from co_op_translator.core.project.translation.project_image_translation import (
+    ProjectImageTranslationMixin,
+)
 from co_op_translator.core.vision.image_translator import ImageTranslator
 from co_op_translator.core.vision.providers.azure import azure_openai as vision
 from co_op_translator.utils.common import env_set_utils
+from co_op_translator.utils.common.metadata_utils import is_image_up_to_date
 
 
 @pytest.fixture
@@ -173,6 +179,122 @@ def test_truncation_and_refusal_fail(client, result):
     client.return_value.chat.completions.create.return_value = result
     with pytest.raises(ValueError):
         VisionConfig.validate_connectivity()
+
+
+def test_only_failed_image_language_uses_ocr_and_saves_verified_output(
+    client, tmp_path, monkeypatch
+):
+    monkeypatch.setenv("AZURE_AI_SERVICE_API_KEY", "ocr-key")
+    monkeypatch.setenv("AZURE_AI_SERVICE_ENDPOINT", "https://ocr.example.com")
+    source = tmp_path / "test.png"
+    Image.new("RGB", (200, 100), "white").save(source)
+    create = client.return_value.chat.completions.create
+    create.side_effect = [
+        response([["Heading", "Titre", 10, 10, 300, 100]]),
+        response([["Before", "an\ninvalid line", 10, 10, 300, 100]]),
+    ]
+    boxes = [
+        {"text": "Before", "bounding_box": [2, 2, 50, 2, 50, 11, 2, 11]},
+        {"text": "12", "bounding_box": [2, 20, 22, 20, 22, 30, 2, 30]},
+    ]
+    rendered = Image.new("RGB", (200, 100), "blue")
+    with (
+        patch("co_op_translator.core.vision.image_translator.TextTranslator.create"),
+        patch.object(vision, "DocumentIntelligenceImageTranslator") as ocr_factory,
+    ):
+        translator = ImageTranslator.create()
+        ocr = ocr_factory.return_value
+        ocr.extract_line_bounding_boxes.return_value = boxes
+        text = ocr.text_translator.translate_image_text
+        text.side_effect = [
+            ImageTextResponseError("line count differs"),
+            [" Antes\n ahora "],
+            ["12"],
+        ]
+        ocr.render_translated_image.return_value = rendered
+        project = ProjectImageTranslationMixin()
+        project.root_dir = tmp_path
+        project.image_dir = tmp_path / "translated_images"
+        project.image_translator = translator
+
+        fr = asyncio.run(project.translate_image(source, "fr"))
+        ocr_factory.assert_not_called()
+        es = asyncio.run(project.translate_image(source, "es"))
+        assert asyncio.run(project.translate_image(source, "es")) == es
+
+    ocr_factory.assert_called_once()
+    ocr.extract_line_bounding_boxes.assert_called_once_with(source)
+    assert text.call_args_list == [
+        call(["Before", "12"], "es"),
+        call(["Before"], "es"),
+        call(["12"], "es"),
+    ]
+    ocr.render_translated_image.assert_called_once_with(
+        source, [boxes[0]], ["Antes ahora"], "es", fast_mode=False, verbose=False
+    )
+    assert create.call_count == 2
+    assert is_image_up_to_date(source, Path(fr))
+    assert is_image_up_to_date(source, Path(es))
+
+
+@pytest.mark.parametrize(
+    "result", [response([], refusal="no"), response([], finish="content_filter")]
+)
+def test_refusal_never_uses_separate_ocr(client, tmp_path, monkeypatch, result):
+    monkeypatch.setenv("AZURE_AI_SERVICE_API_KEY", "ocr-key")
+    monkeypatch.setenv("AZURE_AI_SERVICE_ENDPOINT", "https://ocr.example.com")
+    path = tmp_path / "test.png"
+    Image.new("RGB", (200, 80), "white").save(path)
+    client.return_value.chat.completions.create.return_value = result
+    with (
+        patch("co_op_translator.core.vision.image_translator.TextTranslator.create"),
+        patch.object(vision, "DocumentIntelligenceImageTranslator") as ocr,
+    ):
+        with pytest.raises(ValueError, match="declined"):
+            ImageTranslator.create().translate_image(path, "fr")
+    ocr.assert_not_called()
+
+
+def test_no_ocr_credentials_keeps_original_validation_error(
+    client, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(vision.AzureAIVisionConfig, "get_env_sets", lambda: [])
+    path = tmp_path / "test.png"
+    Image.new("RGB", (200, 80), "white").save(path)
+    client.return_value.chat.completions.create.return_value = response(
+        [["Before", "", 10, 10, 300, 100]]
+    )
+    with (
+        patch("co_op_translator.core.vision.image_translator.TextTranslator.create"),
+        patch.object(vision, "DocumentIntelligenceImageTranslator") as ocr,
+    ):
+        with pytest.raises(
+            vision.ImageRegionResponseError, match="nonempty single-line"
+        ):
+            ImageTranslator.create().translate_image(path, "fr")
+    ocr.assert_not_called()
+
+
+def test_unusable_ocr_does_not_publish_an_image(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("AZURE_AI_SERVICE_API_KEY", "ocr-key")
+    monkeypatch.setenv("AZURE_AI_SERVICE_ENDPOINT", "https://ocr.example.com")
+    source = tmp_path / "test.png"
+    Image.new("RGB", (200, 100), "white").save(source)
+    client.return_value.chat.completions.create.return_value = response(
+        [], finish="length"
+    )
+    with (
+        patch("co_op_translator.core.vision.image_translator.TextTranslator.create"),
+        patch.object(vision, "DocumentIntelligenceImageTranslator") as ocr,
+    ):
+        ocr.return_value.extract_line_bounding_boxes.return_value = []
+        project = ProjectImageTranslationMixin()
+        project.root_dir = tmp_path
+        project.image_dir = tmp_path / "translated_images"
+        project.image_translator = ImageTranslator.create()
+        assert asyncio.run(project.translate_image(source, "fr")) == str(source)
+    ocr.return_value.text_translator.translate_image_text.assert_not_called()
+    assert not project._get_translated_image_path(source, "fr").exists()
 
 
 def test_terra_default_is_independent_of_text_model_and_legacy_keys(

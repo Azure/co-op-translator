@@ -104,6 +104,8 @@ AZURE_OPENAI_API_VERSION="2024-12-01-preview"
 
 The text model remains configurable: Terra is an example, not a hardcoded requirement. To use Luna, set the model and deployment variables to your available Luna deployment. The selected deployment must support structured translation output and preserve one output per OCR line.
 
+You can also keep `azure_openai` selected and configure the same `AZURE_AI_SERVICE_*` credentials as a fallback. If Azure OpenAI returns an invalid or truncated image response, Co-op Translator retries only that image and language with Document Intelligence Read and translates the extracted lines in small batches. Without OCR credentials, the original response error is reported.
+
 Run a small image-only translation first:
 
 ```bash

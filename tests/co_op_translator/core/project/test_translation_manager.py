@@ -982,3 +982,73 @@ async def test_translate_all_notebook_files_retranslates_outdated_notebook(
     translation_manager.translate_notebook.assert_called_once_with(
         original_notebook.resolve(), "ko"
     )
+
+
+@pytest.mark.asyncio
+async def test_retry_manifest_is_not_a_language_file_cross_product(translation_manager):
+    manager = translation_manager
+    source = manager.root_dir / "docs/test.md"
+    nb = manager.root_dir / "only.ipynb"
+    _write_notebook(nb)
+    image = manager.root_dir / "images/test.png"
+    manager.retry_pairs = {(source, "ja"), (nb, "ko"), (image, "ko")}
+    unrelated = manager.translations_dir / "ko" / "unrelated.md"
+    unrelated.parent.mkdir()
+    unrelated.write_text("preserve")
+    assert await manager.translate_project_async() == (3, [])
+    assert [(x[2], x[1]) for x in manager.markdown_translator.calls] == [(source, "ja")]
+    assert [(x[2], x[1]) for x in manager.notebook_translator.calls] == [(nb, "ko")]
+    assert manager.image_translator.calls == [(image, "ko", False)]
+    assert unrelated.read_text() == "preserve"
+
+
+@pytest.mark.asyncio
+async def test_same_language_and_empty_file_do_not_reenter_translation(
+    translation_manager,
+):
+    manager = translation_manager
+    manager.source_language = "ko"
+    doc = manager.root_dir / "docs/test.md"
+    empty = manager.root_dir / "empty.md"
+    empty.write_bytes(b"")
+    manager.retry_pairs = {(doc, "ko"), (empty, "ja")}
+    assert await manager.translate_project_async() == (2, [])
+    assert not manager.markdown_translator.calls
+    assert not manager.get_outdated_translations()
+    assert (manager.translations_dir / "ko/docs/test.md").read_text() == doc.read_text()
+
+
+@pytest.mark.asyncio
+async def test_filtered_stale_notebook_only_runs_once(translation_manager):
+    from co_op_translator.utils.common.exit_codes import PartialTranslationError
+
+    manager = translation_manager
+    manager.language_codes = ["ko"]
+    manager.translation_types = ["notebook"]
+    nb = manager.root_dir / "only.ipynb"
+    _write_notebook(nb)
+    target = manager.translations_dir / "ko" / nb.name
+    target.parent.mkdir()
+    _write_notebook(target, "old")
+    original = target.read_bytes()
+    fail = AsyncMock(
+        side_effect=PartialTranslationError(0, ["Markdown cell 15 content_filter"])
+    )
+    manager.notebook_translator.translate_notebook = fail
+    translated, errors = await manager.translate_project_async()
+    assert translated == 0 and len(errors) == 1
+    fail.assert_awaited_once()
+    assert target.read_bytes() == original
+    failures = json.loads((target.parent / ".co-op-translator.json").read_bytes())[
+        TEXT_TRANSLATION_FAILURES_KEY
+    ]
+    assert "Markdown cell 15 content_filter" in failures[nb.name]["error_message"]
+
+
+@pytest.mark.asyncio
+async def test_bad_retry_pair_never_invokes_provider(translation_manager):
+    manager = translation_manager
+    manager.retry_pairs = {(manager.root_dir / "docs/test.md", "de")}
+    with pytest.raises(ValueError):
+        await manager.translate_project_async()
+    assert not manager.markdown_translator.calls

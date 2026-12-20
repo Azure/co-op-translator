@@ -46,6 +46,12 @@ class TranslationWorkflowMixin:
         Returns:
             Tuple containing (total_modified_files, error_messages_list)
         """
+        if getattr(self, "retry_pairs", None) is not None:
+            from co_op_translator.core.project.translation.retry import (
+                translate_selected,
+            )
+
+            return await translate_selected(self, self.retry_pairs, fast_mode)
         logger.info("Starting project translation...")
         reporter = get_progress_reporter()
         total_modified = 0
@@ -185,7 +191,15 @@ class TranslationWorkflowMixin:
                 with reporter.task(
                     "Checking translations", total=1, unit="step"
                 ) as check_progress:
-                    outdated_files = self.get_outdated_translations()
+                    # The notebook stage already handles stale and missing targets.
+                    # A failed notebook must not run again in this same pass.
+                    outdated_files = [
+                        pair
+                        for pair in self.get_outdated_translations()
+                        if "markdown" in self.translation_types
+                        and pair[0].suffix.lower() in SUPPORTED_MARKDOWN_EXTENSIONS
+                        and not update
+                    ]
                     check_progress.set_postfix_str(
                         "None"
                         if not outdated_files

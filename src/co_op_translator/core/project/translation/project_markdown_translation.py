@@ -280,8 +280,24 @@ class ProjectMarkdownTranslationMixin:
             relative_path = file_path.relative_to(self.root_dir)
             translated_path = self._get_language_root(language_code) / relative_path
 
-            if not document:
-                handle_empty_document(file_path, translated_path)
+            if not document or language_code == getattr(self, "source_language", None):
+                translated_path.parent.mkdir(parents=True, exist_ok=True)
+                if not document:
+                    handle_empty_document(file_path, translated_path)
+                else:
+                    relocated = self._rewrite_markdown_paths_for_target(
+                        file_path.read_text(encoding="utf-8"),
+                        file_path,
+                        translated_path,
+                        language_code,
+                    )
+                    self._write_markdown_translation(translated_path, relocated)
+                save_text_metadata_for_source(
+                    self._get_language_root(language_code),
+                    file_path,
+                    language_code,
+                    root_dir=self.root_dir,
+                )
                 return str(translated_path)
 
             update = (

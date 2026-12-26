@@ -1,0 +1,4 @@
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Izjava o odricanju od odgovornosti**:
+Ovaj je dokument preveden pomoću usluge AI prevođenja [Co-op Translator](https://github.com/Azure/co-op-translator). Iako nastojimo osigurati točnost, imajte na umu da automatizirani prijevodi mogu sadržavati pogreške ili netočnosti. Izvorni dokument na izvornom jeziku treba smatrati mjerodavnim izvorom. Za ključne informacije preporučuje se profesionalni ljudski prijevod. Ne snosimo odgovornost za nesporazume ili pogrešna tumačenja koja proizlaze iz upotrebe ovog prijevoda.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

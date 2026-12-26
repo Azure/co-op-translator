@@ -1,32 +1,203 @@
 # Co-op Translator
 
-_Easily automate and maintain translations for your educational GitHub content across multiple languages as your project evolves._
+ソースが進化しても、GitHub ドキュメントの多言語版を最新の状態に保ちます。
 
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10--3.12-blue)
-[![Python package](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
-[![License: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator)](https://pepy.tech/project/co-op-translator)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
-[![Container: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+Co-op Translator はソースの変更を検出し、古くなった翻訳を更新して、Markdown、Jupyter ノートブック、画像のリンクと構造を維持します。
 
-[![GitHub contributors](https://img.shields.io/github/contributors/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/graphs/contributors/)
-[![GitHub issues](https://img.shields.io/github/issues/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/issues/)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/pulls/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+**AIエージェントを使用?** 次の [Co-op Translator skill](./docs/agents.md) を使ってリポジトリのドキュメントを翻訳し、変更されたファイルを同期して、結果を確認します。複数の言語、リンクされたドキュメント、または定期的な更新に、再現可能なワークフローが必要な場合に利用してください。
 
-**Start here:** [ワークフローを選択](https://azure.github.io/co-op-translator/workflows/) | [設定](https://azure.github.io/co-op-translator/configuration/) | [CLI](https://azure.github.io/co-op-translator/cli/) | [Python API](https://azure.github.io/co-op-translator/api/) | [MCP Server](https://azure.github.io/co-op-translator/mcp/)
+Markdown とノートブックを翻訳： **Azure OpenAI、OpenAI、または Anthropic**. 画像翻訳では既定で **Azure OpenAI の GPT-6.1 Terra**. 1回のリクエストでテキストを読み取って翻訳し、既存のレンダラーが元の画像上に配置します。 [Terra を構成するか、Document Intelligence Read を選択](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
-### 🌐 多言語サポート
+Document Intelligence の認証情報が構成されている場合、Azure OpenAI の画像応答が無効であれば、その画像と言語について、OCR とテキスト翻訳を分けて再試行します。
 
-#### Co-op Translator がサポートする言語
+> [!WARNING]
+> **0.24.x からのアップグレード** — 画像プロバイダーを選択していない場合、画像処理では画像全体が Azure OpenAI に送信されるようになりました。アップグレード前に Terra のデプロイを構成するか、 `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` 個別の OCR 用に設定してください。以前のプロバイダーを一時的に使い続けるには、 `azure_computer_vision` を明示的に設定してください。Microsoft は、 [Image Analysis 4.0 を 2028 年 9 月 25 日に終了します](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options)。テキストのみの処理には影響しません。
+
+![Python 3.11–3.14](https://img.shields.io/badge/python-3.11--3.14-blue)
+[![Python パッケージ](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
+[![コンテナー：GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
+[![ライセンス：MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
+[![月間ダウンロード数](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
+
+**[使い始める](#get-started)** · **[実際のリポジトリを見る](#see-co-op-translator-in-real-repositories)** · **[ドキュメントを読む](https://azure.github.io/co-op-translator/)**
+
+## 結果を確認して、試してみる
+
+Co-op Translator の使用例： **AI Agents for Beginners**: 同じ README セクションの英語版と韓国語版。
+
+| 英語 | 韓国語 |
+| --- | --- |
+| [![英語版 README：はじめに](../../docs/assets/demo/ai-agents-english.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) | [![韓国語版 README：はじめに](../../docs/assets/demo/ai-agents-korean.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0) |
+
+[英語のソース](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) · [韓国語の翻訳](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
+
+**[簡単な翻訳例を試す](./docs/first-translation.md)**: 認証情報なしで2つの Markdown ファイルをプレビューして翻訳し、ソースを編集して、翻訳の差分とレビュー結果を確認できます。
+
+CLI は変更されたファイルを更新し、変更のない翻訳はスキップします。
+
+**翻訳を手動で編集する?** ソースが変更されると、既定の CLI および Actions ワークフローは、影響を受けるファイル全体を再翻訳するため、編集内容が上書きされることがあります。マージする前に、更新内容を確認してください。Markdown のブロック単位で承認済みの人手による編集を保持するには、オプションの [Python API 翻訳状態プロバイダー](./docs/api.md#preserve-accepted-human-edits-with-a-translation-state-provider).
+
+Python のインテグレーションでは、別の [Markdown の復元用 Azure デプロイ](./docs/api.md#configure-markdown-recovery-models).
+
+## なぜ Co-op Translator なのか？
+
+モデルがテキストを返しても、翻訳は完了ではありません。リポジトリ規模のドキュメントは、ソースが変更されるたびに、完全性とナビゲーションを保ち、同期されている必要があります。
+
+| 課題 | Co-op Translator による解決方法 |
+| --- | --- |
+| ソースの内容は常に変化する | ソースハッシュと言語ごとのメタデータで、古くなったファイルを特定し、変更のない翻訳をスキップします。 |
+| 長いドキュメントは、信頼できる1回のモデル応答に収まらない | Markdown を処理しやすいチャンクに分割し、失敗したセクションは再試行と再分割を行います。 |
+| モデルによって Markdown の構造やリンク先が変更されることがある | 構造チェックとパーサーベースの保護により、Markdown の URL、コード、構造を維持します。 |
+| リンクは翻訳後のリポジトリツリーに合わせる必要がある | Markdown、ノートブック、画像、README ファイルの相対リンクを、 `translations/<lang>/...`. |
+| リポジトリには文章以外も含まれる | 1つのワークフローで、Markdown、Jupyter ノートブック、画像内のテキスト、リポジトリ全体のレビューを処理できます。 |
+
+## 実際のリポジトリで Co-op Translator を見る
+
+Co-op Translator は、レッスン、コードサンプル、リンク、ノートブック、関連アセットを組み合わせた、Microsoft のオープンソース学習リポジトリで使用されています。
+
+| リポジトリ | 翻訳 |
+| --- | --- |
+| [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | [翻訳を見る](https://github.com/microsoft/ai-agents-for-beginners/tree/main/translations) |
+| [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) | [翻訳を見る](https://github.com/microsoft/generative-ai-for-beginners/tree/main/translations) |
+| [MCP for Beginners](https://github.com/microsoft/mcp-for-beginners) | [翻訳を見る](https://github.com/microsoft/mcp-for-beginners/tree/main/translations) |
+
+<details>
+<summary>多言語対応の Microsoft 学習リポジトリをもっと見る</summary>
+
+- [LangChain4j for Beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
+- [AZD for Beginners](https://github.com/microsoft/AZD-for-beginners)
+- [Edge AI for Beginners](https://github.com/microsoft/edgeai-for-beginners)
+- [Building AI Agents from Zero to Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)
+- [MCP Server and PostgreSQL Sample - Retail Sales Analysis](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail)
+- [Generative AI for Beginners using .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
+- [Generative AI for Beginners using Java](https://github.com/microsoft/generative-ai-for-beginners-java)
+- [ML for Beginners](https://aka.ms/ml-beginners)
+- [Data Science for Beginners](https://aka.ms/datascience-beginners)
+- [AI for Beginners](https://aka.ms/ai-beginners)
+- [Cybersecurity for Beginners](https://github.com/microsoft/Security-101)
+- [Web Dev for Beginners](https://aka.ms/webdev-beginners)
+- [IoT for Beginners](https://aka.ms/iot-beginners)
+- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
+
+</details>
+
+## 使い始める
+
+Co-op Translator をインストールして、プロバイダーの認証情報を設定せずに作業内容をプレビューします。
+
+```bash
+pip install co-op-translator
+translate -l "ko" -md --dry-run
+```
+
+構成後、 [Azure OpenAI、OpenAI、または Anthropic の認証情報](./docs/configuration.md)、翻訳と決定論的なレビューを実行します。
+
+```bash
+translate -l "ko" -md
+co-op-review -l "ko"
+```
+
+初めて実行する場合は、まず [ワークフローを選択](./docs/workflows.md)してください。ローカル翻訳、Python による自動化、GitHub Actions、コンテナー、エージェントやエディターとの連携を比較できます。
+
+独自の翻訳フォルダーを使うドキュメントサイトでは、
+`translate -r docs --translations-dir i18n -l "ko" -md` に書き込むために
+`docs/i18n/ko/`を使用します。パスの規則については、 [CLI リファレンス](./docs/cli.md#common-examples) を参照してください。
+
+大量のテキストをまとめて処理するには、 `translate -l "ko ja" -md --concurrency 4` を使うと、最大4つのファイルと言語の翻訳を/同時に処理できます。既定値は1です。 [テキストの並行処理](./docs/cli.md#text-concurrency) の範囲と使用方法を参照してください。
+
+まず翻訳のプルリクエストを作成しますか？ [README 翻訳の最初のプルリクエスト](./docs/github-actions.md#your-first-readme-translation-pr)に従ってください。言語を1つ選び、作業内容をプレビューしてから、マージ前に README の翻訳を生成してレビューします。画像サービスの設定は不要です。
+
+## 仕組み
+
+1. **計画:** リポジトリをスキャンし、言語コードを正規化して、新規または古くなったソースコンテンツを特定します。
+2. **翻訳:** 構成済みのプロバイダーを使って、Markdown、ノートブックのセル、画像内のテキストを処理します。MCP ホストエージェントは Markdown とノートブックのチャンクを翻訳できます。
+3. **構造を維持:** コードと URL のリンク先を保護し、翻訳後のリポジトリツリーに合わせて相対パスを書き換えます。
+4. **追跡とレビュー:** 言語ごとのメタデータを保存することで、以降の実行時に変更のないファイルをスキップし、翻訳の欠落、古さ、構造の不完全さを報告します。
+
+翻訳されたコンテンツはリポジトリに保存されるため、レビュー、バージョン管理、ソースに合わせた更新が可能です。
+
+ソースファイルとノートブックのセルでは、SHA-256 が使われるようになりました。アップグレード時に、以前の MD5 メタデータがある翻訳は一度だけ古いものとして扱われます。有料の翻訳をまとめて実行する前に、影響を受けるファイルを `translate -l "ko" -md --dry-run` でプレビューしてください。
+
+言語ごとのメタデータで翻訳の最新状態を追跡します。詳しくは、 [翻訳をバージョン管理されたソフトウェア成果物として管理する方法](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755).
+
+## インターフェイスを選択
+
+| インターフェイス | 最適な用途 | ガイド |
+| --- | --- | --- |
+| CLI | ローカルリポジトリでの作業とスクリプト | [CLI リファレンス](./docs/cli.md) |
+| Python API | アプリケーションとカスタム自動化 | [Python API](./docs/api.md) |
+| MCP サーバー | Markdown とノートブックのチャンクをホストエージェントが翻訳するワークフローなど、エージェントやエディターとの連携 | [MCP サーバー](./docs/mcp.md) |
+| GitHub Actions | CI でのリポジトリ翻訳 | [GitHub Actions](./docs/github-actions.md) |
+| コンテナー | 分離された、または再現可能な CLI の実行 | [クイック実行](#container) |
+
+### コンテナー
+
+Bash または Zsh を使ったコンテナーのクイック実行：
+
+```bash
+docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+PowerShell を使ったコンテナーのクイック実行：
+
+```powershell
+docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+## Microsoft による紹介
+
+- **Microsoft の The Future of AI シリーズ:** [Co-op Translator でグローバルなコラボレーションを実現：Azure AI Foundry を使用して Markdown と画像の翻訳を自動化](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/the-future-of-ai-unleashing-the-potential-of-ai-translation/4394200)
+- **Microsoft で見る:** [Co-op Translator による多言語アクセシビリティの実現：Phi-3 Cookbook の事例研究](https://www.youtube.com/watch?v=jX_swfH_KNU)
+- **Microsoft Reactor:** [多言語対応を極める：Azure で Co-op Translator を使いこなす](https://www.youtube.com/watch?v=boTtKVPBLAc)
+
+[![Microsoft で見る：Co-op Translator と Phi-3 Cookbook](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+
+## 事例研究とエンジニアリングの詳細解説
+
+### 事例研究
+
+- [Co-op Translator を使った Markdown と画像翻訳の自動化：Phi-3 Cookbook の事例研究](https://techcommunity.microsoft.com/blog/educatordeveloperblog/automate-markdown-and-image-translations-using-co-op-translator-phi-3-cookbook-c/4263474)
+- [AI and ML for Beginners のカリキュラムを1日足らずで翻訳](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/translating-ai-and-ml-for-beginners-curriculums-in-less-than-a-day/4381854)
+
+### エンジニアリングの詳細解説
+
+- [ドキュメント翻訳を再考する：翻訳をバージョン管理されたソフトウェア資産として扱う](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
+- [AI 翻訳で壊れた Markdown を修正する：本番環境のパイプラインを強化する](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
+
+## ドキュメント
+
+- [ドキュメントサイト](https://azure.github.io/co-op-translator/)
+- [ワークフローを選択](./docs/workflows.md)
+- [構成](./docs/configuration.md)
+- [Azure AI のセットアップ](./docs/azure-ai-setup.md)
+- [CLI リファレンス](./docs/cli.md)
+- [Python API](./docs/api.md)
+- [MCP サーバー](./docs/mcp.md)
+- [GitHub Actions](./docs/github-actions.md)
+- [README 言語テンプレート](./docs/readme-languages-template.md)
+- [対応言語](./docs/supported-languages.md)
+- [トラブルシューティング](./docs/troubleshooting.md)
+
+### Microsoft 固有のガイド
+
+> [!NOTE]
+> Microsoft の「For Beginners」リポジトリのメンテナーのみを対象としています。
+
+- [「その他のコース」リストを更新する](./docs/microsoft-beginners.md)
+
+## 対応言語とクローン
+
+Co-op Translator は50以上の言語およびロケールコードに対応しています。このセクションを展開すると、翻訳済みの README ファイルを参照し、翻訳アセットを含めずにリポジトリをクローンする方法を確認できます。
+
+<details>
+<summary>対応言語とスパースチェックアウトの手順を見る</summary>
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[アラビア語](../ar/README.md) | [ベンガル語](../bn/README.md) | [ブルガリア語](../bg/README.md) | [ビルマ語（ミャンマー）](../my/README.md) | [中国語（簡体字）](../zh-CN/README.md) | [中国語（繁体字、香港）](../zh-HK/README.md) | [中国語（繁体字、マカオ）](../zh-MO/README.md) | [中国語（繁体字、台湾）](../zh-TW/README.md) | [クロアチア語](../hr/README.md) | [チェコ語](../cs/README.md) | [デンマーク語](../da/README.md) | [オランダ語](../nl/README.md) | [エストニア語](../et/README.md) | [フィンランド語](../fi/README.md) | [フランス語](../fr/README.md) | [ドイツ語](../de/README.md) | [ギリシャ語](../el/README.md) | [ヘブライ語](../he/README.md) | [ヒンディー語](../hi/README.md) | [ハンガリー語](../hu/README.md) | [インドネシア語](../id/README.md) | [イタリア語](../it/README.md) | [日本語](./README.md) | [カンナダ語](../kn/README.md) | [クメール語](../km/README.md) | [韓国語](../ko/README.md) | [リトアニア語](../lt/README.md) | [マレー語](../ms/README.md) | [マラヤーラム語](../ml/README.md) | [マラーティー語](../mr/README.md) | [ネパール語](../ne/README.md) | [ナイジェリア・ピジン語](../pcm/README.md) | [ノルウェー語](../no/README.md) | [ペルシア語（ファールシー）](../fa/README.md) | [ポーランド語](../pl/README.md) | [ポルトガル語（ブラジル）](../pt-BR/README.md) | [ポルトガル語（ポルトガル）](../pt-PT/README.md) | [パンジャブ語（グルムキー）](../pa/README.md) | [ルーマニア語](../ro/README.md) | [ロシア語](../ru/README.md) | [セルビア語（キリル）](../sr/README.md) | [スロバキア語](../sk/README.md) | [スロベニア語](../sl/README.md) | [スペイン語](../es/README.md) | [スワヒリ語](../sw/README.md) | [スウェーデン語](../sv/README.md) | [タガログ語（フィリピノ）](../tl/README.md) | [タミル語](../ta/README.md) | [テルグ語](../te/README.md) | [タイ語](../th/README.md) | [トルコ語](../tr/README.md) | [ウクライナ語](../uk/README.md) | [ウルドゥー語](../ur/README.md) | [ベトナム語](../vi/README.md)
+[アラビア語](../ar/README.md) | [ベンガル語](../bn/README.md) | [ブルガリア語](../bg/README.md) | [ビルマ語 (ミャンマー)](../my/README.md) | [中国語 (簡体字)](../zh-CN/README.md) | [中国語 (繁体字（香港）)](../zh-HK/README.md) | [中国語 (繁体字（マカオ）)](../zh-MO/README.md) | [中国語 (繁体字（台湾）)](../zh-TW/README.md) | [クロアチア語](../hr/README.md) | [チェコ語](../cs/README.md) | [デンマーク語](../da/README.md) | [オランダ語](../nl/README.md) | [エストニア語](../et/README.md) | [フィンランド語](../fi/README.md) | [フランス語](../fr/README.md) | [ドイツ語](../de/README.md) | [ギリシャ語](../el/README.md) | [ヘブライ語](../he/README.md) | [ヒンディー語](../hi/README.md) | [ハンガリー語](../hu/README.md) | [インドネシア語](../id/README.md) | [イタリア語](../it/README.md) | [日本語](./README.md) | [カンナダ語](../kn/README.md) | [クメール語](../km/README.md) | [韓国語](../ko/README.md) | [リトアニア語](../lt/README.md) | [マレー語](../ms/README.md) | [マラヤーラム語](../ml/README.md) | [マラーティー語](../mr/README.md) | [ネパール語](../ne/README.md) | [ナイジェリア・ピジン語](../pcm/README.md) | [ノルウェー語](../no/README.md) | [ペルシャ語 (ファルシー語)](../fa/README.md) | [ポーランド語](../pl/README.md) | [ポルトガル語 (ブラジル)](../pt-BR/README.md) | [ポルトガル語 (ポルトガル)](../pt-PT/README.md) | [パンジャーブ語 (グルムキー文字)](../pa/README.md) | [ルーマニア語](../ro/README.md) | [ロシア語](../ru/README.md) | [セルビア語 (キリル文字)](../sr/README.md) | [スロバキア語](../sk/README.md) | [スロベニア語](../sl/README.md) | [スペイン語](../es/README.md) | [スワヒリ語](../sw/README.md) | [スウェーデン語](../sv/README.md) | [タガログ語 (フィリピン語)](../tl/README.md) | [タミル語](../ta/README.md) | [テルグ語](../te/README.md) | [タイ語](../th/README.md) | [トルコ語](../tr/README.md) | [ウクライナ語](../uk/README.md) | [ウルドゥー語](../ur/README.md) | [ベトナム語](../vi/README.md)
 
-> **ローカルにクローンする方がよいですか？**
+> **ローカルにクローンする?**
 >
-> このリポジトリには50以上の言語翻訳が含まれており、ダウンロードサイズが大幅に増加します。翻訳を含めずにクローンするには、スパースチェックアウトを使用してください：
+> このリポジトリには50以上の言語への翻訳が含まれているため、ダウンロードサイズが大幅に増加します。翻訳を含めずにクローンするには、スパースチェックアウトを使用します。
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -42,202 +213,49 @@ _Easily automate and maintain translations for your educational GitHub content a
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> これにより、コースを完了するために必要なものがすべて得られ、ダウンロードがずっと高速になります。
+> これにより、ダウンロード時間を大幅に短縮しながら、コースを完了するために必要なものをすべて取得できます。
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-[![GitHub watchers](https://img.shields.io/github/watchers/azure/co-op-translator.svg?style=social&label=Watch)](https://GitHub.com/azure/co-op-translator/watchers/)
-[![GitHub forks](https://img.shields.io/github/forks/azure/co-op-translator.svg?style=social&label=Fork)](https://GitHub.com/azure/co-op-translator/network/)
-[![GitHub stars](https://img.shields.io/github/stars/azure/co-op-translator?style=social&label=Star)](https://GitHub.com/azure/co-op-translator/stargazers/)
-
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-[![Open in GitHub Codespaces](https://img.shields.io/static/v1?style=for-the-badge&label=Github%20Codespaces&message=Open&color=24292F&logo=github)](https://codespaces.new/azure/co-op-translator)
-
-## 概要
-
-**Co-op Translator** は、教育向けの GitHub コンテンツを複数の言語に簡単にローカライズするのを支援します。
-Markdown ファイル、画像、ノートブックを更新すると、翻訳は自動的に同期され、世界中の学習者に対してコンテンツの正確性と最新性が保たれます。
-
-CLI からリポジトリの翻訳を行ったり、Python API で自動化したり、エージェントや編集者向けのワークフローのために MCP サーバー経由で利用できます。
-
-翻訳されたコンテンツの構成例：
-
-![例](../../imgs/translation-ex.png)
-
-## なぜ Co-op Translator を使うのか？
-
-ファイル1つの翻訳は簡単です。ドキュメント全体のリポジトリを
-翻訳・リンク・最新状態に保つことが難しい点です。
-
-| 問題 | Co-op Translator が助ける方法 |
-| --- | --- |
-| 長いドキュメントは1つのプロンプトではない | 大きな Markdown ファイルはチャンクに分割されるため、長い README が1つの脆弱なモデル応答に依存することはありません。チャンクが失敗した場合、Co-op Translator は失敗した部分のみを再チャンクして再試行できます。 |
-| 不完全な翻訳を最新として扱うべきではない | 切り詰められた翻訳が最新として確定されるべきではありません。Co-op Translator は保存前に翻訳の整合性をチェックし、構造的に不完全な既存の翻訳を検出できます。 |
-| リンクは翻訳されたリポジトリ構造に一致するべき | 手動翻訳では相対リンクが元のツリーを指し続けることがよくあります。Co-op Translator は Markdown、ノートブック、画像、README のリンクを書き換え、`translations/<lang>/...` 構造に一致させます。 |
-| 翻訳はリポジトリ全体で機能するべき | Co-op Translator は README ファイル、ドキュメント、ノートブック、画像のテキストを1つのリポジトリワークフローの一部として扱い、ファイルを一つずつ翻訳するのではなく一括で処理します。 |
-| 翻訳の維持は一度作るより重要 | ソースハッシュと翻訳メタデータにより、Co-op Translator は古くなったファイルを見つけ、変更がないファイルをスキップし、ソースリポジトリが進化しても翻訳コンテンツを同期させ続けます。 |
-
-## 翻訳状態はどのように管理されるか
-
-Co-op Translator は翻訳されたコンテンツを<strong>静的ファイルではなく、バージョン管理されたソフトウェアアーティファクト</strong>として管理します。
-
-このツールは <strong>言語スコープのメタデータ</strong> を使用して、翻訳された Markdown、画像、ノートブックの状態を追跡します。
-
-この設計により、Co-op Translator は次を実現します：
-
-- 古い翻訳を確実に検出する
-- Markdown、画像、ノートブックを一貫して扱う
-- 大規模で動きの速い多言語リポジトリでも安全にスケールする
-
-翻訳を管理されたアーティファクトとしてモデル化することで、
-翻訳ワークフローは現代の
-ソフトウェア依存関係とアーティファクト管理プラクティスと自然に整合します。
-
-→ [翻訳状態の管理について](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
-
-### 関連の詳細記事
-
-- [Fixing Broken Markdown in AI Translation: Hardening a Production Pipeline](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
-
-## 始める
-
-Co-op Translator は CLI、Python API、または MCP サーバーから利用できます。ローカル翻訳、自動化、CI、エージェント/エディタ統合のどれを選ぶか迷っている場合は、ワークフローガイドから始めてください。
-
-- [ワークフローを選択](../../docs/workflows.md)
-- [資格情報の設定](../../docs/configuration.md)
-- [CLI から翻訳](../../docs/cli.md)
-- [Python API で自動化](../../docs/api.md)
-- [MCP サーバーと接続](../../docs/mcp.md)
-- [GitHub Actions で実行](../../docs/github-actions.md)
-
-設定後の最小の CLI 例：
-
-```bash
-python -m venv .venv
-# ウィンドウズ
-.venv\Scripts\activate
-# macOS/リナックス
-source .venv/bin/activate
-
-pip install co-op-translator
-translate -l "ko" -md
-co-op-review -l "ko"
-```
-
-大規模なリポジトリで初回実行する場合は、翻訳ファイルを書き込む前に `--dry-run` を使用してください。コンテンツタイプフラグ、ログ、レビュー、リンク移行については [CLIリファレンス](../../docs/cli.md) を参照してください。
-
-コンテナの簡単な実行（Bash/Zsh）:
-
-```bash
-docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-コンテナの簡単な実行（PowerShell）:
-
-```powershell
-docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-## 機能
-
-- Markdown、ノートブック、画像の自動翻訳
-- ソースの変更と翻訳を同期して維持
-- ローカル（CLI）や CI（GitHub Actions）で動作
-- MCP を通じて Markdown、ノートブック、画像、レビュー、プロジェクト翻訳ツールを公開
-- プロバイダー対応の翻訳に Azure OpenAI や OpenAI を使用
-- MCP がエージェントをホストして、Co-op Translator の LLM 資格情報なしで Markdown やノートブックのチャンクを翻訳できるようにする
-- 画像テキスト抽出と翻訳に Azure AI Vision を使用
-- 決定論的チェックで翻訳の構造と鮮度をレビュー
-- Markdown のフォーマットと構造を保持
-
-## ドキュメント
-
-- [ドキュメントサイト](https://azure.github.io/co-op-translator/)
-- [ワークフローを選択](../../docs/workflows.md)
-- [設定](../../docs/configuration.md)
-- [Azure AI のセットアップ](../../docs/azure-ai-setup.md)
-- [CLI リファレンス](../../docs/cli.md)
-- [Python API](../../docs/api.md)
-- [MCP サーバー](../../docs/mcp.md)
-- [GitHub Actions](../../docs/github-actions.md)
-- [README 言語テンプレート](../../docs/readme-languages-template.md)
-- [サポートされている言語](../../docs/supported-languages.md)
-- [コントリビューティング](../../CONTRIBUTING.md)
-- [トラブルシューティング](../../docs/troubleshooting.md)
-
-### Microsoft 固有のガイド
-> [!NOTE]
-> Microsoft の “For Beginners” リポジトリのメンテナー向けのみ。
-
-- [“other courses” リストの更新（MS Beginners リポジトリ向け）](../../docs/microsoft-beginners.md)
-
-## 私たちをサポートして、グローバルな学習を促進してください
-
-教育コンテンツの世界的な共有方法を革命的に改善する取り組みに参加してください！GitHub で [Co-op Translator](https://github.com/azure/co-op-translator) に ⭐ を付けて、学習と技術における言語の壁を取り除く私たちのミッションを支援してください。あなたの関心と貢献は大きな影響を与えます！コードの貢献や機能提案は常に歓迎します。
-
-### あなたの言語で Microsoft の教育コンテンツを探検しましょう
-- [LangChain4j 入門](https://github.com/microsoft/LangChain4j-for-Beginners)
-- [AZD 入門](https://github.com/microsoft/AZD-for-beginners)
-- [Edge AI 入門](https://github.com/microsoft/edgeai-for-beginners)
-- [Model Context Protocol (MCP) 入門](https://github.com/microsoft/mcp-for-beginners)
-- [AIエージェント入門](https://github.com/microsoft/ai-agents-for-beginners)
-- [.NETを使った生成AI入門](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
-- [生成AI入門](https://github.com/microsoft/generative-ai-for-beginners)
-- [Javaを使った生成AI入門](https://github.com/microsoft/generative-ai-for-beginners-java)
-- [機械学習入門](https://aka.ms/ml-beginners)
-- [データサイエンス入門](https://aka.ms/datascience-beginners)
-- [AI入門](https://aka.ms/ai-beginners)
-- [サイバーセキュリティ入門](https://github.com/microsoft/Security-101)
-- [Web開発入門](https://aka.ms/webdev-beginners)
-- [IoT入門](https://aka.ms/iot-beginners)
-- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
-
-## ビデオプレゼンテーション
-
-👉 下の画像をクリックして YouTube で視聴してください。
-
-- **Open at Microsoft**: Co-op Translator の簡潔な18分の紹介と使い方のクイックガイド。
-
-  [![Open at Microsoft](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+</details>
 
 ## 貢献
 
-このプロジェクトでは、貢献や提案を歓迎します。Azure Co-op Translator に貢献したいですか？Co-op Translator をより利用しやすくするための支援方法については、[CONTRIBUTING.md](../../CONTRIBUTING.md) をご覧ください。
+対応言語があり、翻訳の問題に気づきましたか？ [コーディングなしで初めての貢献をする](./CONTRIBUTING.md#your-first-contribution-no-coding-required) 例を共有したり、提案された修正をレビューしたりして、
 
-## 貢献者
+開発環境のセットアップ、コーディング規約、プルリクエストの手引きについては、 [CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。
 
-[![co-op-translator 貢献者](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
+[![co-op-translator の貢献者](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
 
 ## 行動規範
 
-このプロジェクトは [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/) を採用しています。
-詳細については [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) を参照するか、追加の質問やコメントがある場合は [opencode@microsoft.com](mailto:opencode@microsoft.com) にご連絡ください。
+このプロジェクトでは、次の [Microsoft オープンソース行動規範](https://opensource.microsoft.com/codeofconduct/).
+を採用しています。詳しくは、 [行動規範に関するよくある質問](https://opensource.microsoft.com/codeofconduct/faq/) をご覧いただくか、 [opencode@microsoft.com](mailto:opencode@microsoft.com) までお問い合わせください。
 
-## 責任ある AI
+## 責任あるAI
 
-Microsoft は、お客様が当社の AI 製品を責任を持って使用できるよう支援し、知見を共有し、Transparency Notes や Impact Assessments のようなツールを通じて信頼に基づくパートナーシップを構築することに尽力しています。これらの多くのリソースは [https://aka.ms/RAI](https://aka.ms/RAI) で確認できます。
-Microsoft の責任ある AI に対するアプローチは、公平性、信頼性と安全性、プライバシーとセキュリティ、包括性、透明性、説明責任といった AI 原則に基づいています。
+Microsoftは、お客様によるAI製品の責任ある利用を支援し、学んだことを共有し、透明性に関する注記や影響評価などのツールを通じて信頼に基づくパートナーシップを築くことに取り組んでいます。これらのリソースの多くは、 [https://aka.ms/RAI](https://aka.ms/RAI).
+Microsoftの責任あるAIへの取り組みは、公平性、信頼性と安全性、プライバシーとセキュリティ、包括性、透明性、説明責任というAI原則に基づいています。
 
-このサンプルで使用されているような大規模な自然言語、画像、音声モデルは、不公平、信頼性の欠如、攻撃的な振る舞いを示し、結果として害を引き起こす可能性があります。リスクと制限については、[Azure OpenAI service Transparency note](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) を参照してください。
+このサンプルで使用されているような大規模な自然言語、画像、音声モデルは、不公平、不確実、または不快な振る舞いをする可能性があり、それによって害をもたらすことがあります。リスクと制限について理解するには、 [Azure OpenAI サービスの透明性に関する注記](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) をご確認ください。
 
-これらのリスクを軽減するための推奨アプローチは、有害な振る舞いを検出し防止できる安全システムをアーキテクチャに組み込むことです。[Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) は、アプリケーションやサービス内のユーザー生成コンテンツや AI 生成コンテンツの有害性を検出できる独立した防護レイヤーを提供します。Azure AI Content Safety には、有害な素材を検出するためのテキストおよび画像の API が含まれています。さらに、異なるモダリティにわたる有害コンテンツを検出するサンプルコードを表示、探索、試すことができるインタラクティブな Content Safety Studio も提供しています。次の [クイックスタート ドキュメント](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) は、サービスへのリクエストの作成手順を案内します。
+こうしたリスクを軽減するための推奨される方法は、有害な振る舞いを検出して防止できる安全システムをアーキテクチャに組み込むことです。 [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) は、アプリケーションやサービスにおいて、ユーザー生成およびAI生成コンテンツの有害性を検出する、独立した保護レイヤーを提供します。Azure AI Content Safetyには、有害なコンテンツを検出できるテキストおよび画像APIが含まれています。また、さまざまなモダリティにわたる有害コンテンツの検出について、サンプルコードを確認、調査、実行できるインタラクティブなContent Safety Studioも用意されています。次の [クイックスタートのドキュメント](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) では、サービスへのリクエスト方法を説明します。
 
-もう一つ考慮すべき側面は、全体のアプリケーションパフォーマンスです。マルチモーダルかつマルチモデルのアプリケーションでは、パフォーマンスとは、ユーザーやあなたが期待する通りにシステムが動作すること、そして有害な出力を生成しないことを意味します。全体のアプリケーションのパフォーマンスを評価するために、[生成品質およびリスクと安全性の指標](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in) を使用して評価することが重要です。
+もう1つ考慮すべき点は、アプリケーション全体のパフォーマンスです。マルチモーダルおよびマルチモデルのアプリケーションでは、有害な出力を生成しないことも含め、システムがユーザーの期待どおりに動作することをパフォーマンスと捉えます。アプリケーション全体のパフォーマンスは、 [生成品質とリスクおよび安全性の指標](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
 
-開発環境で AI アプリケーションを評価するには、[prompt flow SDK](https://microsoft.github.io/promptflow/index.html) を使用できます。テストデータセットまたはターゲットを与えると、生成系 AI アプリケーションの生成物は、組み込みの評価器やカスタム評価器で定量的に測定されます。システムを評価するために prompt flow sdk を使用して開始するには、[クイックスタート ガイド](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk) に従ってください。評価実行を行うと、結果を [Azure AI Studio で可視化](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results) できます。
+を使用して評価することが重要です。開発環境では、 [prompt flow SDK](https://microsoft.github.io/promptflow/index.html)を使ってAIアプリケーションを評価できます。テストデータセットまたは目標を指定すると、組み込み評価器や任意のカスタム評価器を使用して、生成AIアプリケーションの出力を定量的に測定できます。prompt flow SDKを使ってシステムを評価するには、次の [クイックスタートガイド](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk)に従ってください。評価を実行した後、 [Azure AI Studioで結果を可視化できます](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
 
 ## 商標
 
-このプロジェクトには、プロジェクト、製品、サービスの商標やロゴが含まれている場合があります。Microsoft の商標やロゴの正当な使用は [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general) に従う必要があります。
-このプロジェクトの改変版における Microsoft の商標やロゴの使用は、混乱を招いたり Microsoft の後援を示唆したりしてはなりません。
-サードパーティの商標やロゴの使用は、それらのサードパーティのポリシーに従います。
+このプロジェクトには、プロジェクト、製品、またはサービスの商標やロゴが含まれている場合があります。Microsoftの商標やロゴを使用する場合は、許可された用途に限り、
+以下に従う必要があります。
+[Microsoftの商標およびブランドに関するガイドライン](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
+このプロジェクトの改変版でMicrosoftの商標やロゴを使用する際は、混乱を招いたり、Microsoftが後援していると誤解させたりしてはなりません。
+第三者の商標やロゴを使用する場合は、それぞれの第三者のポリシーが適用されます。
 
-## ヘルプ
+## サポートを受ける
 
-AI アプリの構築で行き詰まったり質問がある場合は、以下に参加してください：
+プロジェクトに問題がある場合は、 [GitHub issue](https://github.com/Azure/co-op-translator/issues)を作成してください。AIアプリケーションの構築に関する質問は、Microsoft Foundryのコミュニティチャネルをご利用ください。
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-製品に関するフィードバックや構築中のエラーがある場合は、次を参照してください：
 
 [![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)

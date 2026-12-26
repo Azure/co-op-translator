@@ -1,32 +1,203 @@
 # Co-op Translator
 
-_Een eenvoudige manier om vertalingen voor je educatieve GitHub-inhoud te automatiseren en te onderhouden in meerdere talen terwijl je project zich ontwikkelt._
+Houd meertalige GitHub-documentatie actueel terwijl uw bron verandert.
 
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10--3.12-blue)
-[![Python package](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
-[![License: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator)](https://pepy.tech/project/co-op-translator)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
+Co-op Translator detecteert gewijzigde broninhoud, werkt verouderde vertalingen bij en behoudt de links en structuur van Markdown, Jupyter-notebooks en afbeeldingen.
+
+**Een AI-agent gebruiken?** Installeer de [Co-op Translator-skill](./docs/agents.md) om repositorydocumentatie te vertalen, gewijzigde bestanden te synchroniseren en de resultaten te controleren. Gebruik deze wanneer meerdere talen, gekoppelde documenten of terugkerende updates een herhaalbare workflow vereisen.
+
+Vertaal Markdown en notebooks met **Azure OpenAI, OpenAI of Anthropic**. Voor afbeeldingsvertaling wordt standaard **GPT-6.1 Terra op Azure OpenAI**. gebruikt. Deze leest en vertaalt tekst in één verzoek, waarna de bestaande renderer de tekst op de oorspronkelijke afbeelding plaatst. [Configureer Terra of kies Document Intelligence Read](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
+
+Als Document Intelligence-referenties zijn geconfigureerd, wordt een ongeldige Azure OpenAI-afbeeldingsreactie opnieuw geprobeerd voor die afbeelding en taal, met afzonderlijke OCR en tekstvertaling.
+
+> [!WARNING]
+> **Upgraden vanaf 0.24.x** — Als er geen afbeeldingsprovider is geselecteerd, sturen afbeeldingsruns nu de volledige afbeelding naar Azure OpenAI. Configureer uw Terra-implementatie voordat u upgradet, of stel `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` in voor afzonderlijke OCR. Stel in om tijdelijk de vorige provider te behouden `azure_computer_vision` expliciet in. Microsoft zal [Image Analysis 4.0 op 25 september 2028 buiten gebruik stellen](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). Runs met alleen tekst worden niet beïnvloed.
+
+![Python 3.11–3.14](https://img.shields.io/badge/python-3.11--3.14-blue)
+[![Python-pakket](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
 [![Container: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Licentie: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
+[![Downloads per maand](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
 
-[![GitHub contributors](https://img.shields.io/github/contributors/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/graphs/contributors/)
-[![GitHub issues](https://img.shields.io/github/issues/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/issues/)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/pulls/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+**[Aan de slag](#get-started)** · **[Bekijk echte repositories](#see-co-op-translator-in-real-repositories)** · **[Lees de documentatie](https://azure.github.io/co-op-translator/)**
 
-**Begin hier:** [Kies je workflow](https://azure.github.io/co-op-translator/workflows/) | [Configuratie](https://azure.github.io/co-op-translator/configuration/) | [CLI](https://azure.github.io/co-op-translator/cli/) | [Python API](https://azure.github.io/co-op-translator/api/) | [MCP-server](https://azure.github.io/co-op-translator/mcp/)
+## Bekijk het resultaat en probeer het zelf
 
-### 🌐 Ondersteuning voor meerdere talen
+Bekijk Co-op Translator in actie in **AI Agents for Beginners**: dezelfde README-sectie in het Engels en Koreaans.
 
-#### Ondersteund door [Co-op Translator](https://github.com/Azure/co-op-translator)
+| Engels | Koreaans |
+| --- | --- |
+| [![Engelse README: Aan de slag](../../docs/assets/demo/ai-agents-english.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) | [![Koreaanse README: Aan de slag](../../docs/assets/demo/ai-agents-korean.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0) |
+
+[Engelse bron](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) · [Koreaanse vertaling](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
+
+**[Probeer het kleine vertaalvoorbeeld](./docs/first-translation.md)**: bekijk een voorbeeld van twee Markdown-bestanden zonder referenties, vertaal ze, bewerk de bron en inspecteer de vertaalverschillen en controleresultaten.
+
+De CLI werkt gewijzigde bestanden bij en slaat ongewijzigde vertalingen over.
+
+**Vertalingen handmatig bewerken?** Wanneer de bron verandert, vertalen de standaard CLI- en Actions-workflows het volledige betreffende bestand opnieuw en kunnen ze uw formuleringen overschrijven. Controleer elke update voordat u deze samenvoegt. Voor het behouden van goedgekeurde menselijke bewerkingen op Markdown-blokniveau is een optionele [provider voor de status van Python API-vertalingen](./docs/api.md#preserve-accepted-human-edits-with-a-translation-state-provider).
+
+Python-integraties kunnen een afzonderlijke [Azure-implementatie voor Markdown-herstel](./docs/api.md#configure-markdown-recovery-models).
+
+## Waarom Co-op Translator?
+
+Een vertaling is niet af wanneer een model tekst retourneert. Documentatie op repositoryschaal moet volledig, navigeerbaar en gesynchroniseerd blijven na elke wijziging van de bron.
+
+| Probleem | Hoe Co-op Translator helpt |
+| --- | --- |
+| Broninhoud blijft veranderen | Bronhashes en taalgebonden metadata identificeren verouderde bestanden en slaan ongewijzigde vertalingen over. |
+| Lange documenten passen niet in één betrouwbare modelreactie | Markdown wordt opgesplitst in hanteerbare stukken, met nieuwe pogingen en een nieuwe indeling van stukken voor mislukte secties. |
+| Modellen kunnen de Markdown-structuur of bestemmingen wijzigen | Structuurcontroles en bescherming op basis van een parser behouden Markdown-URL's, code en de Markdown-structuur. |
+| Links moeten de vertaalde repositorystructuur volgen | Relatieve links naar Markdown, notebooks, afbeeldingen en README-bestanden worden aangepast voor `translations/<lang>/...`. |
+| Een repository bevat meer dan proza | Eén workflow kan Markdown, Jupyter-notebooks, tekst in afbeeldingen en controles op repositoryniveau verwerken. |
+
+## Bekijk Co-op Translator in echte repositories
+
+Co-op Translator is gebruikt in Microsoft-open-sourcerepositories voor leren, met lessen, codevoorbeelden, links, notebooks en ondersteunende assets.
+
+| Repository | Vertalingen |
+| --- | --- |
+| [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | [Vertalingen bekijken](https://github.com/microsoft/ai-agents-for-beginners/tree/main/translations) |
+| [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) | [Vertalingen bekijken](https://github.com/microsoft/generative-ai-for-beginners/tree/main/translations) |
+| [MCP for Beginners](https://github.com/microsoft/mcp-for-beginners) | [Vertalingen bekijken](https://github.com/microsoft/mcp-for-beginners/tree/main/translations) |
+
+<details>
+<summary>Ontdek meer meertalige Microsoft-repositories voor leren</summary>
+
+- [LangChain4j for Beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
+- [AZD for Beginners](https://github.com/microsoft/AZD-for-beginners)
+- [Edge AI for Beginners](https://github.com/microsoft/edgeai-for-beginners)
+- [Building AI Agents from Zero to Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)
+- [MCP Server and PostgreSQL Sample - Retail Sales Analysis](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail)
+- [Generative AI for Beginners met .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
+- [Generative AI for Beginners met Java](https://github.com/microsoft/generative-ai-for-beginners-java)
+- [ML for Beginners](https://aka.ms/ml-beginners)
+- [Data Science for Beginners](https://aka.ms/datascience-beginners)
+- [AI for Beginners](https://aka.ms/ai-beginners)
+- [Cybersecurity for Beginners](https://github.com/microsoft/Security-101)
+- [Web Dev for Beginners](https://aka.ms/webdev-beginners)
+- [IoT for Beginners](https://aka.ms/iot-beginners)
+- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
+
+</details>
+
+## Aan de slag
+
+Installeer Co-op Translator en bekijk een voorbeeld zonder providerreferenties te configureren:
+
+```bash
+pip install co-op-translator
+translate -l "ko" -md --dry-run
+```
+
+Configureer [Azure OpenAI-, OpenAI- of Anthropic-referenties](./docs/configuration.md)en voer vervolgens de vertaling en deterministische controle uit:
+
+```bash
+translate -l "ko" -md
+co-op-review -l "ko"
+```
+
+Begin voor een eerste uitvoering met [Kies uw workflow](./docs/workflows.md). Deze vergelijkt lokale vertaling, Python-automatisering, GitHub Actions, containers en integratie met agents of editors.
+
+Gebruik voor documentatiesites met een aangepaste vertaalmap
+`translate -r docs --translations-dir i18n -l "ko" -md` om te schrijven naar
+`docs/i18n/ko/`. Raadpleeg de [CLI-referentie](./docs/cli.md#common-examples) voor padregels.
+
+Gebruik voor grotere tekstreeksen `translate -l "ko ja" -md --concurrency 4` om maximaal vier bestand-/taalvertalingen tegelijk te verwerken. De standaardwaarde is één. Zie [gelijktijdige tekstverwerking](./docs/cli.md#text-concurrency) voor reikwijdte en gebruik.
+
+Wilt u eerst een pull request met de vertaling? Volg [Uw eerste README-vertaal-PR](./docs/github-actions.md#your-first-readme-translation-pr): kies één taal, bekijk een voorbeeld en genereer en controleer vervolgens een README-vertaling voordat u deze samenvoegt. Er is geen configuratie van een afbeeldingsservice nodig.
+
+## Zo werkt het
+
+1. **Plannen:** scan de repository, normaliseer taalcodes en identificeer nieuwe of verouderde broninhoud.
+2. **Vertalen:** verwerk Markdown, notebookcellen en tekst in afbeeldingen met geconfigureerde providers. MCP-hostagents kunnen Markdown- en notebookfragmenten vertalen.
+3. **Structuur behouden:** bescherm code en URL-bestemmingen en pas vervolgens relatieve paden aan voor de vertaalde repositorystructuur.
+4. **Bijhouden en controleren:** sla taalgebonden metadata op, zodat latere uitvoeringen ongewijzigde bestanden kunnen overslaan en ontbrekende, verouderde of structureel onvolledige vertalingen kunnen melden.
+
+Vertaalde inhoud blijft in de repository, waar deze kan worden gecontroleerd, geversioneerd en samen met de bron bijgewerkt.
+
+Bronbestanden en notebookcellen gebruiken nu SHA-256. Na een upgrade worden vertalingen met oudere MD5-metadata eenmaal als verouderd gemarkeerd. Bekijk een voorbeeld van de betreffende bestanden met `translate -l "ko" -md --dry-run` voordat u een betaalde vertaalbatch uitvoert.
+
+Taalgebonden metadata houdt de actualiteit van vertalingen bij; lees meer over [vertalingen beheren als geversioneerde softwareartefacten](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755).
+
+## Kies uw interface
+
+| Interface | Geschikt voor | Handleiding |
+| --- | --- | --- |
+| CLI | Lokaal werk in repositories en scripts | [CLI-referentie](./docs/cli.md) |
+| Python API | Applicaties en aangepaste automatisering | [Python API](./docs/api.md) |
+| MCP-server | Agent- en editorworkflows, inclusief vertaling van Markdown- en notebookfragmenten door hostagents | [MCP-server](./docs/mcp.md) |
+| GitHub Actions | Repositoryvertaling in CI | [GitHub Actions](./docs/github-actions.md) |
+| Container | Geïsoleerde of herhaalbare CLI-uitvoeringen | [Snel uitvoeren](#container) |
+
+### Container
+
+Snel uitvoeren in een container met Bash of Zsh:
+
+```bash
+docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+Snel uitvoeren in een container met PowerShell:
+
+```powershell
+docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+## Uitgelicht door Microsoft
+
+- **Microsofts serie The Future of AI:** [Ontgrendel wereldwijde samenwerking met Co-op Translator: automatiseer Markdown- en afbeeldingsvertalingen met Azure AI Foundry](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/the-future-of-ai-unleashing-the-potential-of-ai-translation/4394200)
+- **Openen bij Microsoft:** [Meertalige toegankelijkheid ontsluiten met Co-op Translator: een casestudy over Phi-3 Cookbook](https://www.youtube.com/watch?v=jX_swfH_KNU)
+- **Microsoft Reactor:** [Meertalige beheersing ontsluiten: ontdek Co-op Translator met Azure](https://www.youtube.com/watch?v=boTtKVPBLAc)
+
+[![Openen bij Microsoft: Co-op Translator en Phi-3 Cookbook](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+
+## Casestudy's en diepgaande technische artikelen
+
+### Casestudy's
+
+- [Markdown- en afbeeldingsvertalingen automatiseren met Co-op Translator: casestudy over Phi-3 Cookbook](https://techcommunity.microsoft.com/blog/educatordeveloperblog/automate-markdown-and-image-translations-using-co-op-translator-phi-3-cookbook-c/4263474)
+- [AI- en ML-leerprogramma's in minder dan een dag vertalen](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/translating-ai-and-ml-for-beginners-curriculums-in-less-than-a-day/4381854)
+
+### Diepgaande technische artikelen
+
+- [Documentatievertaling herzien: vertalingen behandelen als geversioneerde softwareassets](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
+- [Kapotte Markdown in AI-vertalingen herstellen: een productiepipeline robuuster maken](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
+
+## Documentatie
+
+- [Documentatiesite](https://azure.github.io/co-op-translator/)
+- [Kies uw workflow](./docs/workflows.md)
+- [Configuratie](./docs/configuration.md)
+- [Azure AI instellen](./docs/azure-ai-setup.md)
+- [CLI-referentie](./docs/cli.md)
+- [Python API](./docs/api.md)
+- [MCP-server](./docs/mcp.md)
+- [GitHub Actions](./docs/github-actions.md)
+- [README-sjabloon voor talen](./docs/readme-languages-template.md)
+- [Ondersteunde talen](./docs/supported-languages.md)
+- [Probleemoplossing](./docs/troubleshooting.md)
+
+### Microsoft-specifieke handleiding
+
+> [!NOTE]
+> Alleen voor beheerders van de Microsoft-repositories 'For Beginners'.
+
+- [De lijst 'other courses' bijwerken](./docs/microsoft-beginners.md)
+
+## Ondersteunde talen en klonen
+
+Co-op Translator ondersteunt meer dan 50 taal- en regiocodes. Vouw deze sectie uit om vertaalde README-bestanden te bekijken en te zien hoe u de repository zonder vertaalassets kunt klonen.
+
+<details>
+<summary>Ondersteunde talen en instructies voor sparse-checkout bekijken</summary>
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabisch](../ar/README.md) | [Bengaals](../bn/README.md) | [Bulgaars](../bg/README.md) | [Birmaans (Myanmar)](../my/README.md) | [Chinees (Vereenvoudigd)](../zh-CN/README.md) | [Chinees (Traditioneel, Hongkong)](../zh-HK/README.md) | [Chinees (Traditioneel, Macau)](../zh-MO/README.md) | [Chinees (Traditioneel, Taiwan)](../zh-TW/README.md) | [Kroatisch](../hr/README.md) | [Tsjechisch](../cs/README.md) | [Deens](../da/README.md) | [Nederlands](./README.md) | [Ests](../et/README.md) | [Fins](../fi/README.md) | [Frans](../fr/README.md) | [Duits](../de/README.md) | [Grieks](../el/README.md) | [Hebreeuws](../he/README.md) | [Hindi](../hi/README.md) | [Hongaars](../hu/README.md) | [Indonesisch](../id/README.md) | [Italiaans](../it/README.md) | [Japans](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Koreaans](../ko/README.md) | [Litouws](../lt/README.md) | [Maleis](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalees](../ne/README.md) | [Nigeriaans Pidgin](../pcm/README.md) | [Noors](../no/README.md) | [Perzisch (Farsi)](../fa/README.md) | [Pools](../pl/README.md) | [Portugees (Brazilië)](../pt-BR/README.md) | [Portugees (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Roemeens](../ro/README.md) | [Russisch](../ru/README.md) | [Servisch (Cyrillisch)](../sr/README.md) | [Slowaaks](../sk/README.md) | [Sloveens](../sl/README.md) | [Spaans](../es/README.md) | [Swahili](../sw/README.md) | [Zweeds](../sv/README.md) | [Tagalog (Filipijns)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thais](../th/README.md) | [Turks](../tr/README.md) | [Oekraïens](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamees](../vi/README.md)
+[Arabisch](../ar/README.md) | [Bengaals](../bn/README.md) | [Bulgaars](../bg/README.md) | [Birmees (Myanmar)](../my/README.md) | [Chinees (Vereenvoudigd)](../zh-CN/README.md) | [Chinees (Traditioneel, Hongkong)](../zh-HK/README.md) | [Chinees (Traditioneel, Macau)](../zh-MO/README.md) | [Chinees (Traditioneel, Taiwan)](../zh-TW/README.md) | [Kroatisch](../hr/README.md) | [Tsjechisch](../cs/README.md) | [Deens](../da/README.md) | [Nederlands](./README.md) | [Ests](../et/README.md) | [Fins](../fi/README.md) | [Frans](../fr/README.md) | [Duits](../de/README.md) | [Grieks](../el/README.md) | [Hebreeuws](../he/README.md) | [Hindi](../hi/README.md) | [Hongaars](../hu/README.md) | [Indonesisch](../id/README.md) | [Italiaans](../it/README.md) | [Japans](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Koreaans](../ko/README.md) | [Litouws](../lt/README.md) | [Maleis](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalees](../ne/README.md) | [Nigeriaans Pidgin](../pcm/README.md) | [Noors](../no/README.md) | [Perzisch (Farsi)](../fa/README.md) | [Pools](../pl/README.md) | [Portugees (Brazilië)](../pt-BR/README.md) | [Portugees (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Roemeens](../ro/README.md) | [Russisch](../ru/README.md) | [Servisch (Cyrillisch)](../sr/README.md) | [Slowaaks](../sk/README.md) | [Sloveens](../sl/README.md) | [Spaans](../es/README.md) | [Swahili](../sw/README.md) | [Zweeds](../sv/README.md) | [Tagalog (Filipijns)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turks](../tr/README.md) | [Oekraïens](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamees](../vi/README.md)
 
-> **Lieverd om lokaal te klonen?**
+> **Liever lokaal klonen??**
 >
-> Deze repository bevat meer dan 50 taalvertalingen, wat de downloadgrootte aanzienlijk vergroot. Om te klonen zonder vertalingen, gebruik sparse checkout:
+> Deze repository bevat vertalingen in meer dan 50 talen, waardoor de download aanzienlijk groter wordt. Gebruik sparse checkout om de repository zonder vertalingen te klonen:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -42,204 +213,49 @@ _Een eenvoudige manier om vertalingen voor je educatieve GitHub-inhoud te automa
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Dit geeft je alles wat je nodig hebt om de cursus te voltooien met een veel snellere download.
+> Zo heb je alles wat je nodig hebt om de cursus te voltooien, met een veel snellere download.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-[![GitHub watchers](https://img.shields.io/github/watchers/azure/co-op-translator.svg?style=social&label=Watch)](https://GitHub.com/azure/co-op-translator/watchers/)
-[![GitHub forks](https://img.shields.io/github/forks/azure/co-op-translator.svg?style=social&label=Fork)](https://GitHub.com/azure/co-op-translator/network/)
-[![GitHub stars](https://img.shields.io/github/stars/azure/co-op-translator.svg?style=social&label=Star)](https://GitHub.com/azure/co-op-translator/stargazers/)
+</details>
+
+## Bijdragen
+
+Ken je een taal en heb je een vertaalprobleem opgemerkt? [Lever je eerste bijdrage zonder te programmeren](./CONTRIBUTING.md#your-first-contribution-no-coding-required) door een voorbeeld te delen of een voorgestelde correctie te beoordelen.
+
+Bekijk [CONTRIBUTING.md](./CONTRIBUTING.md) voor informatie over de ontwikkelomgeving, codeerconventies en pull requests.
+
+[![bijdragers aan co-op-translator](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
+
+## Gedragscode
+
+Dit project heeft de [Gedragscode voor opensourceprojecten van Microsoft](https://opensource.microsoft.com/codeofconduct/).
+Raadpleeg voor meer informatie de [Veelgestelde vragen over de gedragscode](https://opensource.microsoft.com/codeofconduct/faq/) of neem contact op met [opencode@microsoft.com](mailto:opencode@microsoft.com) als je nog vragen of opmerkingen hebt.
+
+## Verantwoorde AI
+
+Microsoft zet zich ervoor in klanten te helpen onze AI-producten verantwoord te gebruiken, onze ervaringen te delen en partnerschappen op basis van vertrouwen op te bouwen met hulpmiddelen zoals Transparency Notes en Impact Assessments. Veel van deze bronnen zijn te vinden op [https://aka.ms/RAI](https://aka.ms/RAI).
+De benadering van Microsoft voor verantwoorde AI is gebaseerd op onze AI-principes: eerlijkheid, betrouwbaarheid en veiligheid, privacy en beveiliging, inclusiviteit, transparantie en verantwoordingsplicht.
+
+Grote taal-, beeld- en spraakmodellen, zoals de modellen die in dit voorbeeld worden gebruikt, kunnen zich mogelijk oneerlijk, onbetrouwbaar of aanstootgevend gedragen en daardoor schade veroorzaken. Raadpleeg de [Transparantienota van de Azure OpenAI-service](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) om op de hoogte te zijn van de risico's en beperkingen.
+
+De aanbevolen aanpak om deze risico's te beperken, is een veiligheidssysteem in je architectuur op te nemen dat schadelijk gedrag kan detecteren en voorkomen. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) biedt een onafhankelijke beschermingslaag die door gebruikers en AI gegenereerde schadelijke content in toepassingen en services kan detecteren. Azure AI Content Safety bevat API's voor tekst en afbeeldingen waarmee je schadelijk materiaal kunt detecteren. We bieden ook een interactieve Content Safety Studio, waarmee je voorbeeldcode voor het detecteren van schadelijke content in verschillende modaliteiten kunt bekijken, verkennen en uitproberen. De volgende [quickstartdocumentatie](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) leidt je door het uitvoeren van aanvragen bij de service.
+
+Een ander aspect om rekening mee te houden, zijn de algehele prestaties van de toepassing. Bij toepassingen met meerdere modaliteiten en modellen betekent goede prestatie dat het systeem werkt zoals jij en je gebruikers verwachten, en geen schadelijke uitvoer genereert. Het is belangrijk om de prestaties van je volledige toepassing te beoordelen met behulp van [statistieken voor generatiekwaliteit, risico en veiligheid](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
+
+Je kunt je AI-toepassing in je ontwikkelomgeving evalueren met de [prompt flow SDK](https://microsoft.github.io/promptflow/index.html). Met een testgegevensset of een doel worden de generaties van je generatieve AI-toepassing kwantitatief beoordeeld met ingebouwde evaluators of aangepaste evaluators naar keuze. Volg de [quickstartgids](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk)om aan de slag te gaan met de prompt flow SDK en je systeem te evalueren. Zodra je een evaluatierun hebt uitgevoerd, kun je de resultaten [visualiseren in Azure AI Studio](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
+
+## Handelsmerken
+
+Dit project kan handelsmerken of logo's van projecten, producten of services bevatten. Het toegestane gebruik van de handelsmerken of logo's van Microsoft
+is onderworpen aan en moet voldoen aan
+[de richtlijnen voor handelsmerken en merkgebruik van Microsoft](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
+Het gebruik van handelsmerken of logo's van Microsoft in gewijzigde versies van dit project mag geen verwarring veroorzaken of de indruk wekken dat Microsoft het project sponsort.
+Elk gebruik van handelsmerken of logo's van derden is onderworpen aan het beleid van die derden.
+
+## Hulp krijgen
+
+Meld problemen met het project door een [GitHub-issue](https://github.com/Azure/co-op-translator/issues)te openen. Gebruik voor vragen over het bouwen van AI-toepassingen de communitykanalen van Microsoft Foundry:
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-[![Open in GitHub Codespaces](https://img.shields.io/static/v1?style=for-the-badge&label=Github%20Codespaces&message=Open&color=24292F&logo=github)](https://codespaces.new/azure/co-op-translator)
-
-## Overzicht
-
-**Co-op Translator** helpt je om je educatieve GitHub-inhoud moeiteloos te lokaliseren naar meerdere talen.
-Wanneer je je Markdown-bestanden, afbeeldingen of notebooks bijwerkt, blijven vertalingen automatisch gesynchroniseerd, zodat je inhoud accuraat en up-to-date blijft voor leerlingen wereldwijd.
-
-Gebruik het vanaf de CLI voor repository-vertaling, via de Python API voor automatisering, of via de MCP-server voor agent- en editorworkflows.
-
-Voorbeeld van hoe vertaalde inhoud is georganiseerd:
-
-![Example](../../imgs/translation-ex.png)
-
-## Waarom Co-op Translator?
-
-Het vertalen van één bestand is eenvoudig. Het up-to-date en vertaald houden van een hele documentatierepository, met koppelingen, is het lastige deel.
-
-| Probleem | Hoe Co-op Translator helpt |
-| --- | --- |
-| Lange docs zijn niet één prompt | Grote Markdown-bestanden worden opgesplitst in stukken, zodat een lange README niet afhankelijk is van één fragiele modelrespons. Als een chunk faalt, kan Co-op Translator opnieuw proberen en alleen het mislukte gedeelte opnieuw opsplitsen. |
-| Onvolledige vertalingen mogen niet als actueel worden gemarkeerd | Een ingekorte vertaling mag nooit als up-to-date worden afgesloten. Co-op Translator controleert de integriteit van vertalingen voordat deze worden opgeslagen en kan structureel onvolledige bestaande vertalingen detecteren. |
-| Koppelingen moeten overeenkomen met de vertaalde repo-structuur | Handmatige vertalingen laten vaak relatieve koppelingen die terugverwijzen naar de bronboom. Co-op Translator herschrijft Markdown-, notebook-, afbeelding- en README-koppelingen zodat ze overeenkomen met de `translations/<lang>/...`-structuur. |
-| Vertaling moet werken voor een hele repo | Co-op Translator verwerkt README-bestanden, docs, notebooks en afbeeldingstekst als onderdeel van één repository-workflow, in plaats van bestanden één voor één te vertalen. |
-| Het onderhouden van vertalingen is belangrijker dan ze één keer maken | Bron-hashes en vertaalmetadata laten Co-op Translator verouderde bestanden vinden, ongewijzigde bestanden overslaan en vertaalde inhoud gesynchroniseerd houden terwijl de bronrepo zich ontwikkelt. |
-
-## Hoe de vertaantoestand wordt beheerd
-
-Co-op Translator beheert vertaalde inhoud als **geversioneerde software-artifacten**,  
-niet als statische bestanden.
-
-De tool volgt de staat van vertaalde Markdown, afbeeldingen en notebooks
-met behulp van **taalspecifieke metadata**.
-
-Dit ontwerp stelt Co-op Translator in staat om:
-
-- Betrouwbaar verouderde vertalingen te detecteren
-- Markdown, afbeeldingen en notebooks consequent te behandelen
-- Veilig op te schalen over grote, snel veranderende, meertalige repositories
-
-Door vertalingen te modelleren als beheerde artifacts,
-sluiten vertaalworkflows op natuurlijke wijze aan bij moderne
-praktijken voor software-afhankelijkheden en artifactbeheer.
-
-→ [Hoe de vertaantoestand wordt beheerd](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
-
-### Gerelateerde deep dives
-
-- [Broken Markdown repareren bij AI-vertaling: het versterken van een productie-pijplijn](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
-
-## Aan de slag
-
-Co-op Translator kan worden gebruikt vanaf de CLI, de Python API, of de MCP-server. Begin met de workflow-gids als je moet kiezen tussen lokale vertaling, automatisering, CI en agent/editor-integratie.
-
-- [Kies je workflow](../../docs/workflows.md)
-- [Configureer referenties](../../docs/configuration.md)
-- [Vertaal vanaf de CLI](../../docs/cli.md)
-- [Automatiseer met de Python API](../../docs/api.md)
-- [Verbind met de MCP-server](../../docs/mcp.md)
-- [Draaien in GitHub Actions](../../docs/github-actions.md)
-
-Minimaal CLI-voorbeeld na configuratie:
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-source .venv/bin/activate
-
-pip install co-op-translator
-translate -l "ko" -md
-co-op-review -l "ko"
-```
-
-Voor eerste runs op grote repositories, gebruik `--dry-run` voordat je vertaalde bestanden schrijft. Zie de [CLI-referentie](../../docs/cli.md) voor contenttype-vlaggen, logs, review en linkmigratie.
-
-Snelle container-run met Bash/Zsh:
-
-```bash
-docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-Snelle container-run met PowerShell:
-
-```powershell
-docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-## Functies
-
-- Geautomatiseerde vertaling voor Markdown, notebooks en afbeeldingen
-- Houdt vertalingen in sync met bronwijzigingen
-- Werkt lokaal (CLI) of in CI (GitHub Actions)
-- Biedt Markdown-, notebook-, afbeelding-, review- en projectvertaalgereedschappen via MCP
-- Gebruikt Azure OpenAI of OpenAI voor provider-ondersteunde vertaling
-- Laat MCP agents hosten die Markdown- en notebook-chunks vertalen zonder Co-op Translator LLM-referenties
-- Gebruikt Azure AI Vision voor extractie en vertaling van afbeeldingstekst
-- Beoordeelt vertaalstructuur en actualiteit met deterministische controles
-- Behoudt Markdown-opmaak en structuur
-
-## Documentatie
-
-- [Documentatiesite](https://azure.github.io/co-op-translator/)
-- [Kies je workflow](../../docs/workflows.md)
-- [Configuratie](../../docs/configuration.md)
-- [Azure AI Setup](../../docs/azure-ai-setup.md)
-- [CLI-referentie](../../docs/cli.md)
-- [Python API](../../docs/api.md)
-- [MCP-server](../../docs/mcp.md)
-- [GitHub Actions](../../docs/github-actions.md)
-- [README-talen sjabloon](../../docs/readme-languages-template.md)
-- [Ondersteunde talen](../../docs/supported-languages.md)
-- [Bijdragen](../../CONTRIBUTING.md)
-- [Probleemoplossing](../../docs/troubleshooting.md)
-
-### Microsoft-specifieke gids
-> [!NOTE]
-> Alleen voor beheerders van de Microsoft “For Beginners” repositories.
-
-- [De lijst “other courses” bijwerken (alleen voor MS Beginners-repositories)](../../docs/microsoft-beginners.md)
-
-## Steun ons en bevorder wereldwijd leren
-
-Doe met ons mee in het revolutioneren van de manier waarop educatieve inhoud wereldwijd wordt gedeeld! Geef [Co-op Translator](https://github.com/azure/co-op-translator) een ⭐ op GitHub en steun onze missie om taalbarrières in leren en technologie te doorbreken. Je interesse en bijdragen maken een groot verschil! Codebijdragen en functiesuggesties zijn altijd welkom.
-
-### Ontdek Microsoft-educatieve inhoud in jouw taal
-- [LangChain4j voor beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
-- [AZD voor beginners](https://github.com/microsoft/AZD-for-beginners)
-- [Edge AI voor beginners](https://github.com/microsoft/edgeai-for-beginners)
-- [Model Context Protocol (MCP) voor beginners](https://github.com/microsoft/mcp-for-beginners)
-- [AI Agents voor beginners](https://github.com/microsoft/ai-agents-for-beginners)
-- [Generative AI voor beginners met .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
-- [Generative AI voor beginners](https://github.com/microsoft/generative-ai-for-beginners)
-- [Generative AI voor beginners met Java](https://github.com/microsoft/generative-ai-for-beginners-java)
-- [ML voor beginners](https://aka.ms/ml-beginners)
-- [Data Science voor beginners](https://aka.ms/datascience-beginners)
-- [AI voor beginners](https://aka.ms/ai-beginners)
-- [Cybersecurity voor beginners](https://github.com/microsoft/Security-101)
-- [Webontwikkeling voor beginners](https://aka.ms/webdev-beginners)
-- [IoT voor beginners](https://aka.ms/iot-beginners)
-- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
-
-## Video presentations
-
-👉 Klik op de afbeelding hieronder om op YouTube te bekijken.
-
-- **Open bij Microsoft**: Een korte introductie van 18 minuten en een snelle handleiding over hoe je Co-op Translator gebruikt.
-
-  [![Open bij Microsoft](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
-
-## Contributing
-
-Dit project verwelkomt bijdragen en suggesties. Geïnteresseerd om bij te dragen aan Azure Co-op Translator? Zie onze [CONTRIBUTING.md](../../CONTRIBUTING.md) voor richtlijnen over hoe u kunt helpen Co-op Translator toegankelijker te maken.
-
-## Contributors
-
-[![bijdragers van co-op-translator](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
-
-## Code of Conduct
-
-Dit project heeft de [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/) aangenomen.
-Voor meer informatie zie de [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) of
-neem contact op met [opencode@microsoft.com](mailto:opencode@microsoft.com) voor eventuele aanvullende vragen of opmerkingen.
-
-## Responsible AI
-
-Microsoft zet zich in om onze klanten te helpen onze AI-producten op een verantwoorde manier te gebruiken, onze inzichten te delen en vertrouwensgebaseerde samenwerkingen op te bouwen via tools zoals Transparency Notes en Impact Assessments. Veel van deze bronnen zijn te vinden op [https://aka.ms/RAI](https://aka.ms/RAI).
-De benadering van Microsoft ten aanzien van verantwoordelijke AI is gebaseerd op onze AI-principes van eerlijkheid, betrouwbaarheid en veiligheid, privacy en beveiliging, inclusiviteit, transparantie en verantwoordelijkheid.
-
-Grote taal-, beeld- en spraakmodellen op grote schaal - zoals die in dit voorbeeld worden gebruikt - kunnen zich mogelijk op manieren gedragen die oneerlijk, onbetrouwbaar of aanstootgevend zijn, en daardoor schade veroorzaken. Raadpleeg de [Azure OpenAI service Transparency note](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) om geïnformeerd te worden over risico's en beperkingen.
-
-De aanbevolen aanpak om deze risico's te beperken is het opnemen van een veiligheidslaag in uw architectuur die schadelijk gedrag kan detecteren en voorkomen. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) biedt een onafhankelijke beschermingslaag die schadelijke door gebruikers gegenereerde en door AI gegenereerde inhoud in applicaties en services kan detecteren. Azure AI Content Safety bevat tekst- en beeld-API's waarmee u materiaal kunt detecteren dat schadelijk is. We hebben ook een interactieve Content Safety Studio waarmee u voorbeeldcode kunt bekijken, verkennen en uitproberen voor het detecteren van schadelijke inhoud in verschillende modaliteiten. De volgende [quickstart-documentatie](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) begeleidt u bij het maken van verzoeken naar de service.
-
-Een ander aspect om rekening mee te houden is de algehele applicatieprestaties. Bij multimodale en multi-model applicaties beschouwen we prestaties als het systeem dat presteert zoals u en uw gebruikers verwachten, inclusief het niet genereren van schadelijke output. Het is belangrijk om de prestaties van uw gehele applicatie te beoordelen met behulp van [generatiekwaliteit- en risico- en veiligheidsstatistieken](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
-
-U kunt uw AI-toepassing in uw ontwikkelomgeving evalueren met de [prompt flow SDK](https://microsoft.github.io/promptflow/index.html). Met een testdataset of een doel worden de generaties van uw generatieve AI-toepassing kwantitatief gemeten met ingebouwde evaluators of aangepaste evaluators naar keuze. Om aan de slag te gaan met de prompt flow SDK om uw systeem te evalueren, kunt u de [quickstartgids](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk) volgen. Zodra u een evaluatieronde uitvoert, kunt u de resultaten [visualiseren in Azure AI Studio](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
-
-## Trademarks
-
-Dit project kan handelsmerken of logo's bevatten van projecten, producten of services. Het geautoriseerde gebruik van Microsoft-handelsmerken of logo's is onderworpen aan en moet voldoen aan de [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Het gebruik van Microsoft-handelsmerken of logo's in gewijzigde versies van dit project mag geen verwarring veroorzaken of impliceren dat Microsoft sponsoring verleent.
-Elk gebruik van handelsmerken of logo's van derden valt onder het beleid van die derden.
-
-## Getting Help
-
-Als u vastloopt of vragen heeft over het bouwen van AI-apps, doe mee aan:
-
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-Als u productfeedback heeft of fouten ondervindt tijdens het bouwen, bezoek:
 
 [![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)

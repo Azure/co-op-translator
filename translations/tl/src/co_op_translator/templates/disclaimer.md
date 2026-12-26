@@ -1,0 +1,4 @@
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Paunawa**:
+Isinalin ang dokumentong ito gamit ang serbisyo ng pagsasalin ng AI [Co-op Translator](https://github.com/Azure/co-op-translator). Bagama't nagsisikap kaming maging tumpak, tandaan na maaaring may mga pagkakamali o kamalian ang mga awtomatikong pagsasalin. Dapat ituring na pangunahing mapagkukunan ang orihinal na dokumento sa katutubong wika nito. Para sa kritikal na impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang hindi pagkakaunawaan o maling pagpapakahulugan na magmumula sa paggamit ng pagsasaling ito.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

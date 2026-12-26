@@ -162,10 +162,9 @@ def test_project_uses_configured_models_to_recover_a_broken_link(
         markdown_models=MarkdownModelOptions("luna-pilot", "terra-pilot"),
         progress_callback=events.append,
     ) == (1, 0)
-    assert (
-        "[Guía](https://example.com/guide)"
-        in (tmp_path / "translations" / "es" / "guide.md").read_text()
-    )
+    assert "[Guía](https://example.com/guide)" in (
+        tmp_path / "translations" / "es" / "guide.md"
+    ).read_text(encoding="utf-8")
     assert created == [("luna-pilot", 2), ("terra-pilot", 0)]
     assert luna.complete.await_count == 2
     assert terra.complete.await_count == 1

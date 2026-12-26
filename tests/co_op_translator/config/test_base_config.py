@@ -8,6 +8,12 @@ from co_op_translator.config.llm_config.provider import LLMProvider
 from co_op_translator.config.vision_config.config import VisionConfig
 
 
+@pytest.fixture(autouse=True)
+def isolated_environment(monkeypatch):
+    # Clearing the real environment loses empty values in Windows subprocesses.
+    monkeypatch.setattr(os, "environ", os.environ.copy())
+
+
 @pytest.fixture
 def azure_openai_env_vars():
     return {

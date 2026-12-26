@@ -1,32 +1,203 @@
 # Co-op Translator
 
-_Snadno automatizujte a udržujte překlady svého vzdělávacího obsahu na GitHubu do více jazyků, jak se váš projekt vyvíjí._
+Udržujte vícejazyčnou dokumentaci na GitHubu aktuální při změnách zdrojových souborů.
 
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10--3.12-blue)
-[![Python package](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
-[![License: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator)](https://pepy.tech/project/co-op-translator)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
-[![Container: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+Co-op Translator rozpozná změny zdrojového obsahu, aktualizuje zastaralé překlady a zachovává odkazy i strukturu Markdownu, notebooků Jupyter a obrázků.
 
-[![GitHub contributors](https://img.shields.io/github/contributors/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/graphs/contributors/)
-[![GitHub issues](https://img.shields.io/github/issues/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/issues/)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/pulls/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+**Použití agenta AI?** Nainstalujte [dovednost Co-op Translator](./docs/agents.md) pro překlad dokumentace v repozitáři, synchronizaci změněných souborů a kontrolu výsledků. Využijte ji, pokud více jazyků, propojené dokumenty nebo opakované aktualizace vyžadují opakovatelný pracovní postup.
 
-**Začněte zde:** [Vyberte pracovní postup](https://azure.github.io/co-op-translator/workflows/) | [Konfigurace](https://azure.github.io/co-op-translator/configuration/) | [CLI](https://azure.github.io/co-op-translator/cli/) | [Python API](https://azure.github.io/co-op-translator/api/) | [MCP Server](https://azure.github.io/co-op-translator/mcp/)
+Překládejte Markdown a notebooky pomocí **Azure OpenAI, OpenAI nebo Anthropic**. Výchozím nastavením pro překlad obrázků je **GPT-6.1 Terra v Azure OpenAI**. Text přečte a přeloží v jediné žádosti a stávající vykreslovač jej pak umístí do původního obrázku. [Nakonfigurujte Terra nebo zvolte Document Intelligence Read](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
-### 🌐 Podpora více jazyků
+Pokud jsou nakonfigurovány přihlašovací údaje Document Intelligence, neplatná odpověď Azure OpenAI k obrázku se pro daný obrázek a jazyk zkusí znovu pomocí samostatného OCR a překladu textu.
 
-#### Podporováno [Co-op Translator](https://github.com/Azure/co-op-translator)
+> [!WARNING]
+> **Upgrade z verze 0.24.x** — Pokud není vybrán žádný poskytovatel obrázků, úlohy s obrázky nyní odesílají celý obrázek do Azure OpenAI. Před upgradem nakonfigurujte své nasazení Terra, nebo nastavte `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` pro samostatné OCR. Chcete-li dočasně zachovat předchozího poskytovatele, nastavte výslovně `azure_computer_vision` společnost Microsoft ukončí [Image Analysis 4.0 dne 25. září 2028](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). Úloh pouze s textem se to netýká.
+
+![Python 3.11–3.14](https://img.shields.io/badge/python-3.11--3.14-blue)
+[![Balíček Python](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
+[![Kontejner: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
+[![Licence: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
+[![Měsíční počet stažení](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
+
+**[Začínáme](#get-started)** · **[Prohlédněte si skutečné repozitáře](#see-co-op-translator-in-real-repositories)** · **[Přečtěte si dokumentaci](https://azure.github.io/co-op-translator/)**
+
+## Podívejte se na výsledek a pak to vyzkoušejte
+
+Podívejte se na Co-op Translator v praxi v **AI Agents for Beginners**: stejné části souboru README v angličtině a korejštině.
+
+| Angličtina | Korejština |
+| --- | --- |
+| [![Anglické README: Začínáme](../../docs/assets/demo/ai-agents-english.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) | [![Korejské README: Začínáme](../../docs/assets/demo/ai-agents-korean.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0) |
+
+[Anglický zdroj](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) · [Korejský překlad](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
+
+**[Vyzkoušejte jednoduchý příklad překladu](./docs/first-translation.md)**: zobrazte náhled dvou souborů Markdown bez přihlašovacích údajů, přeložte je, upravte zdroj a prohlédněte si rozdíly v překladu a výsledky kontroly.
+
+CLI aktualizuje změněné soubory a nezměněné překlady přeskočí.
+
+**Ruční úpravy překladů?** Při změně zdroje výchozí pracovní postupy CLI a Actions znovu přeloží celý dotčený soubor a mohou přepsat vaše formulace. Před sloučením každou aktualizaci zkontrolujte. Zachování schválených lidských úprav na úrovni bloků Markdownu vyžaduje volitelného poskytovatele [stavu překladu v Python API](./docs/api.md#preserve-accepted-human-edits-with-a-translation-state-provider).
+
+Integrace v Pythonu mohou zvolit samostatné [nasazení Azure pro obnovu Markdownu](./docs/api.md#configure-markdown-recovery-models).
+
+## Proč Co-op Translator?
+
+Překlad nekončí ve chvíli, kdy model vrátí text. Dokumentace v rozsahu celého repozitáře musí po každé změně zdroje zůstat úplná, snadno procházetelná a synchronizovaná.
+
+| Problém | Jak Co-op Translator pomáhá |
+| --- | --- |
+| Zdrojový obsah se neustále mění | Kontrolní součty zdrojových souborů a metadata vymezená podle jazyka pomáhají identifikovat zastaralé soubory a přeskakovat nezměněné překlady. |
+| Dlouhé dokumenty se nevejdou do jediné spolehlivé odpovědi modelu | Markdown se rozdělí na zvládnutelné části; neúspěšné oddíly se zkusí znovu a rozdělí se na menší části. |
+| Modely mohou měnit strukturu Markdownu nebo cíle odkazů | Kontroly struktury a ochrana založená na analyzátoru zachovávají adresy URL, kód a strukturu Markdownu. |
+| Odkazy musí odpovídat přeloženému stromu repozitáře | Relativní odkazy na soubory Markdown, notebooky, obrázky a soubory README se upraví pro `translations/<lang>/...`. |
+| Repozitář obsahuje víc než jen text | Jeden pracovní postup zvládne Markdown, notebooky Jupyter, text v obrázcích i kontrolu na úrovni repozitáře. |
+
+## Prohlédněte si Co-op Translator ve skutečných repozitářích
+
+Co-op Translator se používá v repozitářích výukových materiálů Microsoftu s otevřeným zdrojovým kódem, které obsahují lekce, ukázky kódu, odkazy, notebooky a doplňkové soubory.
+
+| Repozitář | Překlady |
+| --- | --- |
+| [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | [Procházet překlady](https://github.com/microsoft/ai-agents-for-beginners/tree/main/translations) |
+| [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) | [Procházet překlady](https://github.com/microsoft/generative-ai-for-beginners/tree/main/translations) |
+| [MCP for Beginners](https://github.com/microsoft/mcp-for-beginners) | [Procházet překlady](https://github.com/microsoft/mcp-for-beginners/tree/main/translations) |
+
+<details>
+<summary>Prozkoumejte další vícejazyčné výukové repozitáře Microsoftu</summary>
+
+- [LangChain4j for Beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
+- [AZD for Beginners](https://github.com/microsoft/AZD-for-beginners)
+- [Edge AI for Beginners](https://github.com/microsoft/edgeai-for-beginners)
+- [Building AI Agents from Zero to Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)
+- [MCP Server and PostgreSQL Sample - Retail Sales Analysis](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail)
+- [Generative AI for Beginners using .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
+- [Generative AI for Beginners using Java](https://github.com/microsoft/generative-ai-for-beginners-java)
+- [ML for Beginners](https://aka.ms/ml-beginners)
+- [Data Science for Beginners](https://aka.ms/datascience-beginners)
+- [AI for Beginners](https://aka.ms/ai-beginners)
+- [Cybersecurity for Beginners](https://github.com/microsoft/Security-101)
+- [Web Dev for Beginners](https://aka.ms/webdev-beginners)
+- [IoT for Beginners](https://aka.ms/iot-beginners)
+- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
+
+</details>
+
+## Začínáme
+
+Nainstalujte Co-op Translator a zobrazte si náhled práce bez konfigurace přihlašovacích údajů poskytovatele:
+
+```bash
+pip install co-op-translator
+translate -l "ko" -md --dry-run
+```
+
+Nakonfigurujte [přihlašovací údaje Azure OpenAI, OpenAI nebo Anthropic](./docs/configuration.md)a poté spusťte překlad a deterministickou kontrolu:
+
+```bash
+translate -l "ko" -md
+co-op-review -l "ko"
+```
+
+Při prvním spuštění začněte s možností [Zvolte pracovní postup](./docs/workflows.md). Porovnává místní překlad, automatizaci v Pythonu, GitHub Actions, kontejnery a integraci agenta nebo editoru.
+
+U webů s dokumentací a vlastní složkou překladů použijte
+`translate -r docs --translations-dir i18n -l "ko" -md` pro zápis do
+`docs/i18n/ko/`. Pravidla pro cesty najdete v [referenční příručce CLI](./docs/cli.md#common-examples) .
+
+U větších dávek textu použijte `translate -l "ko ja" -md --concurrency 4` ke zpracování až čtyř překladů souborů do různých/jazyků najednou. Výchozí hodnota je jedna. Další informace najdete v části [souběžné zpracování textu](./docs/cli.md#text-concurrency) o rozsahu a použití.
+
+Chcete nejprve žádost o stažení s překladem? Postupujte podle návodu [Váš první PR s překladem README](./docs/github-actions.md#your-first-readme-translation-pr): zvolte jeden jazyk, zobrazte si náhled a pak vytvořte a zkontrolujte překlad README před sloučením. Není třeba nastavovat žádnou službu pro obrázky.
+
+## Jak to funguje
+
+1. **Naplánujte:** skenování repozitáře, normalizaci kódů jazyků a identifikaci nového či zastaralého zdrojového obsahu.
+2. **Přeložte:** soubory Markdown, buňky notebooků a text v obrázcích pomocí nakonfigurovaných poskytovatelů. Agenti hostitele MCP mohou překládat části Markdownu a notebooků.
+3. **Zachovejte strukturu:** ochranou kódu a cílů URL a následnou úpravou relativních cest podle stromu přeloženého repozitáře.
+4. **Sledujte a kontrolujte:** ukládáním metadat vymezených podle jazyka, aby následující spuštění mohla přeskočit nezměněné soubory a nahlásit chybějící, zastaralé nebo strukturálně neúplné překlady.
+
+Přeložený obsah zůstává v repozitáři, kde jej lze kontrolovat, verzovat a aktualizovat spolu se zdrojem.
+
+Zdrojové soubory a buňky notebooků nyní používají SHA-256. Po upgradu starší metadata MD5 jednorázově označí překlady za zastaralé. Před spuštěním placené dávky překladů zobrazte dotčené soubory pomocí `translate -l "ko" -md --dry-run` .
+
+Metadata vymezená podle jazyka sledují aktuálnost překladů; další informace najdete v části [správa překladů jako verzovaných softwarových artefaktů](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755).
+
+## Zvolte rozhraní
+
+| Rozhraní | Vhodné pro | Návod |
+| --- | --- | --- |
+| CLI | Práci s místním repozitářem a skripty | [Referenční příručka CLI](./docs/cli.md) |
+| Python API | Aplikace a vlastní automatizaci | [Python API](./docs/api.md) |
+| Server MCP | Pracovní postupy s agenty a editory, včetně překladu částí Markdownu a notebooků agenty hostitele | [Server MCP](./docs/mcp.md) |
+| GitHub Actions | Překlad repozitáře v CI | [GitHub Actions](./docs/github-actions.md) |
+| Kontejner | Izolovaná nebo opakovatelná spuštění CLI | [Rychlé spuštění](#container) |
+
+### Kontejner
+
+Rychlé spuštění kontejneru v Bash nebo Zsh:
+
+```bash
+docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+Rychlé spuštění kontejneru v PowerShellu:
+
+```powershell
+docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+## Zmínky v médiích Microsoftu
+
+- **Série The Future of AI od Microsoftu:** [Odemkněte globální spolupráci s Co-op Translator: Automatizujte překlad Markdownu a obrázků pomocí Azure AI Foundry](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/the-future-of-ai-unleashing-the-potential-of-ai-translation/4394200)
+- **Přečtěte si na webu Microsoftu:** [Zpřístupnění obsahu ve více jazycích s Co-op Translator: případová studie Phi-3 Cookbook](https://www.youtube.com/watch?v=jX_swfH_KNU)
+- **Microsoft Reactor:** [Zvládněte práci s více jazyky: seznamte se s Co-op Translator v Azure](https://www.youtube.com/watch?v=boTtKVPBLAc)
+
+[![Přečtěte si na webu Microsoftu: Co-op Translator a Phi-3 Cookbook](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+
+## Případové studie a podrobné technické články
+
+### Případové studie
+
+- [Automatizace překladu Markdownu a obrázků pomocí Co-op Translator: případová studie Phi-3 Cookbook](https://techcommunity.microsoft.com/blog/educatordeveloperblog/automate-markdown-and-image-translations-using-co-op-translator-phi-3-cookbook-c/4263474)
+- [Překlad osnov AI a ML for Beginners za méně než den](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/translating-ai-and-ml-for-beginners-curriculums-in-less-than-a-day/4381854)
+
+### Podrobné technické články
+
+- [Nový pohled na překlad dokumentace: s překlady jako verzovanými softwarovými prostředky](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
+- [Oprava poškozeného Markdownu při překladu pomocí AI: zabezpečení produkčního procesu](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
+
+## Dokumentace
+
+- [Web dokumentace](https://azure.github.io/co-op-translator/)
+- [Zvolte pracovní postup](./docs/workflows.md)
+- [Konfigurace](./docs/configuration.md)
+- [Nastavení Azure AI](./docs/azure-ai-setup.md)
+- [Referenční příručka CLI](./docs/cli.md)
+- [Python API](./docs/api.md)
+- [Server MCP](./docs/mcp.md)
+- [GitHub Actions](./docs/github-actions.md)
+- [Šablona jazyků souboru README](./docs/readme-languages-template.md)
+- [Podporované jazyky](./docs/supported-languages.md)
+- [Řešení problémů](./docs/troubleshooting.md)
+
+### Průvodce pro produkty Microsoftu
+
+> [!NOTE]
+> Určeno pouze správcům repozitářů Microsoft „For Beginners“.
+
+- [Aktualizace seznamu „ostatních kurzů“](./docs/microsoft-beginners.md)
+
+## Podporované jazyky a klonování
+
+Co-op Translator podporuje více než 50 kódů jazyků a národních prostředí. Rozbalením této části můžete procházet přeložené soubory README a zjistit, jak naklonovat repozitář bez překladových souborů.
+
+<details>
+<summary>Zobrazit podporované jazyky a pokyny pro sparse-checkout</summary>
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabština](../ar/README.md) | [Bengálština](../bn/README.md) | [Bulharština](../bg/README.md) | [Barmština (Myanmar)](../my/README.md) | [Čínština (zjednodušená)](../zh-CN/README.md) | [Čínština (tradiční, Hongkong)](../zh-HK/README.md) | [Čínština (tradiční, Macao)](../zh-MO/README.md) | [Čínština (tradiční, Tchaj-wan)](../zh-TW/README.md) | [Chorvatština](../hr/README.md) | [Čeština](./README.md) | [Dánština](../da/README.md) | [Nizozemština](../nl/README.md) | [Estonština](../et/README.md) | [Finština](../fi/README.md) | [Francouzština](../fr/README.md) | [Němčina](../de/README.md) | [Řečtina](../el/README.md) | [Hebrejština](../he/README.md) | [Hindština](../hi/README.md) | [Maďarština](../hu/README.md) | [Indonéština](../id/README.md) | [Italština](../it/README.md) | [Japonština](../ja/README.md) | [Kannadština](../kn/README.md) | [Khmerština](../km/README.md) | [Korejština](../ko/README.md) | [Litevština](../lt/README.md) | [Malajština](../ms/README.md) | [Malajálamština](../ml/README.md) | [Maráthština](../mr/README.md) | [Nepálština](../ne/README.md) | [Nigerijská pidžinština](../pcm/README.md) | [Norština](../no/README.md) | [Perština (Farsi)](../fa/README.md) | [Polština](../pl/README.md) | [Portugalština (Brazílie)](../pt-BR/README.md) | [Portugalština (Portugalsko)](../pt-PT/README.md) | [Paňdžábština (Gurmukhi)](../pa/README.md) | [Rumunština](../ro/README.md) | [Ruština](../ru/README.md) | [Srbština (cyrilice)](../sr/README.md) | [Slovenština](../sk/README.md) | [Slovinština](../sl/README.md) | [Španělština](../es/README.md) | [Svahilština](../sw/README.md) | [Švédština](../sv/README.md) | [Tagalog (filipínština)](../tl/README.md) | [Tamilština](../ta/README.md) | [Telugština](../te/README.md) | [Thajština](../th/README.md) | [Turečtina](../tr/README.md) | [Ukrajinština](../uk/README.md) | [Urdština](../ur/README.md) | [Vietnamština](../vi/README.md)
+[arabština](../ar/README.md) | [bengálština](../bn/README.md) | [bulharština](../bg/README.md) | [barmština (Myanmar)](../my/README.md) | [čínština (zjednodušená)](../zh-CN/README.md) | [čínština (tradiční, Hongkong)](../zh-HK/README.md) | [čínština (tradiční, Macao)](../zh-MO/README.md) | [čínština (tradiční, Tchaj-wan)](../zh-TW/README.md) | [chorvatština](../hr/README.md) | [čeština](./README.md) | [dánština](../da/README.md) | [nizozemština](../nl/README.md) | [estonština](../et/README.md) | [finština](../fi/README.md) | [francouzština](../fr/README.md) | [němčina](../de/README.md) | [řečtina](../el/README.md) | [hebrejština](../he/README.md) | [hindština](../hi/README.md) | [maďarština](../hu/README.md) | [indonéština](../id/README.md) | [italština](../it/README.md) | [japonština](../ja/README.md) | [kannadština](../kn/README.md) | [khmerština](../km/README.md) | [korejština](../ko/README.md) | [litevština](../lt/README.md) | [malajština](../ms/README.md) | [malajálamština](../ml/README.md) | [maráthština](../mr/README.md) | [nepálština](../ne/README.md) | [nigerijský pidžin](../pcm/README.md) | [norština](../no/README.md) | [perština (fársí)](../fa/README.md) | [polština](../pl/README.md) | [portugalština (Brazílie)](../pt-BR/README.md) | [portugalština (Portugalsko)](../pt-PT/README.md) | [pandžábština (gurmukhí)](../pa/README.md) | [rumunština](../ro/README.md) | [ruština](../ru/README.md) | [srbština (cyrilice)](../sr/README.md) | [slovenština](../sk/README.md) | [slovinština](../sl/README.md) | [španělština](../es/README.md) | [svahilština](../sw/README.md) | [švédština](../sv/README.md) | [tagalština (filipínština)](../tl/README.md) | [tamilština](../ta/README.md) | [telugština](../te/README.md) | [thajština](../th/README.md) | [turečtina](../tr/README.md) | [ukrajinština](../uk/README.md) | [urdština](../ur/README.md) | [vietnamština](../vi/README.md)
 
-> **Dáváte přednost klonování lokálně?**
+> **Chcete raději klonovat lokálně??**
 >
-> Tento repozitář obsahuje více než 50 překladů, což výrazně zvyšuje velikost stahování. Chcete‑li klonovat bez překladů, použijte sparse checkout:
+> Toto úložiště obsahuje překlady do více než 50 jazyků, což výrazně zvětšuje velikost stahování. Chcete-li klonovat bez překladů, použijte řídké načtení:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -42,201 +213,49 @@ _Snadno automatizujte a udržujte překlady svého vzdělávacího obsahu na Git
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Toto vám poskytne vše potřebné k dokončení kurzu při mnohem rychlejším stažení.
+> Získáte tak vše potřebné k dokončení kurzu a stahování bude mnohem rychlejší.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-[![GitHub watchers](https://img.shields.io/github/watchers/azure/co-op-translator.svg?style=social&label=Watch)](https://GitHub.com/azure/co-op-translator/watchers/)
-[![GitHub forks](https://img.shields.io/github/forks/azure/co-op-translator.svg?style=social&label=Fork)](https://GitHub.com/azure/co-op-translator/network/)
-[![GitHub stars](https://img.shields.io/github/stars/azure/co-op-translator.svg?style=social&label=Star)](https://GitHub.com/azure/co-op-translator/stargazers/)
-
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-[![Open in GitHub Codespaces](https://img.shields.io/static/v1?style=for-the-badge&label=Github%20Codespaces&message=Open&color=24292F&logo=github)](https://codespaces.new/azure/co-op-translator)
-
-## Přehled
-
-**Co-op Translator** vám pomáhá lokalizovat váš vzdělávací obsah na GitHubu do více jazyků bez námahy. Když aktualizujete své soubory Markdown, obrázky nebo notebooky, překlady zůstávají automaticky synchronizované, což zajišťuje, že váš obsah zůstane přesný a aktuální pro studenty po celém světě.
-
-Používejte jej z CLI pro překlad repozitáře, z Python API pro automatizaci nebo přes MCP server pro pracovní postupy s agenty a editory.
-
-Příklad, jak je přeložený obsah uspořádán:
-
-![Příklad](../../imgs/translation-ex.png)
-
-## Proč Co-op Translator?
-
-Přeložit jeden soubor je snadné. Udržet celý dokumentační repozitář přeložený, propojený a aktuální je ta těžká část.
-
-| Problém | Jak Co-op Translator pomáhá |
-| --- | --- |
-| Dlouhé dokumenty nejsou jedním promptem | Velké Markdown soubory jsou rozděleny do částí, takže dlouhý README není závislý na jedné náchylné odpovědi modelu. Pokud část selže, Co-op Translator může opakovat pokus a znovu rozdělit pouze selhanou část. |
-| Neúplné překlady by neměly být označeny jako aktuální | Zkrácený překlad by nikdy neměl být označen jako aktuální. Co-op Translator kontroluje integritu překladu před uložením a dokáže detekovat strukturálně neúplné existující překlady. |
-| Odkazy by měly odpovídat struktuře přeloženého repozitáře | Ruční překlady často nechávají relativní odkazy směřující zpět do zdrojového stromu. Co-op Translator přepisuje odkazy v Markdownu, noteboocích, obrázcích a README tak, aby odpovídaly struktuře `translations/<lang>/...`. |
-| Překlad by měl fungovat v celém repozitáři | Co-op Translator zpracovává soubory README, dokumentaci, notebooky a text v obrázcích jako součást jednoho workflow repozitáře, místo aby překládal soubory jeden po druhém. |
-| Udržování překladů je důležitější než jejich jednorázové vytvoření | Hashy zdrojů a metadata překladu umožňují Co-op Translatoru najít zastaralé soubory, přeskočit nezměněné soubory a udržovat přeložený obsah synchronizovaný, jak se zdrojový repozitář vyvíjí. |
-
-## Jak se spravuje stav překladu
-
-Co-op Translator spravuje přeložený obsah jako **verzionované softwarové artefakty**,  
-nikoli jako statické soubory.
-
-Nástroj sleduje stav přeloženého Markdownu, obrázků a notebooků pomocí **metadata specifických pro jazyk**.
-
-Tento návrh umožňuje Co-op Translatoru:
-
-- Spolehlivě detekovat zastaralé překlady
-- Zpracovávat Markdown, obrázky a notebooky konzistentně
-- Bezpečně škálovat napříč velkými, rychle se měnícími, vícejazyčnými repozitáři
-
-Modelováním překladů jako spravovaných artefaktů
-se pracovní postupy překladu přirozeně sladí s moderními
-postupy správy závislostí a artefaktů v softwaru.
-
-→ [Jak se spravuje stav překladu](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
-
-### Související podrobné články
-
-- [Oprava poškozeného Markdownu v AI překladu: Zesílení produkčního procesu](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
-
-## Začněte
-
-Co-op Translator lze používat z CLI, Python API nebo MCP serveru. Začněte průvodcem pracovních postupů, pokud vybíráte mezi lokálním překladem, automatizací, CI a integrací s agenty/editory.
-
-- [Vyberte pracovní postup](../../docs/workflows.md)
-- [Konfigurace oprávnění](../../docs/configuration.md)
-- [Překládejte z CLI](../../docs/cli.md)
-- [Automatizujte s Python API](../../docs/api.md)
-- [Připojte se k MCP serveru](../../docs/mcp.md)
-- [Spouštějte v GitHub Actions](../../docs/github-actions.md)
-
-Minimální příklad CLI po konfiguraci:
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-source .venv/bin/activate
-
-pip install co-op-translator
-translate -l "ko" -md
-co-op-review -l "ko"
-```
-
-Při prvních spuštěních na velkých repozitářích použijte `--dry-run` před tím, než zapíšete přeložené soubory. Podívejte se na [CLI Reference](../../docs/cli.md) pro přepínače typů obsahu, logy, revize a migraci odkazů.
-
-Rychlé spuštění kontejneru v Bash/Zsh:
-
-```bash
-docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-Rychlé spuštění kontejneru v PowerShell:
-
-```powershell
-docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-## Funkce
-
-- Automatizovaný překlad pro Markdown, notebooky a obrázky
-- Udržuje překlady synchronizované se změnami ve zdroji
-- Funguje lokálně (CLI) nebo v CI (GitHub Actions)
-- Zveřejňuje nástroje pro překlad Markdownu, notebooků, obrázků, revize a projektů přes MCP
-- Používá Azure OpenAI nebo OpenAI pro poskytovatelem zajištěné překlady
-- Umožňuje, aby MCP hostil agenty překládající části Markdownu a notebooků bez přihlašovacích údajů LLM Co-op Translatoru
-- Používá Azure AI Vision pro extrakci textu z obrázků a překládání
-- Kontroluje strukturu a aktuálnost překladu s deterministickými kontrolami
-- Zachovává formátování a strukturu Markdownu
-
-## Dokumentace
-
-- [Dokumentační stránka](https://azure.github.io/co-op-translator/)
-- [Vyberte pracovní postup](../../docs/workflows.md)
-- [Konfigurace](../../docs/configuration.md)
-- [Nastavení Azure AI](../../docs/azure-ai-setup.md)
-- [CLI Reference](../../docs/cli.md)
-- [Python API](../../docs/api.md)
-- [MCP Server](../../docs/mcp.md)
-- [GitHub Actions](../../docs/github-actions.md)
-- [Šablona README pro jazyky](../../docs/readme-languages-template.md)
-- [Podporované jazyky](../../docs/supported-languages.md)
-- [Přispívání](../../CONTRIBUTING.md)
-- [Řešení problémů](../../docs/troubleshooting.md)
-
-### Microsoft-specifický průvodce
-> [!NOTE]
-> Pouze pro správce repozitářů Microsoft „For Beginners“.
-
-- [Aktualizace seznamu „other courses“ (pouze pro repozitáře MS Beginners)](../../docs/microsoft-beginners.md)
-
-## Podpořte nás a podpořte globální vzdělávání
-
-Přidejte [Co-op Translator](https://github.com/azure/co-op-translator) hvězdičku ⭐ na GitHubu a podpořte naši misi odstraňovat jazykové bariéry ve vzdělávání a technologii. Váš zájem a příspěvky mají velký dopad! Kódové příspěvky a návrhy funkcí jsou vždy vítány.
-
-### Prozkoumejte vzdělávací obsah Microsoftu ve svém jazyce
-- [LangChain4j-for-Beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
-- [AZD for Beginners](https://github.com/microsoft/AZD-for-beginners)
-- [Edge AI for Beginners](https://github.com/microsoft/edgeai-for-beginners)
-- [Model Context Protocol (MCP) For Beginners](https://github.com/microsoft/mcp-for-beginners)
-- [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners)
-- [Generative AI for Beginners using .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
-- [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners)
-- [Generative AI for Beginners using Java](https://github.com/microsoft/generative-ai-for-beginners-java)
-- [ML for Beginners](https://aka.ms/ml-beginners)
-- [Data Science for Beginners](https://aka.ms/datascience-beginners)
-- [AI for Beginners](https://aka.ms/ai-beginners)
-- [Cybersecurity for Beginners](https://github.com/microsoft/Security-101)
-- [Web Dev for Beginners](https://aka.ms/webdev-beginners)
-- [IoT for Beginners](https://aka.ms/iot-beginners)
-- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
-
-## Video prezentace
-
-👉 Klikněte na obrázek níže a sledujte na YouTube.
-
-- **Open at Microsoft**: Krátké 18minutové úvodní video a rychlý průvodce používáním Co-op Translator.
-
-  [![Open at Microsoft](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+</details>
 
 ## Přispívání
 
-Tento projekt vítá příspěvky a návrhy. Máte zájem přispět do Azure Co-op Translator? Přečtěte si prosím naše [CONTRIBUTING.md](../../CONTRIBUTING.md) pro pokyny, jak můžete pomoci zpřístupnit Co-op Translator.
+Znáte nějaký jazyk a všimli jste si problému v překladu? [Přispějte poprvé bez programování](./CONTRIBUTING.md#your-first-contribution-no-coding-required) sdílením příkladu nebo kontrolou navržené opravy.
 
-## Přispěvatelé
+Informace najdete v souboru [CONTRIBUTING.md](./CONTRIBUTING.md) o nastavení vývojového prostředí, konvencích kódování a pokynech pro žádosti o začlenění.
 
-[![přispěvatelé co-op-translator](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
+[![přispěvatelé projektu co-op-translator](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
 
 ## Kodex chování
 
-Tento projekt přijal [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-Pro více informací viz [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) nebo kontaktujte [opencode@microsoft.com](mailto:opencode@microsoft.com) s jakýmikoli dalšími dotazy či připomínkami.
+Tento projekt přijal [Kodex chování pro open source projekty Microsoftu](https://opensource.microsoft.com/codeofconduct/).
+Další informace najdete v [často kladených otázkách ke Kodexu chování](https://opensource.microsoft.com/codeofconduct/faq/) nebo se s dalšími dotazy či komentáři obraťte na [opencode@microsoft.com](mailto:opencode@microsoft.com) s dalšími dotazy nebo komentáři.
 
-## Zodpovědné AI
+## Odpovědná umělá inteligence
 
-Microsoft se zavazuje pomáhat našim zákazníkům používat naše AI produkty zodpovědně, sdílet naše poznatky a budovat partnerství založená na důvěře prostřednictvím nástrojů jako Transparency Notes a Impact Assessments. Mnoho z těchto zdrojů najdete na [https://aka.ms/RAI](https://aka.ms/RAI).
-Přístup Microsoftu k zodpovědnému AI je založen na našich zásadách AI: férovost, spolehlivost a bezpečnost, soukromí a zabezpečení, inkluzivita, transparentnost a odpovědnost.
+Společnost Microsoft se zavazuje pomáhat zákazníkům zodpovědně používat naše produkty umělé inteligence, sdílet poznatky a budovat partnerství založená na důvěře prostřednictvím nástrojů, jako jsou poznámky o transparentnosti a posouzení dopadů. Mnohé z těchto zdrojů najdete na [https://aka.ms/RAI](https://aka.ms/RAI).
+Přístup společnosti Microsoft k odpovědné umělé inteligenci vychází z našich principů umělé inteligence: spravedlnosti, spolehlivosti a bezpečnosti, ochrany soukromí a zabezpečení, inkluzivity, transparentnosti a odpovědnosti.
 
-Velké modely pro zpracování přirozeného jazyka, obrazu a řeči — jako ty, které jsou použity v tomto příkladu — se mohou potenciálně chovat způsobem, který je nespravedlivý, nespolehlivý nebo urážlivý, což může způsobit škody. Pro informace o rizicích a omezeních si prosím přečtěte [Poznámku o transparentnosti služby Azure OpenAI](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text).
+Rozsáhlé modely pro zpracování přirozeného jazyka, obrazu a řeči – jako jsou ty použité v této ukázce – se mohou potenciálně chovat nespravedlivě, nespolehlivě nebo urážlivě, což může vést ke škodám. Informace o rizicích a omezeních najdete v dokumentu [Poznámka o transparentnosti služby Azure OpenAI](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) a seznamte se s riziky a omezeními.
 
-Doporučený přístup k mitigaci těchto rizik je začlenit do vaší architektury bezpečnostní systém, který dokáže detekovat a předcházet škodlivému chování. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) poskytuje nezávislou vrstvu ochrany, schopnou detekovat škodlivý obsah vytvářený uživateli i AI v aplikacích a službách. Azure AI Content Safety zahrnuje textové a obrazové API, která vám umožní detekovat škodlivý materiál. K dispozici je také interaktivní Content Safety Studio, které vám umožní zobrazit, prozkoumat a vyzkoušet ukázkový kód pro detekci škodlivého obsahu napříč různými modalitami. Následující [dokumentace pro rychlý start](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) vás provede vytvářením požadavků na službu.
+Doporučeným způsobem, jak tato rizika zmírnit, je zahrnout do architektury bezpečnostní systém, který dokáže odhalovat škodlivé chování a předcházet mu. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) poskytuje nezávislou vrstvu ochrany, která dokáže v aplikacích a službách odhalovat škodlivý obsah vytvořený uživateli i umělou inteligencí. Azure AI Content Safety zahrnuje rozhraní API pro text a obrázky, která umožňují odhalovat škodlivý obsah. K dispozici máme také interaktivní studio Content Safety Studio, v němž si můžete prohlížet, zkoumat a vyzkoušet ukázkový kód pro odhalování škodlivého obsahu v různých modalitách. Následující [dokumentace pro rychlý start](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) vás provede odesíláním požadavků do služby.
 
-Dalším aspektem, který je třeba vzít v úvahu, je celkový výkon aplikace. U multimodálních a multimodelových aplikací považujeme výkon za to, že systém funguje tak, jak očekáváte vy a vaši uživatelé, včetně toho, že negeneruje škodlivé výstupy. Je důležité hodnotit výkon vaší celé aplikace pomocí [metrik kvality generování a metrik rizika a bezpečnosti](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
+Dalším aspektem, který je třeba vzít v úvahu, je celkový výkon aplikace. U multimodálních aplikací využívajících více modelů chápeme výkon tak, že systém funguje podle očekávání vás i vašich uživatelů, včetně toho, že negeneruje škodlivé výstupy. Je důležité vyhodnotit výkon celé aplikace pomocí [metrik kvality generování, rizik a bezpečnosti](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
 
-Své AI řešení můžete vyhodnotit ve vašem vývojovém prostředí pomocí [prompt flow SDK](https://microsoft.github.io/promptflow/index.html). Ať už máte testovací datovou sadu nebo cíl, generace vaší generativní AI aplikace jsou kvantitativně měřeny vestavěnými evaluátory nebo vámi zvolenými vlastními evaluátory. Pokud chcete začít s prompt flow SDK pro vyhodnocení vašeho systému, můžete následovat [průvodce pro rychlý start](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk). Jakmile spustíte vyhodnocení, můžete [vizualizovat výsledky v Azure AI Studio](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
+Aplikaci umělé inteligence můžete ve vývojovém prostředí vyhodnotit pomocí [sady SDK prompt flow](https://microsoft.github.io/promptflow/index.html). Ať už použijete testovací datovou sadu, nebo cíl, výstupy vaší aplikace generativní umělé inteligence se kvantitativně měří pomocí vestavěných nebo vlastních hodnotitelů podle vašeho výběru. Začít s vyhodnocováním systému pomocí sady SDK prompt flow můžete podle [průvodce rychlým startem](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk). Po spuštění vyhodnocování můžete [zobrazit výsledky v Azure AI Studio](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
 
 ## Ochranné známky
 
-Tento projekt může obsahovat ochranné známky nebo loga projektů, produktů nebo služeb. Autorizované použití ochranných známek nebo log Microsoftu podléhá a musí dodržovat [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Použití ochranných známek nebo log Microsoftu v upravených verzích tohoto projektu nesmí způsobit záměnu nebo naznačovat sponzorství Microsoftem.
-Jakékoli použití ochranných známek nebo log třetích stran podléhá zásadám těchto třetích stran.
+Tento projekt může obsahovat ochranné známky nebo loga projektů, produktů či služeb. Oprávněné použití ochranných známek a log společnosti Microsoft
+podléhá pokynům a musí být v souladu s
+[pokyny společnosti Microsoft pro ochranné známky a značku](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
+Použití ochranných známek nebo log společnosti Microsoft v upravených verzích tohoto projektu nesmí vyvolávat nejasnosti ani naznačovat, že společnost Microsoft projekt sponzoruje.
+Veškeré použití ochranných známek nebo log třetích stran podléhá zásadám příslušných třetích stran.
 
 ## Získání pomoci
 
-Pokud si nevíte rady nebo máte jakékoli dotazy ohledně vytváření AI aplikací, připojte se:
+V případě problémů s projektem založte [požadavek na GitHubu](https://github.com/Azure/co-op-translator/issues). S dotazy ohledně vývoje aplikací s umělou inteligencí se obraťte na komunitní kanály Microsoft Foundry:
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
+[![Discord Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
 
-Pokud máte připomínky k produktu nebo narazíte na chyby během vývoje, navštivte:
-
-[![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Fórum pro vývojáře Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)

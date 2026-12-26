@@ -1,0 +1,4 @@
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Ansvarsfriskrivning**:
+Det här dokumentet har översatts med hjälp av en AI-översättningstjänst [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter att vara korrekta bör du vara medveten om att automatiska översättningar kan innehålla felaktigheter. Originaldokumentet på dess ursprungsspråk bör betraktas som den auktoritativa källan. För viktig information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för eventuella missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

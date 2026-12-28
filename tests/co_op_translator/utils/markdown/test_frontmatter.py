@@ -1,6 +1,8 @@
 """Tests for frontmatter parsing and translation utilities."""
 
 from pathlib import Path
+
+import pytest
 from co_op_translator.utils.markdown.frontmatter import (
     FrontmatterConfig,
     FrontmatterParser,
@@ -222,6 +224,21 @@ invalid yaml here: [unclosed bracket
         assert "description" in translated
         assert translated["title"] == "시작하기"
         assert translated["description"] == "문서에 오신 것을 환영합니다"
+
+    @pytest.mark.parametrize(
+        "fields",
+        [
+            {"title": "", "description": "Welcome"},
+            {"title": "Start", "description": "First line.\nSecond line."},
+            {"title": "Start", "label": ["One", "Two"], "description": "Welcome"},
+        ],
+    )
+    def test_translatable_fields_survive_markdown_round_trip(self, fields):
+        """Test that empty, multi-line and list values are parsed back in full."""
+        parser = FrontmatterParser()
+        markdown = parser.extract_translatable_fields_as_markdown(fields)
+
+        assert parser.parse_translated_fields_from_markdown(markdown, fields) == fields
 
     def test_end_to_end_frontmatter_workflow(self):
         """Test complete frontmatter translation workflow."""

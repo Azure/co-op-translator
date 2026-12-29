@@ -84,6 +84,8 @@ class TranslationManager(
             concurrency: Maximum simultaneous text file/language translations.
         """
         validate_concurrency(concurrency)
+        self.retry_pairs: set[tuple[Path, str]] | None = None
+        self.source_language: str | None = None
         self.concurrency = concurrency
         self.root_dir = root_dir
         self.translations_dir = translations_dir

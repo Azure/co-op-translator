@@ -327,6 +327,8 @@ def _run_translation_impl(
     context_file: str | Path | None = None,
     plan_json_path: str | Path | None = None,
     markdown_model_run: MarkdownModelRun | None = None,
+    retry_pairs: set[tuple[Path, str]] | None = None,
+    source_language: str | None = None,
 ) -> tuple[int, int]:
     """Implementation for the programmatic translation entrypoint.
 
@@ -488,7 +490,7 @@ def _run_translation_impl(
                 image_dir=effective_image_dir,
             )
             alias_entries = migrator.detect_alias_folders()
-            if alias_entries:
+            if retry_pairs is None and alias_entries:
                 canon_set = set(lang_list)
                 relevant = [e for e in alias_entries if e.canonical in canon_set]
                 if relevant:
@@ -505,7 +507,7 @@ def _run_translation_impl(
         except Exception as e:  # pragma: no cover
             logger.warning(f"Language folder migration step skipped: {e}")
 
-        if not dry_run:
+        if not dry_run and retry_pairs is None:
             try:
                 for lang in lang_list:
                     lang_root = (
@@ -608,6 +610,12 @@ def _run_translation_impl(
             **translator_kwargs,
         )
 
+        if source_language:
+            translator.translation_manager.source_language = source_language
+        if retry_pairs is not None:
+            translator.translation_manager.retry_pairs = scoped_retries[
+                root_path.resolve()
+            ]
         result = translator.translate_project(
             update=update,
         )
@@ -836,6 +844,40 @@ def _run_translation_impl(
         else:
             execution_targets.append((root_dir, translations_dir, None))
 
+        scoped_retries: dict[Path, set[tuple[Path, str]]] = {}
+        if retry_pairs is not None:
+            if (
+                not retry_pairs
+                or update
+                or dry_run
+                or readme_only
+                or plan_json_path
+                or include
+                or exclude
+            ):
+                raise ValueError(
+                    "An exact retry requires a non-empty selection and normal project mode."
+                )
+            roots = [Path(t[0]).resolve() for t in execution_targets]
+            for path, language in retry_pairs:
+                if (
+                    not path.is_absolute()
+                    or path.resolve() != path
+                    or not path.is_file()
+                ):
+                    raise ValueError(
+                        "Retry source must be an existing absolute file without symlinks."
+                    )
+                matches = [base for base in roots if path.is_relative_to(base)]
+                if len(matches) != 1:
+                    raise ValueError(
+                        "Retry source must belong to exactly one translation root."
+                    )
+                scoped_retries.setdefault(matches[0], set()).add((path, language))
+            execution_targets = [
+                t for t in execution_targets if Path(t[0]).resolve() in scoped_retries
+            ]
+
         output_prepared = False
         if len(execution_targets) == 1:
             per_root, _, _ = execution_targets[0]
@@ -869,7 +911,8 @@ def _run_translation_impl(
 
         aggregated_estimate = dict(aggregate_template)
         group_estimates: list[dict[str, int]] = []
-        for per_root, per_translations_dir, per_lang_subdir in execution_targets:
+        estimate_targets = execution_targets if retry_pairs is None else []
+        for per_root, per_translations_dir, per_lang_subdir in estimate_targets:
             group_estimate = _compute_estimate_for_group(
                 language_codes=language_codes,
                 root_dir=per_root,
@@ -889,7 +932,8 @@ def _run_translation_impl(
             group_estimates.append(group_estimate)
             aggregated_estimate = _merge_estimates(aggregated_estimate, group_estimate)
 
-        _echo_estimate_summary(aggregated_estimate, translation_types_for_summary)
+        if retry_pairs is None:
+            _echo_estimate_summary(aggregated_estimate, translation_types_for_summary)
         if plan_json_path is not None:
             plans = []
             for (per_root, per_translations_dir, _), estimate in zip(
@@ -927,6 +971,7 @@ def _run_translation_impl(
             write_translation_plan(plan_json_path, plan_payload)
             reporter.info(f"Translation plan written to: {plan_json_path}")
 
+        group_errors = []
         total_translated = 0
         total_failed = 0
         for per_root, per_translations_dir, per_lang_subdir in execution_targets:
@@ -955,13 +1000,14 @@ def _run_translation_impl(
                     context=translation_context,
                 )
             except PartialTranslationError as exc:
-                raise PartialTranslationError(
-                    total_translated + exc.translated,
-                    exc.errors,
-                    failed=total_failed + exc.failed,
-                ) from exc
+                group_errors.extend(exc.errors)
+                translated, failed = exc.translated, exc.failed
             total_translated += translated
             total_failed += failed
+        if group_errors:
+            raise PartialTranslationError(
+                total_translated, group_errors, failed=total_failed
+            )
         return total_translated, total_failed
 
 
@@ -996,9 +1042,13 @@ def run_translation(
     context_file: str | Path | None = None,
     plan_json_path: str | Path | None = None,
     markdown_models: MarkdownModelOptions | None = None,
+    retry_pairs: set[tuple[Path, str]] | None = None,
+    source_language: str | None = None,
 ) -> tuple[int, int]:
     """Programmatic translation entrypoint mirroring the translate CLI options.
 
+    ``retry_pairs`` restricts execution to exact absolute source paths and languages.
+    ``source_language`` preserves same-language prose while relocating links.
     ``progress_callback`` receives versioned ``TranslationEvent`` objects for
     integration code. ``json_events_path`` writes the same events as NDJSON except
     during a dry run, when file output is disabled.
@@ -1064,6 +1114,8 @@ def run_translation(
                 context_file=context_file,
                 plan_json_path=plan_json_path,
                 markdown_model_run=markdown_model_run,
+                retry_pairs=retry_pairs,
+                source_language=source_language,
             )
         except PartialTranslationError as exc:
             emit_translation_event(

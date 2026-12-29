@@ -4,6 +4,7 @@ import json
 import logging
 from pathlib import Path
 
+from co_op_translator.utils.common.exit_codes import PartialTranslationError
 from co_op_translator.utils.common.file_utils import (
     handle_empty_document,
     read_input_file,
@@ -11,6 +12,7 @@ from co_op_translator.utils.common.file_utils import (
 from co_op_translator.utils.common.metadata_utils import (
     is_notebook_up_to_date,
     save_text_metadata_for_source,
+    save_text_failure_metadata_for_source,
 )
 from co_op_translator.utils.markdown.notebook_path_rewriter import (
     rewrite_notebook_paths,
@@ -80,15 +82,27 @@ class ProjectNotebookTranslationMixin:
             if not document:
                 relative_path = file_path.relative_to(self.root_dir)
                 output_file = self._get_language_root(language_code) / relative_path
+                output_file.parent.mkdir(parents=True, exist_ok=True)
                 handle_empty_document(file_path, output_file)
+                save_text_metadata_for_source(
+                    self._get_language_root(language_code),
+                    file_path,
+                    language_code,
+                    root_dir=self.root_dir,
+                )
                 return str(output_file)
 
             relative_path = file_path.relative_to(self.root_dir)
             translated_path = self._get_language_root(language_code) / relative_path
-            translated_content = await self.notebook_translator.translate_notebook(
-                document,
-                language_code,
-                source_path=file_path,
+            same_language = language_code == getattr(self, "source_language", None)
+            translated_content = (
+                document
+                if same_language
+                else await self.notebook_translator.translate_notebook(
+                    document,
+                    language_code,
+                    source_path=file_path,
+                )
             )
             translated_content = self._rewrite_notebook_paths_for_target(
                 translated_content,
@@ -96,10 +110,11 @@ class ProjectNotebookTranslationMixin:
                 translated_path,
                 language_code,
             )
-            translated_content = await self._append_notebook_disclaimer(
-                translated_content,
-                language_code,
-            )
+            if not same_language:
+                translated_content = await self._append_notebook_disclaimer(
+                    translated_content,
+                    language_code,
+                )
             if not translated_content:
                 logger.error(
                     f"Translation failed for {file_path}: Empty translation result"
@@ -128,6 +143,19 @@ class ProjectNotebookTranslationMixin:
 
         except Exception as e:
             logger.error(f"Failed to translate {file_path}: {e}")
+            if isinstance(e, PartialTranslationError):
+                try:
+                    save_text_failure_metadata_for_source(
+                        self._get_language_root(language_code),
+                        file_path,
+                        language_code,
+                        root_dir=self.root_dir,
+                        error=e,
+                    )
+                except Exception:
+                    logger.warning(
+                        "Could not record failed notebook metadata for %s", file_path
+                    )
             return ""
 
     async def translate_all_notebook_files(

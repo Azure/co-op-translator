@@ -16,7 +16,10 @@ def test_prompt_discovery(tmp_path):
     guide.write_text("Japanese guide", encoding="utf-8")
     assert filter_files(tmp_path, set(), ".md") == [guide]
     assert filter_files(
-        tmp_path, set(), ".md", include_patterns=[template.relative_to(tmp_path).as_posix()]
+        tmp_path,
+        set(),
+        ".md",
+        include_patterns=[template.relative_to(tmp_path).as_posix()],
     ) == [template]
 
 

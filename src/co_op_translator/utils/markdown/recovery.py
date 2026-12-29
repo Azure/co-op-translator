@@ -23,7 +23,7 @@ _LAYOUT_SYNTAX = re.compile(
     r"""|</?[a-zA-Z][\w:.-]*(?:\s(?:"[^"]*"|'[^']*'|[^"'<>])*)?/?>"""
     r"|(?m:^[ \t]*:{3,}[\w-]*)"
     r"|(?m:^[ \t]*\[[^\]\r\n]+\]:)"
-    r"|(?m:^[ \t]*(?:[-+*]|\d{1,9}[.)])[ \t]+(?:\[[xX ]\][ \t]+)?)"
+    r"|(?m:^[ \t]*(?:>[ \t]*)*(?:[-+*]|[0-9]{1,9}[.)])[ \t]+(?:\[[xX ]\][ \t]+)?)"
     r"|(?<=\])\[[^\]\r\n]*\](?!\()"
     # Preserve possible shortcut and collapsed references even when their
     # definitions are in a different chunk. Inline/full link text stays editable.

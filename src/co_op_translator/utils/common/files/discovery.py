@@ -57,6 +57,12 @@ def filter_files(
             continue
 
         relative_path = path.relative_to(directory)
+        # Language prompts contain literal examples of invalid Markdown.
+        # Allow an explicit include to opt into translating these inputs.
+        if not include_patterns and relative_path.parent == Path(
+            "src/co_op_translator/templates/language"
+        ) and path.suffix.lower() == ".md":
+            continue
         if include_patterns and not any(
             _matches_pattern(relative_path, pattern) for pattern in include_patterns
         ):

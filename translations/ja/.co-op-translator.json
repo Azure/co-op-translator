@@ -178,5 +178,11 @@
     "original_hash": "4ca3bfe504c52c2eaf6027fc564fe9bd24af3fb2707813dd24b0b787478aad34",
     "source_file": "src/co_op_translator/templates/other_courses.md",
     "translation_date": "2026-12-26T12:36:56+00:00"
+  },
+  "src/co_op_translator/templates/language/ja.md": {
+    "original_hash": "b508ab13f8e443304ead8800305e718f2dc3d280bfb2fa975345debb9e9049dd",
+    "translation_date": "2026-12-29T00:29:14+00:00",
+    "source_file": "src/co_op_translator/templates/language/ja.md",
+    "language_code": "ja"
   }
 }

@@ -1092,6 +1092,22 @@ class MarkdownTranslator(ABC):
     def _line_preserves_protected_placeholders(
         cls, source_line: str, translated_line: str, *, preserve_order: bool = False
     ) -> bool:
+        # Line anchors can survive a shift of heading text into the next list
+        # item. Reject the resulting empty or punctuation-only heading so the
+        # existing layout recovery can retry the affected chunk.
+        heading_pattern = r"^ {0,3}(#{1,6})(?=[ \t]|$)"
+        heading = re.match(heading_pattern, source_line)
+        if heading:
+            translated_heading = re.match(heading_pattern, translated_line)
+            if not translated_heading or translated_heading[1] != heading[1]:
+                return False
+            source_text = cls.PROTECTED_PLACEHOLDER_RE.sub("", source_line)
+            translated_text = cls.PROTECTED_PLACEHOLDER_RE.sub("", translated_line)
+            if any(char.isalnum() for char in source_text) and not any(
+                char.isalnum() for char in translated_text
+            ):
+                return False
+
         if preserve_order and cls.PROTECTED_PLACEHOLDER_RE.findall(
             source_line
         ) != cls.PROTECTED_PLACEHOLDER_RE.findall(translated_line):

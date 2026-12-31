@@ -278,25 +278,28 @@ class FrontmatterParser:
         """
         translated = {}
 
-        # Pattern to match field lines: **field_name**: value
-        field_pattern = re.compile(r"^\*\*(.+?)\*\*:\s*(.*)$", re.MULTILINE)
+        # A value runs until the next known field, so it can be empty or multi-line
+        names = "|".join(re.escape(name) for name in original_fields)
+        field_pattern = re.compile(
+            rf"^\*\*({names})\*\*:(.*?)(?=^\*\*(?:{names})\*\*:|\Z)",
+            re.MULTILINE | re.DOTALL,
+        )
 
         for match in field_pattern.finditer(translated_markdown):
-            field_name = match.group(1).strip()
+            field_name = match.group(1)
             field_value = match.group(2).strip()
 
-            if field_name in original_fields:
-                # Preserve the original type
-                original_value = original_fields[field_name]
-                if isinstance(original_value, str):
-                    translated[field_name] = field_value
-                elif isinstance(original_value, list):
-                    # For lists, we need to extract list items
-                    # This is a simplified approach; may need enhancement
-                    translated[field_name] = [field_value]
-                else:
-                    # For other types, use string representation
-                    translated[field_name] = field_value
+            # Preserve the original type
+            original_value = original_fields[field_name]
+            if isinstance(original_value, list):
+                translated[field_name] = re.findall(
+                    r"^- (.*)$", field_value, re.MULTILINE
+                )
+            elif "\n" in str(original_value).strip():
+                translated[field_name] = field_value
+            else:
+                # Ignore anything the model adds after a single-line value
+                translated[field_name] = field_value.split("\n", 1)[0].strip()
 
         return translated
 

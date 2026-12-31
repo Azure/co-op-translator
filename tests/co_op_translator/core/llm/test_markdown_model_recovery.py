@@ -30,6 +30,29 @@ from co_op_translator.utils.markdown import (
 from co_op_translator.utils.markdown.recovery import MarkdownProseSlots
 
 
+def test_rejects_heading_shift_into_numbered_code_examples():
+    translator = model_client_translator.ModelClientMarkdownTranslator(
+        model_client=Mock()
+    )
+    source = (
+        "### Application Debugging\n\n"
+        "1. **Structured Logging:**\n@@CODE_BLOCK_0@@\n\n"
+        "2. **Health Check Endpoints:**\n@@CODE_BLOCK_1@@\n\n"
+        "## Common Error Codes\n"
+    )
+    shifted = (
+        "### 。\n\n"
+        "1. **アプリケーションのデバッグ:**\n@@CODE_BLOCK_0@@\n\n"
+        "2. **構造化ログ:**\n@@CODE_BLOCK_1@@\n\n"
+        "## ヘルスチェックエンドポイント\n"
+    )
+    with pytest.raises(TranslationIncompleteError) as caught:
+        translator._validate_protected_placeholders(
+            source, shifted, Path("ai-troubleshooting.md"), "1", 1
+        )
+    assert caught.value.protected_placeholder_mismatch
+
+
 @pytest.mark.asyncio
 async def test_explicit_deployment_uses_pinned_resource_and_azure_v1(
     monkeypatch,

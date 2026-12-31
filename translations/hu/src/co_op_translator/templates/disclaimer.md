@@ -1,0 +1,4 @@
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+A dokumentum fordításához a [Co-op Translator](https://github.com/Azure/co-op-translator)mesterséges intelligencián alapuló fordítási szolgáltatását használtuk. Bár törekszünk a pontosságra, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti, saját nyelvén írt dokumentum tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítás ajánlott. A fordítás használatából eredő félreértésekért vagy téves értelmezésekért nem vállalunk felelősséget.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

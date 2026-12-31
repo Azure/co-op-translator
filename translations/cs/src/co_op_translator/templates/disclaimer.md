@@ -1,0 +1,4 @@
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Upozornění**:
+Tento dokument byl přeložen pomocí služby strojového překladu založeného na umělé inteligenci [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o přesnost, mějte na paměti, že automatické překlady mohou obsahovat chyby nebo nepřesnosti. Za autoritativní zdroj je třeba považovat původní dokument v jeho původním jazyce. U důležitých informací doporučujeme profesionální překlad provedený člověkem. Neneseme odpovědnost za případná nedorozumění či nesprávné interpretace vzniklé v důsledku použití tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

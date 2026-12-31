@@ -1,32 +1,203 @@
 # Co-op Translator
 
-_Easily automate and maintain translations for your educational GitHub content across multiple languages as your project evolves._
+Dumisha nyaraka za GitHub za lugha nyingi zikiwa za sasa kadiri maudhui chanzo chako yanavyobadilika.
 
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10--3.12-blue)
-[![Python package](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
-[![License: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator)](https://pepy.tech/project/co-op-translator)
-[![Downloads](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
-[![Container: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+Co-op Translator hutambua mabadiliko ya maudhui chanzo, husasisha tafsiri zilizopitwa na wakati, na huhifadhi viungo na muundo wa Markdown, daftari za Jupyter na picha.
 
-[![GitHub contributors](https://img.shields.io/github/contributors/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/graphs/contributors/)
-[![GitHub issues](https://img.shields.io/github/issues/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/issues/)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/pulls/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+**Kutumia wakala wa AI?** Sakinisha [ujuzi wa Co-op Translator](./docs/agents.md) ili kutafsiri nyaraka za hazina, kusawazisha faili zilizobadilika, na kukagua matokeo. Itumie wakati lugha nyingi, nyaraka zilizounganishwa au masasisho ya mara kwa mara yanahitaji mtiririko wa kazi unaoweza kurudiwa.
 
-**Anza hapa:** [Chagua mtiririko wako wa kazi](https://azure.github.io/co-op-translator/workflows/) | [Utekelezaji wa mipangilio](https://azure.github.io/co-op-translator/configuration/) | [CLI](https://azure.github.io/co-op-translator/cli/) | [API ya Python](https://azure.github.io/co-op-translator/api/) | [Seva ya MCP](https://azure.github.io/co-op-translator/mcp/)
+Tafsiri Markdown na daftari kwa kutumia **Azure OpenAI, OpenAI au Anthropic**. Tafsiri ya picha hutumia chaguo-msingi la **GPT-6.1 Terra kwenye Azure OpenAI**. Husoma na kutafsiri maandishi katika ombi moja, kisha kichoroaji kilichopo huyapanga kwenye picha asili. [Sanidi Terra au uchague Document Intelligence Read](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
 
-### 🌐 Multi-Language Support
+Vitambulisho vya Document Intelligence vinapokuwa vimesanidiwa, jibu batili la picha kutoka Azure OpenAI hujaribiwa tena kwa picha na lugha hiyo kwa kutumia OCR na tafsiri ya maandishi kando.
 
-#### Supported by [Co-op Translator](https://github.com/Azure/co-op-translator)
+> [!WARNING]
+> **Kusasisha kutoka 0.24.x** — Bila kuchagua mtoa huduma wa picha, uchakataji wa picha sasa hutuma picha nzima kwa Azure OpenAI. Sanidi uwekaji wako wa Terra kabla ya kusasisha, au weka `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` kwa OCR tofauti. Ili kubaki kwa muda na mtoa huduma wa awali, weka `azure_computer_vision` waziwazi. Microsoft itasitisha [Image Analysis 4.0 tarehe 25 Septemba 2028](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). Uchakataji wa maandishi pekee hauathiriwi.
+
+![Python 3.11–3.14](https://img.shields.io/badge/python-3.11--3.14-blue)
+[![Kifurushi cha Python](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
+[![Kontena: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
+[![Leseni: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
+[![Vipakuliwa vya kila mwezi](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
+
+**[Anza](#get-started)** · **[Tazama hazina halisi](#see-co-op-translator-in-real-repositories)** · **[Soma nyaraka](https://azure.github.io/co-op-translator/)**
+
+## Tazama matokeo, kisha ujaribu
+
+Tazama Co-op Translator ikitumika katika **AI Agents for Beginners**: sehemu ileile ya README kwa Kiingereza na Kikorea.
+
+| Kiingereza | Kikorea |
+| --- | --- |
+| [![README ya Kiingereza: Kuanza](../../docs/assets/demo/ai-agents-english.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) | [![README ya Kikorea: Kuanza](../../docs/assets/demo/ai-agents-korean.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0) |
+
+[Chanzo cha Kiingereza](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) · [Tafsiri ya Kikorea](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
+
+**[Jaribu mfano mfupi wa tafsiri](./docs/first-translation.md)**: hakiki faili mbili za Markdown bila vitambulisho, zitafsiri, hariri chanzo, na ukague tofauti ya tafsiri na matokeo ya ukaguzi.
+
+CLI husasisha faili zilizobadilika na kuruka tafsiri ambazo hazijabadilika.
+
+**Kuhariri tafsiri mwenyewe?** Chanzo kinapobadilika, CLI chaguo-msingi na mitiririko ya kazi ya Actions hutafsiri upya faili nzima iliyoathirika na huenda ikaondoa maneno yako. Kagua kila sasisho kabla ya kulichanganya. Kuhifadhi mabadiliko ya kibinadamu yaliyokubaliwa katika kiwango cha vizuizi vya Markdown kunahitaji hiari [mtoa huduma wa hali ya tafsiri ya Python API](./docs/api.md#preserve-accepted-human-edits-with-a-translation-state-provider).
+
+Miunganisho ya Python inaweza kuchagua [uwekaji tofauti wa Azure kwa urejeshaji wa Markdown](./docs/api.md#configure-markdown-recovery-models).
+
+## Kwa nini Co-op Translator?
+
+Tafsiri haikamiliki modeli inaporejesha maandishi. Nyaraka za kiwango cha hazina zinahitaji kubaki kamili, rahisi kupitia na kusawazishwa baada ya kila mabadiliko ya chanzo.
+
+| Tatizo | Jinsi Co-op Translator inavyosaidia |
+| --- | --- |
+| Maudhui chanzo yanaendelea kubadilika | Hashi za chanzo na metadata inayohusishwa na lugha hutambua faili zilizopitwa na wakati na kuruka tafsiri ambazo hazijabadilika. |
+| Nyaraka ndefu hazitoshei katika jibu moja la modeli linalotegemeka | Markdown hugawanywa katika vipande vinavyoweza kudhibitiwa, huku majaribio mapya na ugawaji upya wa vipande ukifanywa kwa sehemu zilizoshindwa. |
+| Modeli zinaweza kubadilisha muundo wa Markdown au anwani za viungo | Ukaguzi wa muundo na ulinzi unaotegemea kichanganuzi huhifadhi URL, msimbo na muundo wa Markdown. |
+| Viungo lazima vifuate mpangilio wa saraka wa hazina iliyotafsiriwa | Viungo vya njia husika vya Markdown, daftari, picha na faili za README huandikwa upya kwa ajili ya `translations/<lang>/...`. |
+| Hazina ina zaidi ya maandishi ya kawaida | Mtiririko mmoja wa kazi unaweza kushughulikia Markdown, daftari za Jupyter, maandishi ya picha na ukaguzi wa kiwango cha hazina. |
+
+## Tazama Co-op Translator katika hazina halisi
+
+Co-op Translator imetumika katika hazina huria za Microsoft za kujifunzia, zinazojumuisha masomo, sampuli za msimbo, viungo, daftari na nyenzo saidizi.
+
+| Hazina | Tafsiri |
+| --- | --- |
+| [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | [Vinjari tafsiri](https://github.com/microsoft/ai-agents-for-beginners/tree/main/translations) |
+| [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) | [Vinjari tafsiri](https://github.com/microsoft/generative-ai-for-beginners/tree/main/translations) |
+| [MCP for Beginners](https://github.com/microsoft/mcp-for-beginners) | [Vinjari tafsiri](https://github.com/microsoft/mcp-for-beginners/tree/main/translations) |
+
+<details>
+<summary>Gundua hazina nyingine za Microsoft za kujifunzia kwa lugha nyingi</summary>
+
+- [LangChain4j for Beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
+- [AZD for Beginners](https://github.com/microsoft/AZD-for-beginners)
+- [Edge AI for Beginners](https://github.com/microsoft/edgeai-for-beginners)
+- [Building AI Agents from Zero to Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)
+- [MCP Server and PostgreSQL Sample - Retail Sales Analysis](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail)
+- [Generative AI for Beginners using .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
+- [Generative AI for Beginners using Java](https://github.com/microsoft/generative-ai-for-beginners-java)
+- [ML for Beginners](https://aka.ms/ml-beginners)
+- [Data Science for Beginners](https://aka.ms/datascience-beginners)
+- [AI for Beginners](https://aka.ms/ai-beginners)
+- [Cybersecurity for Beginners](https://github.com/microsoft/Security-101)
+- [Web Dev for Beginners](https://aka.ms/webdev-beginners)
+- [IoT for Beginners](https://aka.ms/iot-beginners)
+- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
+
+</details>
+
+## Anza
+
+Sakinisha Co-op Translator na hakiki kazi bila kusanidi vitambulisho vya mtoa huduma:
+
+```bash
+pip install co-op-translator
+translate -l "ko" -md --dry-run
+```
+
+Sanidi [vitambulisho vya Azure OpenAI, OpenAI au Anthropic](./docs/configuration.md), kisha endesha tafsiri na ukaguzi usiobadilika:
+
+```bash
+translate -l "ko" -md
+co-op-review -l "ko"
+```
+
+Kwa mara ya kwanza, anza na [Chagua mtiririko wako wa kazi](./docs/workflows.md). Hulinganisha tafsiri ya ndani, uotomatiki wa Python, GitHub Actions, kontena na ujumuishaji wa wakala au kihariri.
+
+Kwa tovuti za nyaraka zilizo na folda maalum ya tafsiri, tumia
+`translate -r docs --translations-dir i18n -l "ko" -md` kuandika kwenye
+`docs/i18n/ko/`. Tazama [marejeleo ya CLI](./docs/cli.md#common-examples) kwa kanuni za njia.
+
+Kwa makundi makubwa ya maandishi, tumia `translate -l "ko ja" -md --concurrency 4` kuchakata hadi tafsiri nne za faili za/lugha kwa wakati mmoja. Chaguo-msingi ni moja. Tazama [uchakataji sambamba wa maandishi](./docs/cli.md#text-concurrency) kwa maelezo ya wigo na matumizi.
+
+Unataka kwanza ombi la kuvuta la tafsiri? Fuata [Ombi lako la kwanza la kuvuta tafsiri ya README](./docs/github-actions.md#your-first-readme-translation-pr): chagua lugha moja, hakiki kazi, kisha tengeneza na ukague tafsiri ya README kabla ya kuichanganya. Hakuna haja ya kusanidi huduma ya picha.
+
+## Jinsi inavyofanya kazi
+
+1. **Panga:** changanua hazina, sanifisha misimbo ya lugha, na utambue maudhui chanzo mapya au yaliyopitwa na wakati.
+2. **Tafsiri:** chakata Markdown, seli za daftari na maandishi ya picha kwa kutumia watoa huduma waliosanidiwa. Mawakala wa seva pangishi ya MCP wanaweza kutafsiri Markdown na vipande vya daftari.
+3. **Hifadhi muundo:** linda msimbo na anwani za URL, kisha andika upya njia husika kwa mpangilio wa saraka wa hazina iliyotafsiriwa.
+4. **Fuatilia na ukague:** hifadhi metadata inayohusishwa na lugha ili shughuli zijazo ziruke faili ambazo hazijabadilika na kuripoti tafsiri zinazokosekana, zilizopitwa na wakati au zisizokamilika kimuundo.
+
+Maudhui yaliyotafsiriwa hubaki katika hazina, ambako yanaweza kukaguliwa, kuwekewa matoleo na kusasishwa pamoja na chanzo.
+
+Faili za chanzo na seli za daftari sasa hutumia SHA-256. Baada ya kusasisha, metadata ya zamani ya MD5 huashiria tafsiri kuwa zimepitwa na wakati mara moja. Hakiki faili zilizoathirika kwa kutumia `translate -l "ko" -md --dry-run` kabla ya kuendesha kundi la tafsiri lenye gharama.
+
+Metadata inayohusishwa na lugha hufuatilia ubora wa sasa wa tafsiri; soma zaidi kuhusu [kudhibiti tafsiri kama vipengee vya programu vyenye matoleo](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755).
+
+## Chagua kiolesura chako
+
+| Kiolesura | Kinachofaa zaidi kwa | Mwongozo |
+| --- | --- | --- |
+| CLI | Kazi na hati katika hazina ya ndani | [Marejeleo ya CLI](./docs/cli.md) |
+| Python API | Programu na uotomatiki maalum | [Python API](./docs/api.md) |
+| Seva ya MCP | Mitiririko ya kazi ya mawakala na vihariri, ikijumuisha tafsiri ya Markdown na vipande vya daftari na wakala mwenyeji | [Seva ya MCP](./docs/mcp.md) |
+| GitHub Actions | Tafsiri ya hazina katika CI | [GitHub Actions](./docs/github-actions.md) |
+| Kontena | Uendeshaji wa CLI uliotengwa au unaoweza kurudiwa | [Uendeshaji wa haraka](#container) |
+
+### Kontena
+
+Uendeshaji wa haraka wa kontena kwa Bash au Zsh:
+
+```bash
+docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+Uendeshaji wa haraka wa kontena kwa PowerShell:
+
+```powershell
+docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+## Imeangaziwa na Microsoft
+
+- **Mfululizo wa Microsoft wa The Future of AI:** [Fungua ushirikiano wa kimataifa kwa Co-op Translator: otomatisha tafsiri za Markdown na picha kwa kutumia Azure AI Foundry](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/the-future-of-ai-unleashing-the-potential-of-ai-translation/4394200)
+- **Fungua kwenye Microsoft:** [Kuboresha ufikivu wa lugha nyingi kwa Co-op Translator: uchunguzi kifani kuhusu Phi-3 Cookbook](https://www.youtube.com/watch?v=jX_swfH_KNU)
+- **Microsoft Reactor:** [Kufikia umahiri wa lugha nyingi: Gundua Co-op Translator na Azure](https://www.youtube.com/watch?v=boTtKVPBLAc)
+
+[![Fungua kwenye Microsoft: Co-op Translator na Phi-3 Cookbook](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+
+## Uchunguzi kifani na uchambuzi wa kina wa uhandisi
+
+### Uchunguzi kifani
+
+- [Otomatisha tafsiri za Markdown na picha kwa kutumia Co-op Translator: Uchunguzi kifani wa Phi-3 Cookbook](https://techcommunity.microsoft.com/blog/educatordeveloperblog/automate-markdown-and-image-translations-using-co-op-translator-phi-3-cookbook-c/4263474)
+- [Kutafsiri mitaala ya AI and ML for Beginners kwa chini ya siku moja](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/translating-ai-and-ml-for-beginners-curriculums-in-less-than-a-day/4381854)
+
+### Uchambuzi wa kina wa uhandisi
+
+- [Kufikiria upya tafsiri ya nyaraka: Kuzichukulia tafsiri kama vipengee vya programu vyenye matoleo](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
+- [Kurekebisha Markdown iliyovunjika katika tafsiri ya AI: Kuimarisha mfumo wa uzalishaji](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
+
+## Nyaraka
+
+- [Tovuti ya nyaraka](https://azure.github.io/co-op-translator/)
+- [Chagua mtiririko wako wa kazi](./docs/workflows.md)
+- [Usanidi](./docs/configuration.md)
+- [Usanidi wa Azure AI](./docs/azure-ai-setup.md)
+- [Marejeleo ya CLI](./docs/cli.md)
+- [Python API](./docs/api.md)
+- [Seva ya MCP](./docs/mcp.md)
+- [GitHub Actions](./docs/github-actions.md)
+- [Kiolezo cha lugha za README](./docs/readme-languages-template.md)
+- [Lugha zinazotumika](./docs/supported-languages.md)
+- [Utatuzi wa matatizo](./docs/troubleshooting.md)
+
+### Mwongozo mahususi wa Microsoft
+
+> [!NOTE]
+> Kwa wasimamizi wa hazina za Microsoft “For Beginners” pekee.
+
+- [Kusasisha orodha ya “other courses”](./docs/microsoft-beginners.md)
+
+## Lugha zinazotumika na kunakili hazina
+
+Co-op Translator inasaidia zaidi ya misimbo 50 ya lugha na eneo. Panua sehemu hii ili kuvinjari faili za README zilizotafsiriwa na kuona jinsi ya kunakili hazina bila nyenzo za tafsiri.
+
+<details>
+<summary>Tazama lugha zinazotumika na maelekezo ya sparse-checkout</summary>
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](./README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Kiarabu](../ar/README.md) | [Kibengali](../bn/README.md) | [Kibulgaria](../bg/README.md) | [Kiburma (Myanmar)](../my/README.md) | [Kichina (Kilichorahisishwa)](../zh-CN/README.md) | [Kichina (Cha Jadi, Hong Kong)](../zh-HK/README.md) | [Kichina (Cha Jadi, Macau)](../zh-MO/README.md) | [Kichina (Cha Jadi, Taiwan)](../zh-TW/README.md) | [Kikroeshia](../hr/README.md) | [Kicheki](../cs/README.md) | [Kidenmaki](../da/README.md) | [Kiholanzi](../nl/README.md) | [Kiestonia](../et/README.md) | [Kifini](../fi/README.md) | [Kifaransa](../fr/README.md) | [Kijerumani](../de/README.md) | [Kigiriki](../el/README.md) | [Kiebrania](../he/README.md) | [Kihindi](../hi/README.md) | [Kihungaria](../hu/README.md) | [Kiindonesia](../id/README.md) | [Kiitaliano](../it/README.md) | [Kijapani](../ja/README.md) | [Kikanada](../kn/README.md) | [Kikambodia](../km/README.md) | [Kikorea](../ko/README.md) | [Kilithuania](../lt/README.md) | [Kimalei](../ms/README.md) | [Kimalealam](../ml/README.md) | [Kimarathi](../mr/README.md) | [Kinepali](../ne/README.md) | [Pidgin ya Nigeria](../pcm/README.md) | [Kinorwei](../no/README.md) | [Kiajemi (Farsi)](../fa/README.md) | [Kipolandi](../pl/README.md) | [Kireno (Brazili)](../pt-BR/README.md) | [Kireno (Ureno)](../pt-PT/README.md) | [Kipunjabi (Gurmukhi)](../pa/README.md) | [Kiromania](../ro/README.md) | [Kirusi](../ru/README.md) | [Kiserbia (Kiriliki)](../sr/README.md) | [Kislovakia](../sk/README.md) | [Kislovenia](../sl/README.md) | [Kihispania](../es/README.md) | [Kiswahili](./README.md) | [Kiswidi](../sv/README.md) | [Kitagalogi (Kifilipino)](../tl/README.md) | [Kitamil](../ta/README.md) | [Kitelugu](../te/README.md) | [Kithai](../th/README.md) | [Kituruki](../tr/README.md) | [Kiukraini](../uk/README.md) | [Kiurdu](../ur/README.md) | [Kivietinamu](../vi/README.md)
 
-> **Prefer to Clone Locally?**
+> **Unapendelea Kufanya Clone Kwenye Kompyuta Yako?**
 >
-> This repository includes 50+ language translations which significantly increases the download size. To clone without translations, use sparse checkout:
+> Hazina hii inajumuisha tafsiri katika lugha zaidi ya 50, jambo linaloongeza kwa kiasi kikubwa ukubwa wa upakuaji. Ili kufanya clone bila tafsiri, tumia sparse checkout:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -42,204 +213,49 @@ _Easily automate and maintain translations for your educational GitHub content a
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> This gives you everything you need to complete the course with a much faster download.
+> Hii itakupa kila kitu unachohitaji ili kukamilisha kozi kwa upakuaji wa haraka zaidi.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-[![GitHub watchers](https://img.shields.io/github/watchers/azure/co-op-translator.svg?style=social&label=Watch)](https://GitHub.com/azure/co-op-translator/watchers/)
-[![GitHub forks](https://img.shields.io/github/forks/azure/co-op-translator.svg?style=social&label=Fork)](https://GitHub.com/azure/co-op-translator/network/)
-[![GitHub stars](https://img.shields.io/github/stars/azure/co-op-translator?style=social&label=Star)](https://GitHub.com/azure/co-op-translator/stargazers/)
+</details>
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
+## Kuchangia
 
-[![Open in GitHub Codespaces](https://img.shields.io/static/v1?style=for-the-badge&label=Github%20Codespaces&message=Open&color=24292F&logo=github)](https://codespaces.new/azure/co-op-translator)
+Je, unajua lugha na umeona tatizo katika tafsiri? [Toa mchango wako wa kwanza bila kuandika msimbo](./CONTRIBUTING.md#your-first-contribution-no-coding-required) kwa kushiriki mfano au kukagua pendekezo la marekebisho.
 
-## Overview
-
-**Co-op Translator** inakusaidia kutafsiri yaliyomo yako ya elimu kwenye GitHub kwa lugha nyingi kwa urahisi.
-Unapo-update faili zako za Markdown, picha, au majarida (notebooks), tafsiri zinabaki zikasawazishwa kiotomatiki, zikihakikisha maudhui yako yanabaki sahihi na ya kisasa kwa wanafunzi duniani kote.
-
-Tumia kutoka kwa CLI kwa tafsiri za rejesta, kutoka kwa API ya Python kwa uendeshaji wa kazi, au kupitia seva ya MCP kwa mtiririko wa mawakala na wahariri.
-
-Mfano wa jinsi yaliyotafsiriwa yanavyopangwa:
-
-![Example](../../imgs/translation-ex.png)
-
-## Why Co-op Translator?
-
-Kutafsiri faili moja ni rahisi. Kuendelea na kutunza rejesta nzima ya nyaraka
-iliyotafsiriwa, iliyounganishwa, na iliyosasishwa ni sehemu ngumu zaidi.
-
-| Problem | How Co-op Translator helps |
-| --- | --- |
-| Long docs are not one prompt | Large Markdown files are split into chunks, so a long README does not depend on one fragile model response. If a chunk fails, Co-op Translator can retry and re-chunk only the failed part. |
-| Incomplete translations should not be marked current | A truncated translation should never be sealed as up to date. Co-op Translator checks translation integrity before saving and can detect structurally incomplete existing translations. |
-| Links should match the translated repo structure | Manual translations often leave relative links pointing back to the source tree. Co-op Translator rewrites Markdown, notebook, image, and README links to match the `translations/<lang>/...` structure. |
-| Translation should work across an entire repo | Co-op Translator handles README files, docs, notebooks, and image text as part of one repository workflow, instead of translating files one by one. |
-| Maintaining translations matters more than creating them once | Source hashes and translation metadata let Co-op Translator find outdated files, skip unchanged files, and keep translated content synchronized as the source repo evolves. |
-
-## How translation state is managed
-
-Co-op Translator manages translated content as **versioned software artifacts**,  
-not as static files.
-
-The tool tracks the state of translated Markdown, images, and notebooks
-using **language-scoped metadata**.
-
-This design allows Co-op Translator to:
-
-- Reliably detect outdated translations
-- Treat Markdown, images, and notebooks consistently
-- Scale safely across large, fast-moving, multi-language repositories
-
-By modeling translations as managed artifacts,
-translation workflows align naturally with modern
-software dependency and artifact management practices.
-
-→ [How translation state is managed](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
-
-### Related deep dives
-
-- [Fixing Broken Markdown in AI Translation: Hardening a Production Pipeline](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
-
-## Get Started
-
-Co-op Translator can be used from the CLI, the Python API, or the MCP server. Start with the workflow guide if you are choosing between local translation, automation, CI, and agent/editor integration.
-
-- [Choose your workflow](../../docs/workflows.md)
-- [Configure credentials](../../docs/configuration.md)
-- [Translate from the CLI](../../docs/cli.md)
-- [Automate with the Python API](../../docs/api.md)
-- [Connect with the MCP Server](../../docs/mcp.md)
-- [Run in GitHub Actions](../../docs/github-actions.md)
-
-Minimal CLI example after configuration:
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-source .venv/bin/activate
-
-pip install co-op-translator
-translate -l "ko" -md
-co-op-review -l "ko"
-```
-
-For first runs on large repositories, use `--dry-run` before writing translated files. See the [CLI Reference](../../docs/cli.md) for content type flags, logs, review, and link migration.
-
-Container quick run with Bash/Zsh:
-
-```bash
-docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-Container quick run with PowerShell:
-
-```powershell
-docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-## Features
-
-- Automated translation for Markdown, notebooks, and images
-- Keeps translations in sync with source changes
-- Works locally (CLI) or in CI (GitHub Actions)
-- Exposes Markdown, notebook, image, review, and project translation tools through MCP
-- Uses Azure OpenAI or OpenAI for provider-backed translation
-- Lets MCP host agents translate Markdown and notebook chunks without Co-op Translator LLM credentials
-- Uses Azure AI Vision for image text extraction and translation
-- Reviews translation structure and freshness with deterministic checks
-- Preserves Markdown formatting and structure
-
-## Docs
-
-- [Documentation site](https://azure.github.io/co-op-translator/)
-- [Choose your workflow](../../docs/workflows.md)
-- [Configuration](../../docs/configuration.md)
-- [Azure AI Setup](../../docs/azure-ai-setup.md)
-- [CLI Reference](../../docs/cli.md)
-- [Python API](../../docs/api.md)
-- [MCP Server](../../docs/mcp.md)
-- [GitHub Actions](../../docs/github-actions.md)
-- [README languages template](../../docs/readme-languages-template.md)
-- [Supported languages](../../docs/supported-languages.md)
-- [Contributing](../../CONTRIBUTING.md)
-- [Troubleshooting](../../docs/troubleshooting.md)
-
-### Microsoft-specific guide
-> [!NOTE]
-> For maintainers of the Microsoft “For Beginners” repositories only.
-
-- [Updating the “other courses” list (for MS Beginners repositories only)](../../docs/microsoft-beginners.md)
-
-## Support us and foster global learning
-
-Join us in revolutionizing how educational content is shared globally! Give [Co-op Translator](https://github.com/azure/co-op-translator) a ⭐ on GitHub and support our mission to break down language barriers in learning and technology. Your interest and contributions make a significant impact! Code contributions and feature suggestions are always welcome.
-
-### Explore Microsoft educational content in your language
-- [LangChain4j kwa Waanzilishi](https://github.com/microsoft/LangChain4j-for-Beginners)
-- [AZD kwa Waanzilishi](https://github.com/microsoft/AZD-for-beginners)
-- [Edge AI kwa Waanzilishi](https://github.com/microsoft/edgeai-for-beginners)
-- [Model Context Protocol (MCP) kwa Waanzilishi](https://github.com/microsoft/mcp-for-beginners)
-- [Maajenti za AI kwa Waanzilishi](https://github.com/microsoft/ai-agents-for-beginners)
-- [Generative AI kwa Waanzilishi ukitumia .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
-- [Generative AI kwa Waanzilishi](https://github.com/microsoft/generative-ai-for-beginners)
-- [Generative AI kwa Waanzilishi ukitumia Java](https://github.com/microsoft/generative-ai-for-beginners-java)
-- [ML kwa Waanzilishi](https://aka.ms/ml-beginners)
-- [Sayansi ya Data kwa Waanzilishi](https://aka.ms/datascience-beginners)
-- [AI kwa Waanzilishi](https://aka.ms/ai-beginners)
-- [Usalama wa Mtandao kwa Waanzilishi](https://github.com/microsoft/Security-101)
-- [Uendelezaji wa Wavuti kwa Waanzilishi](https://aka.ms/webdev-beginners)
-- [IoT kwa Waanzilishi](https://aka.ms/iot-beginners)
-- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
-
-## Video presentations
-
-👉 Bofya picha iliyo hapa chini kutazama kwenye YouTube.
-
-- **Open at Microsoft**: Maelezo mafupi ya dakika 18 na mwongozo wa haraka juu ya jinsi ya kutumia Co-op Translator.
-
-  [![Open at Microsoft](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
-
-## Contributing
-
-Mradi huu unakaribisha michango na mapendekezo. Unavutiwa kuchangia Azure Co-op Translator? Tafadhali tazama [CONTRIBUTING.md](../../CONTRIBUTING.md) kwa miongozo juu ya jinsi unavyoweza kusaidia kufanya Co-op Translator iwe rahisi kupatikana.
-
-## Contributors
+Tazama [CONTRIBUTING.md](./CONTRIBUTING.md) kwa maelekezo ya usanidi wa mazingira ya uendelezaji, kanuni za uandishi wa msimbo na mwongozo wa maombi ya kuvuta mabadiliko.
 
 [![wachangiaji wa co-op-translator](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
 
-## Code of Conduct
+## Kanuni za Maadili
 
-Mradi huu umepitisha [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-Kwa habari zaidi angalia [FAQ ya Kanuni za Tabia](https://opensource.microsoft.com/codeofconduct/faq/) au wasiliana na [opencode@microsoft.com](mailto:opencode@microsoft.com) kwa maswali au maoni zaidi.
+Mradi huu umefuata [Kanuni za Maadili za Microsoft Open Source](https://opensource.microsoft.com/codeofconduct/).
+Kwa maelezo zaidi, tazama [Maswali Yanayoulizwa Mara kwa Mara kuhusu Kanuni za Maadili](https://opensource.microsoft.com/codeofconduct/faq/) au wasiliana na [opencode@microsoft.com](mailto:opencode@microsoft.com) ukiwa na maswali au maoni zaidi.
 
-## Responsible AI
+## AI Inayowajibika
 
-Microsoft imejizatiti kuwasaidia wateja wetu kutumia bidhaa zetu za AI kwa uwajibikaji, kushirikisha yale tunayojifunza, na kujenga ushirikiano wa kuaminiana kupitia zana kama Transparency Notes na Impact Assessments. Rasilimali nyingi kati ya hizi zinaweza kupatikana kwenye [https://aka.ms/RAI](https://aka.ms/RAI).
-Njia ya Microsoft kwa AI yenye uwajibikaji imetegemea kanuni zetu za AI za usawa, uthabiti na usalama, faragha na ulinzi, ujumuishaji, uwazi, na uwajibikaji.
+Microsoft imejitolea kuwasaidia wateja wetu kutumia bidhaa zetu za AI kwa uwajibikaji, kushiriki mafunzo tuliyopata na kujenga ushirikiano unaotegemea uaminifu kupitia zana kama vile Maelezo ya Uwazi na Tathmini za Athari. Nyingi za nyenzo hizi zinapatikana katika [https://aka.ms/RAI](https://aka.ms/RAI).
+Mtazamo wa Microsoft kuhusu AI inayowajibika umejikita katika kanuni zetu za AI za usawa, kutegemewa na usalama, faragha na ulinzi, ujumuishaji, uwazi na uwajibikaji.
 
-Mifano kubwa ya lugha asilia, picha, na sauti - kama ile zinazotumika katika sampuli hii - inaweza kutoa tabia ambazo sio za haki, zisizokuwa za kuaminika, au za kuudhi, na hivyo kusababisha madhara. Tafadhali wasiliana na [Azure OpenAI service Transparency note](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) ili ujue kuhusu hatari na mipaka.
+Miundo mikubwa ya lugha asilia, picha na sauti—kama ile iliyotumika katika mfano huu—inaweza kutenda kwa njia zisizo za haki, zisizotegemewa au za kukera, na hivyo kusababisha madhara. Tafadhali soma [Maelezo ya Uwazi ya huduma ya Azure OpenAI](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) ili ufahamu hatari na vikwazo.
 
-Njia inayopendekezwa kupunguza hatari hizi ni kujumuisha mfumo wa usalama katika usanifu wako ambao unaweza kugundua na kuzuia tabia hatari. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) inatoa safu huru ya ulinzi, inayoweza kugundua maudhui hatari yaliyozalishwa na watumiaji na yale yaliyozalishwa na AI katika programu na huduma. Azure AI Content Safety inajumuisha API za maandishi na picha ambazo zinakuwezesha kugundua nyenzo hatari. Pia tunayo Content Safety Studio itakayokuwezesha kuona, kuchunguza na kujaribu mifano ya msimbo wa ku detects maudhui hatari kwa aina mbalimbali. Nyaraka za [quickstart documentation](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) zitaongoza jinsi ya kutuma maombi kwa huduma.
+Njia inayopendekezwa ya kupunguza hatari hizi ni kujumuisha mfumo wa usalama katika usanifu wako unaoweza kutambua na kuzuia tabia yenye madhara. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) hutoa safu huru ya ulinzi inayoweza kutambua maudhui yenye madhara yaliyoundwa na watumiaji na AI katika programu na huduma. Azure AI Content Safety inajumuisha API za maandishi na picha zinazokuwezesha kutambua maudhui yenye madhara. Pia tunatoa Content Safety Studio shirikishi inayokuwezesha kutazama, kuchunguza na kujaribu msimbo wa mfano wa kutambua maudhui yenye madhara katika aina mbalimbali za maudhui. Nyaraka zifuatazo za [mwongozo wa kuanza haraka](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) zinakuongoza jinsi ya kutuma maombi kwa huduma hiyo.
 
-Sehemu nyingine ya kuzingatia ni utendaji wa jumla wa programu. Kwa programu zenye modal na modeli nyingi, tunachukulia utendaji kama kuwa mfumo unafanya kazi kama unavyotarajia wewe na watumiaji wako, ikijumuisha kutozalisha matokeo hatari. Ni muhimu kutathmini utendaji wa programu yako kwa ujumla kwa kutumia [generation quality and risk and safety metrics](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
+Jambo jingine la kuzingatia ni utendaji wa jumla wa programu. Kwa programu zinazotumia aina nyingi za maudhui na miundo mingi, tunamaanisha kuwa mfumo unafanya kazi kama wewe na watumiaji wako mnavyotarajia, ikiwemo kutotoa matokeo yenye madhara. Ni muhimu kutathmini utendaji wa programu yako kwa jumla kwa kutumia [vipimo vya ubora wa uzalishaji na hatari na usalama](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
 
-Unaweza kutathmini programu yako ya AI katika mazingira yako ya maendeleo ukitumia [prompt flow SDK](https://microsoft.github.io/promptflow/index.html). Ukiwa na seti ya data ya mtihani au lengo, uzazi wa programu yako ya generative AI hupimwa kwa kiasi kwa kutumia wenye tathmini waliyojengwa au wenye tathmini maalum unayochagua. Ili kuanza na prompt flow sdk kutathmini mfumo wako, unaweza kufuata [quickstart guide](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk). Ukimaliza utekelezaji wa uteuzi wa tathmini, unaweza [kuonyesha matokeo katika Azure AI Studio](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
+Unaweza kutathmini programu yako ya AI katika mazingira yako ya uendelezaji kwa kutumia [prompt flow SDK](https://microsoft.github.io/promptflow/index.html). Ukiwa na seti ya data ya majaribio au lengo, matokeo yanayozalishwa na programu yako ya AI ya uzalishaji hupimwa kwa kiasi kwa kutumia vitathmini vilivyojengewa ndani au vitathmini maalum unavyochagua. Ili kuanza kutumia prompt flow sdk kutathmini mfumo wako, unaweza kufuata [mwongozo wa kuanza haraka](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk). Baada ya kutekeleza tathmini, unaweza [kuonyesha matokeo kwa njia ya picha katika Azure AI Studio](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
 
-## Trademarks
+## Alama za biashara
 
-Mradi huu unaweza kuwa na nembo za biashara au nembo za miradi, bidhaa, au huduma. Matumizi yaliyoruhusiwa ya nembo za biashara au nembo za Microsoft yanayofuata na lazima yafuate [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Matumizi ya nembo za Microsoft katika matoleo yaliyorekebishwa ya mradi huu yasifanye kuchanganya au kuonyesha udhamini wa Microsoft.
-Matumizi yoyote ya nembo za upande wa tatu au nembo unatazwa na sera za upande wa tatu husika.
+Mradi huu unaweza kuwa na alama za biashara au nembo za miradi, bidhaa au huduma. Matumizi yaliyoidhinishwa ya alama za biashara au nembo za Microsoft
+yanategemea na lazima yafuate
+[Mwongozo wa Microsoft kuhusu Alama za Biashara na Chapa](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
+Matumizi ya alama za biashara au nembo za Microsoft katika matoleo yaliyorekebishwa ya mradi huu hayapaswi kusababisha mkanganyiko au kudokeza kuwa Microsoft inafadhili mradi huo.
+Matumizi yoyote ya alama za biashara au nembo za wahusika wengine yanategemea sera za wahusika hao.
 
-## Getting Help
+## Kupata usaidizi
 
-Ikiwa umekwama au una maswali kuhusu kujenga programu za AI, jiunge na:
+Kwa matatizo ya mradi, fungua [tatizo kwenye GitHub](https://github.com/Azure/co-op-translator/issues). Kwa maswali kuhusu kuunda programu za AI, tumia njia za jumuiya ya Microsoft Foundry:
 
 [![Discord ya Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
 
-Ikiwa una maoni kuhusu bidhaa au makosa wakati wa kujenga tembelea:
-
-[![Jukwaa la Waendelezaji Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Jukwaa la Wasanidi Programu la Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)

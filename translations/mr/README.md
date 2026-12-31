@@ -1,32 +1,203 @@
 # Co-op Translator
 
-_आपल्या शैक्षणिक GitHub सामग्रीचे विविध भाषांमध्ये सहजपणे स्वयंचलित अनुवाद आणि देखभाल करा जसे आपल्या प्रकल्पात बदल होत असतात._
+तुमचा स्रोत विकसित होत असताना GitHub वरील बहुभाषिक दस्तऐवज अद्ययावत ठेवा.
 
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10--3.12-blue)
+Co-op Translator स्रोतामधील बदल ओळखतो, कालबाह्य अनुवाद अद्ययावत करतो आणि Markdown, Jupyter नोटबुक व प्रतिमांची दुवे आणि रचना जतन करतो.
+
+**AI एजंट वापरणे?** इन्स्टॉल करा [Co-op Translator कौशल्य](./docs/agents.md) भांडारातील दस्तऐवजांचे अनुवाद करण्यासाठी, बदललेल्या फाइल्स समक्रमित करण्यासाठी आणि परिणामांचे पुनरावलोकन करण्यासाठी. अनेक भाषा, परस्पर-जोडलेली कागदपत्रे किंवा वारंवार होणाऱ्या अद्यतनांसाठी पुनर्वापरयोग्य कार्यपद्धतीची गरज असताना याचा वापर करा.
+
+यांच्या साहाय्याने Markdown आणि नोटबुकचे अनुवाद करा **Azure OpenAI, OpenAI किंवा Anthropic**. प्रतिमा अनुवादासाठी डीफॉल्ट सेवा **Azure OpenAI वरील GPT-6.1 Terra**. ते एकाच विनंतीत मजकूर वाचून त्याचा अनुवाद करते, त्यानंतर विद्यमान रेंडरर तो मूळ प्रतिमेवर ठेवतो. [Terra कॉन्फिगर करा किंवा Document Intelligence Read निवडा](docs/azure-ai-setup.md#migrate-from-azure-vision-image-analysis).
+
+Document Intelligence क्रेडेन्शियल्स कॉन्फिगर केलेले असल्यास, अवैध Azure OpenAI प्रतिमा प्रतिसादासाठी त्या प्रतिमा आणि भाषेचा OCR व मजकूर अनुवाद वेगवेगळे करून पुन्हा प्रयत्न केला जातो.
+
+> [!WARNING]
+> **0.24.x वरून अपग्रेड करताना** — प्रतिमा प्रदाता निवडलेला नसल्यास, प्रतिमेच्या कामांमध्ये आता संपूर्ण प्रतिमा Azure OpenAI कडे पाठवली जाते. अपग्रेड करण्यापूर्वी तुमची Terra डिप्लॉयमेंट कॉन्फिगर करा किंवा स्वतंत्र OCR साठी `CO_OP_TRANSLATOR_VISION_PROVIDER=azure_document_intelligence` सेट करा. पूर्वीचा प्रदाता तात्पुरता वापरणे सुरू ठेवण्यासाठी, स्पष्टपणे `azure_computer_vision` सेट करा. Microsoft [25 सप्टेंबर 2028 रोजी Image Analysis 4.0 सेवा बंद करेल](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options). केवळ मजकूराच्या कामांवर याचा परिणाम होत नाही.
+
+![Python 3.11–3.14](https://img.shields.io/badge/python-3.11--3.14-blue)
 [![Python पॅकेज](https://img.shields.io/pypi/v/co-op-translator?color=4BA3FF)](https://pypi.org/project/co-op-translator/)
-[![परवाना: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
-[![डाउनलोड्स](https://static.pepy.tech/badge/co-op-translator)](https://pepy.tech/project/co-op-translator)
-[![डाउनलोड्स](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
 [![कंटेनर: GHCR](https://img.shields.io/badge/Container-GHCR-2496ED?logo=docker&logoColor=fff)](https://github.com/azure/co-op-translator/pkgs/container/co-op-translator)
-[![कोड शैली: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![परवाना: MIT](https://img.shields.io/github/license/azure/co-op-translator?color=4BA3FF)](https://github.com/azure/co-op-translator/blob/main/LICENSE)
+[![मासिक डाउनलोड](https://static.pepy.tech/badge/co-op-translator/month)](https://pepy.tech/project/co-op-translator)
 
-[![GitHub योगदानकर्ते](https://img.shields.io/github/contributors/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/graphs/contributors/)
-[![GitHub समस्या](https://img.shields.io/github/issues/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/issues/)
-[![GitHub पुल-रिक्वेस्ट](https://img.shields.io/github/issues-pr/azure/co-op-translator.svg)](https://GitHub.com/azure/co-op-translator/pulls/)
-[![PRs स्वागत](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+**[सुरुवात करा](#get-started)** · **[वास्तविक भांडारे पहा](#see-co-op-translator-in-real-repositories)** · **[दस्तऐवज वाचा](https://azure.github.io/co-op-translator/)**
 
-**इथे सुरू करा:** [Choose your workflow](https://azure.github.io/co-op-translator/workflows/) | [Configuration](https://azure.github.io/co-op-translator/configuration/) | [CLI](https://azure.github.io/co-op-translator/cli/) | [Python API](https://azure.github.io/co-op-translator/api/) | [MCP Server](https://azure.github.io/co-op-translator/mcp/)
+## परिणाम पहा, मग वापरून पाहा
 
-### 🌐 बहुभाषीय समर्थन
+Co-op Translator चा वापर येथे पहा **नवशिक्यांसाठी AI एजंट्स**: एकच README विभाग इंग्रजी आणि कोरियन भाषांत.
 
-#### [Co-op Translator](https://github.com/Azure/co-op-translator) कडून समर्थित
+| इंग्रजी | कोरियन |
+| --- | --- |
+| [![इंग्रजी README: सुरुवात करणे](../../docs/assets/demo/ai-agents-english.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) | [![कोरियन README: सुरुवात करणे](../../docs/assets/demo/ai-agents-korean.jpg)](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0) |
+
+[इंग्रजी स्रोत](https://github.com/microsoft/ai-agents-for-beginners/blob/main/README.md#-getting-started) · [कोरियन अनुवाद](https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ko/README.md#-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
+
+**[अनुवादाचे छोटे उदाहरण वापरून पाहा](./docs/first-translation.md)**: क्रेडेन्शियल्सशिवाय दोन Markdown फाइल्सचे पूर्वावलोकन करा, त्यांचे अनुवाद करा, स्रोत संपादित करा आणि अनुवादातील फरक व पुनरावलोकनाचे परिणाम तपासा.
+
+CLI बदललेल्या फाइल्स अद्ययावत करते आणि न बदललेले अनुवाद वगळते.
+
+**अनुवाद स्वतः संपादित करणे?** स्रोत बदलल्यावर, डीफॉल्ट CLI आणि Actions कार्यपद्धती संपूर्ण प्रभावित फाइलचा पुन्हा अनुवाद करतात आणि तुमचा मजकूर बदलू शकतात. विलीन करण्यापूर्वी प्रत्येक अद्यतनाचे पुनरावलोकन करा. Markdown ब्लॉकच्या पातळीवर स्वीकारलेले मानवी संपादन जतन करण्यासाठी पर्यायी [Python API अनुवाद स्थिती प्रदाता](./docs/api.md#preserve-accepted-human-edits-with-a-translation-state-provider).
+
+Python एकत्रीकरणे स्वतंत्र [Markdown पुनर्प्राप्तीसाठी Azure डिप्लॉयमेंट](./docs/api.md#configure-markdown-recovery-models).
+
+## Co-op Translator का?
+
+मॉडेलने मजकूर दिल्यावर अनुवादाचे काम संपत नाही. भांडार-पातळीवरील दस्तऐवज स्रोतामध्ये प्रत्येक बदलानंतर पूर्ण, सहज नेव्हिगेट करता येण्याजोगे आणि समक्रमित राहणे आवश्यक आहे.
+
+| समस्या | Co-op Translator कशी मदत करते |
+| --- | --- |
+| स्रोतामधील मजकूर सतत बदलतो | स्रोत हॅश आणि भाषा-विशिष्ट मेटाडेटा कालबाह्य फाइल्स ओळखतात आणि न बदललेले अनुवाद वगळतात. |
+| मोठे दस्तऐवज एका विश्वासार्ह मॉडेल प्रतिसादात मावत नाहीत | Markdown चे व्यवस्थापनीय भाग केले जातात आणि अयशस्वी विभागांसाठी पुन्हा प्रयत्न व नव्याने भाग पाडले जातात. |
+| मॉडेल Markdown ची रचना किंवा दुव्यांची गंतव्यस्थाने बदलू शकतात | रचना तपासण्या आणि पार्सर-आधारित संरक्षण Markdown URL, कोड आणि रचना जतन करतात. |
+| दुव्यांनी अनुवादित भांडाराच्या वृक्षरचनेचे अनुसरण केले पाहिजे | Markdown, नोटबुक, प्रतिमा आणि README फाइल्ससाठीचे सापेक्ष दुवे यांच्यासाठी पुन्हा लिहिले जातात `translations/<lang>/...`. |
+| भांडारात केवळ गद्य मजकूर नसतो | एका कार्यपद्धतीत Markdown, Jupyter नोटबुक, प्रतिमांमधील मजकूर आणि भांडार-पातळीवरील पुनरावलोकन हाताळता येते. |
+
+## वास्तविक भांडारांमध्ये Co-op Translator चा वापर पहा
+
+धडे, कोड नमुने, दुवे, नोटबुक आणि पूरक मालमत्ता असलेल्या Microsoft च्या मुक्त-स्रोत शिक्षण भांडारांमध्ये Co-op Translator वापरले गेले आहे.
+
+| भांडार | अनुवाद |
+| --- | --- |
+| [नवशिक्यांसाठी AI एजंट्स](https://github.com/microsoft/ai-agents-for-beginners) | [अनुवाद पाहा](https://github.com/microsoft/ai-agents-for-beginners/tree/main/translations) |
+| [नवशिक्यांसाठी जनरेटिव्ह AI](https://github.com/microsoft/generative-ai-for-beginners) | [अनुवाद पाहा](https://github.com/microsoft/generative-ai-for-beginners/tree/main/translations) |
+| [नवशिक्यांसाठी MCP](https://github.com/microsoft/mcp-for-beginners) | [अनुवाद पाहा](https://github.com/microsoft/mcp-for-beginners/tree/main/translations) |
+
+<details>
+<summary>बहुभाषिक Microsoft शिक्षण भांडारांची आणखी माहिती घ्या</summary>
+
+- [नवशिक्यांसाठी LangChain4j](https://github.com/microsoft/LangChain4j-for-Beginners)
+- [नवशिक्यांसाठी AZD](https://github.com/microsoft/AZD-for-beginners)
+- [नवशिक्यांसाठी Edge AI](https://github.com/microsoft/edgeai-for-beginners)
+- [शून्यापासून उत्पादनापर्यंत AI एजंट्स तयार करणे](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)
+- [MCP सर्व्हर आणि PostgreSQL नमुना - किरकोळ विक्री विश्लेषण](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail)
+- [.NET वापरून नवशिक्यांसाठी जनरेटिव्ह AI](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
+- [Java वापरून नवशिक्यांसाठी जनरेटिव्ह AI](https://github.com/microsoft/generative-ai-for-beginners-java)
+- [नवशिक्यांसाठी ML](https://aka.ms/ml-beginners)
+- [नवशिक्यांसाठी डेटा सायन्स](https://aka.ms/datascience-beginners)
+- [नवशिक्यांसाठी AI](https://aka.ms/ai-beginners)
+- [नवशिक्यांसाठी सायबरसुरक्षा](https://github.com/microsoft/Security-101)
+- [नवशिक्यांसाठी वेब विकास](https://aka.ms/webdev-beginners)
+- [नवशिक्यांसाठी IoT](https://aka.ms/iot-beginners)
+- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
+
+</details>
+
+## सुरुवात करा
+
+Co-op Translator इन्स्टॉल करा आणि प्रदाता क्रेडेन्शियल्स कॉन्फिगर न करता कामाचे पूर्वावलोकन करा:
+
+```bash
+pip install co-op-translator
+translate -l "ko" -md --dry-run
+```
+
+कॉन्फिगर करा [Azure OpenAI, OpenAI किंवा Anthropic क्रेडेन्शियल्स](./docs/configuration.md)त्यानंतर अनुवाद आणि निर्धारक पुनरावलोकन चालवा:
+
+```bash
+translate -l "ko" -md
+co-op-review -l "ko"
+```
+
+पहिल्या वेळी सुरुवात करण्यासाठी, वापरा [तुमची कार्यपद्धती निवडा](./docs/workflows.md). यात स्थानिक अनुवाद, Python स्वयंचलन, GitHub Actions, कंटेनर आणि एजंट किंवा एडिटर एकत्रीकरणांची तुलना केली आहे.
+
+सानुकूल अनुवाद फोल्डर असलेल्या दस्तऐवज साइटसाठी, वापरा
+`translate -r docs --translations-dir i18n -l "ko" -md` यामध्ये लिहिण्यासाठी
+`docs/i18n/ko/`. मार्ग नियमांसाठी पहा [CLI संदर्भ](./docs/cli.md#common-examples) .
+
+मोठ्या मजकूर संचांसाठी, वापरा `translate -l "ko ja" -md --concurrency 4` एकावेळी जास्तीत जास्त चार फाइल/भाषा अनुवादांवर प्रक्रिया करण्यासाठी. डीफॉल्ट एक आहे. पहा [मजकूर समांतरता](./docs/cli.md#text-concurrency) व्याप्ती आणि वापरासाठी.
+
+आधी अनुवादासाठी पुल रिक्वेस्ट हवी आहे? अनुसरण करा [तुमची पहिली README अनुवाद PR](./docs/github-actions.md#your-first-readme-translation-pr): एक भाषा निवडा, कामाचे पूर्वावलोकन करा, त्यानंतर विलीन करण्यापूर्वी README चा अनुवाद तयार करून त्याचे पुनरावलोकन करा. प्रतिमा सेवेसाठी सेटअपची गरज नाही.
+
+## हे कसे कार्य करते
+
+1. **योजना करा:** भांडार स्कॅन करा, भाषा कोड प्रमाणित करा आणि नवीन किंवा कालबाह्य स्रोत मजकूर ओळखा.
+2. **अनुवाद करा:** कॉन्फिगर केलेल्या प्रदात्यांच्या साहाय्याने Markdown, नोटबुक सेल आणि प्रतिमांमधील मजकूरावर प्रक्रिया करा. MCP होस्ट एजंट Markdown आणि नोटबुकच्या भागांचे अनुवाद करू शकतात.
+3. **रचना जतन करा:** कोड आणि URL गंतव्यस्थाने सुरक्षित ठेवा, त्यानंतर अनुवादित भांडाराच्या वृक्षरचनेसाठी सापेक्ष मार्ग पुन्हा लिहा.
+4. **नोंद ठेवा आणि पुनरावलोकन करा:** भाषा-विशिष्ट मेटाडेटा जतन करा, जेणेकरून पुढील वेळी न बदललेल्या फाइल्स वगळता येतील आणि गहाळ, कालबाह्य किंवा रचनेच्या दृष्टीने अपूर्ण अनुवाद कळवता येतील.
+
+अनुवादित मजकूर भांडारातच राहतो, जिथे त्याचे पुनरावलोकन, आवृत्ती-नियंत्रण आणि स्रोतासोबत अद्यतन करता येते.
+
+स्रोत फाइल्स आणि नोटबुक सेल आता SHA-256 वापरतात. अपग्रेड केल्यावर, जुन्या MD5 मेटाडेटामुळे अनुवाद एकदाच कालबाह्य ठरवले जातात. सशुल्क अनुवाद संच चालवण्यापूर्वी प्रभावित फाइल्सचे पूर्वावलोकन करा `translate -l "ko" -md --dry-run` .
+
+भाषा-विशिष्ट मेटाडेटा अनुवाद किती अद्ययावत आहेत याची नोंद ठेवतो; याबद्दल अधिक वाचा [आवृत्ती-नियंत्रित सॉफ्टवेअर कलाकृती म्हणून अनुवाद व्यवस्थापित करणे](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755).
+
+## तुमचा इंटरफेस निवडा
+
+| इंटरफेस | यासाठी सर्वोत्तम | मार्गदर्शक |
+| --- | --- | --- |
+| CLI | स्थानिक भांडारातील काम आणि स्क्रिप्ट्स | [CLI संदर्भ](./docs/cli.md) |
+| Python API | अनुप्रयोग आणि सानुकूल स्वयंचलन | [Python API](./docs/api.md) |
+| MCP सर्व्हर | एजंट आणि एडिटर कार्यपद्धती; यात Markdown आणि नोटबुकच्या भागांचे होस्ट-एजंटद्वारे अनुवाद समाविष्ट आहेत | [MCP सर्व्हर](./docs/mcp.md) |
+| GitHub Actions | CI मधील भांडार अनुवाद | [GitHub Actions](./docs/github-actions.md) |
+| कंटेनर | वेगळे ठेवलेले किंवा पुनरावृत्तीयोग्य CLI रन | [जलद चालवा](#container) |
+
+### कंटेनर
+
+Bash किंवा Zsh वापरून कंटेनर झटपट चालवा:
+
+```bash
+docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+PowerShell वापरून कंटेनर झटपट चालवा:
+
+```powershell
+docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
+```
+
+## Microsoft कडून वैशिष्ट्यीकृत
+
+- **Microsoft ची The Future of AI मालिका:** [Co-op Translator सह जागतिक सहयोगाची क्षमता उघडा: Azure AI Foundry वापरून Markdown आणि प्रतिमांचे अनुवाद स्वयंचलित करा](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/the-future-of-ai-unleashing-the-potential-of-ai-translation/4394200)
+- **Microsoft येथे उघडा:** [Co-op Translator सह बहुभाषिक सुलभता साध्य करा: Phi-3 Cookbook वरील एक केस स्टडी](https://www.youtube.com/watch?v=jX_swfH_KNU)
+- **Microsoft Reactor:** [बहुभाषिक कौशल्य आत्मसात करा: Azure सह Co-op Translator जाणून घ्या](https://www.youtube.com/watch?v=boTtKVPBLAc)
+
+[![Microsoft येथे उघडा: Co-op Translator आणि Phi-3 Cookbook](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+
+## केस स्टडी आणि अभियांत्रिकीविषयक सखोल लेख
+
+### केस स्टडी
+
+- [Co-op Translator वापरून Markdown आणि प्रतिमांचे अनुवाद स्वयंचलित करा: Phi-3 Cookbook केस स्टडी](https://techcommunity.microsoft.com/blog/educatordeveloperblog/automate-markdown-and-image-translations-using-co-op-translator-phi-3-cookbook-c/4263474)
+- [AI आणि ML for Beginners अभ्यासक्रम एका दिवसापेक्षा कमी वेळेत अनुवादित करणे](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/translating-ai-and-ml-for-beginners-curriculums-in-less-than-a-day/4381854)
+
+### अभियांत्रिकीविषयक सखोल लेख
+
+- [दस्तऐवज अनुवादाचा नव्याने विचार: अनुवादांना आवृत्ती-नियंत्रित सॉफ्टवेअर मालमत्ता मानणे](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
+- [AI अनुवादातील बिघडलेले Markdown दुरुस्त करणे: उत्पादन पाइपलाइन अधिक मजबूत करणे](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
+
+## दस्तऐवजीकरण
+
+- [दस्तऐवजीकरण साइट](https://azure.github.io/co-op-translator/)
+- [तुमची कार्यपद्धती निवडा](./docs/workflows.md)
+- [कॉन्फिगरेशन](./docs/configuration.md)
+- [Azure AI सेटअप](./docs/azure-ai-setup.md)
+- [CLI संदर्भ](./docs/cli.md)
+- [Python API](./docs/api.md)
+- [MCP सर्व्हर](./docs/mcp.md)
+- [GitHub Actions](./docs/github-actions.md)
+- [README भाषा टेम्पलेट](./docs/readme-languages-template.md)
+- [समर्थित भाषा](./docs/supported-languages.md)
+- [समस्या निवारण](./docs/troubleshooting.md)
+
+### Microsoft-विशिष्ट मार्गदर्शक
+
+> [!NOTE]
+> फक्त Microsoft च्या “For Beginners” भांडारांच्या देखभालकर्त्यांसाठी.
+
+- [“इतर अभ्यासक्रम” यादी अद्ययावत करणे](./docs/microsoft-beginners.md)
+
+## समर्थित भाषा आणि क्लोनिंग
+
+Co-op Translator 50 हून अधिक भाषा आणि स्थानिक रूपांच्या कोडना समर्थन देतो. अनुवादित README फाइल्स पाहण्यासाठी आणि अनुवाद मालमत्तांशिवाय भांडार कसे क्लोन करायचे हे जाणून घेण्यासाठी हा विभाग विस्तृत करा.
+
+<details>
+<summary>समर्थित भाषा आणि sparse-checkout सूचना पहा</summary>
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[अरबी](../ar/README.md) | [बंगाली](../bn/README.md) | [बुल्गेरियन](../bg/README.md) | [बर्मी (म्यानमार)](../my/README.md) | [चिनी (सरलीकृत)](../zh-CN/README.md) | [चिनी (परंपरागत, हाँगकाँग)](../zh-HK/README.md) | [चिनी (परंपरागत, मकाऊ)](../zh-MO/README.md) | [चिनी (परंपरागत, तैवान)](../zh-TW/README.md) | [क्रोएशियन](../hr/README.md) | [चेक](../cs/README.md) | [डॅनिश](../da/README.md) | [डच](../nl/README.md) | [इस्टोनियन](../et/README.md) | [फिन्निश](../fi/README.md) | [फ्रेंच](../fr/README.md) | [जर्मन](../de/README.md) | [ग्रीक](../el/README.md) | [हिब्रू](../he/README.md) | [हिंदी](../hi/README.md) | [हंगेरीयन](../hu/README.md) | [इंडोनेशियन](../id/README.md) | [इटालियन](../it/README.md) | [जपानी](../ja/README.md) | [कन्नड](../kn/README.md) | [खमेर](../km/README.md) | [कोरियन](../ko/README.md) | [लिथुआनियन](../lt/README.md) | [मलय](../ms/README.md) | [मल्याळम](../ml/README.md) | [मराठी](./README.md) | [नेपाळी](../ne/README.md) | [नायजेरियन पिजिन](../pcm/README.md) | [नॉर्वेजियन](../no/README.md) | [फारसी (Farsi)](../fa/README.md) | [पोलिश](../pl/README.md) | [पोर्तुगीज (ब्राझील)](../pt-BR/README.md) | [पोर्तुगीज (पोर्तुगाल)](../pt-PT/README.md) | [पंजाबी (गुरमुखी)](../pa/README.md) | [रोमानियन](../ro/README.md) | [रशियन](../ru/README.md) | [सर्बियन (सिरिलिक)](../sr/README.md) | [स्लोव्हाक](../sk/README.md) | [स्लोव्हेनियन](../sl/README.md) | [स्पॅनिश](../es/README.md) | [स्वाहिली](../sw/README.md) | [स्वीडिश](../sv/README.md) | [तागालॉग (फिलिपिनो)](../tl/README.md) | [तमिळ](../ta/README.md) | [तेलुगु](../te/README.md) | [थाई](../th/README.md) | [तुर्किश](../tr/README.md) | [युक्रेनियन](../uk/README.md) | [उर्दू](../ur/README.md) | [व्हिएतनामी](../vi/README.md)
+[अरबी](../ar/README.md) | [बंगाली](../bn/README.md) | [बल्गेरियन](../bg/README.md) | [बर्मी (म्यानमार)](../my/README.md) | [चिनी (सरलीकृत)](../zh-CN/README.md) | [चिनी (पारंपरिक, हाँगकाँग)](../zh-HK/README.md) | [चिनी (पारंपरिक, मकाऊ)](../zh-MO/README.md) | [चिनी (पारंपरिक, तैवान)](../zh-TW/README.md) | [क्रोएशियन](../hr/README.md) | [चेक](../cs/README.md) | [डॅनिश](../da/README.md) | [डच](../nl/README.md) | [एस्टोनियन](../et/README.md) | [फिनिश](../fi/README.md) | [फ्रेंच](../fr/README.md) | [जर्मन](../de/README.md) | [ग्रीक](../el/README.md) | [हिब्रू](../he/README.md) | [हिंदी](../hi/README.md) | [हंगेरियन](../hu/README.md) | [इंडोनेशियन](../id/README.md) | [इटालियन](../it/README.md) | [जपानी](../ja/README.md) | [कन्नड](../kn/README.md) | [ख्मेर](../km/README.md) | [कोरियन](../ko/README.md) | [लिथुआनियन](../lt/README.md) | [मलय](../ms/README.md) | [मल्याळम](../ml/README.md) | [मराठी](./README.md) | [नेपाळी](../ne/README.md) | [नायजेरियन पिजिन](../pcm/README.md) | [नॉर्वेजियन](../no/README.md) | [पर्शियन (फारसी)](../fa/README.md) | [पोलिश](../pl/README.md) | [पोर्तुगीज (ब्राझील)](../pt-BR/README.md) | [पोर्तुगीज (पोर्तुगाल)](../pt-PT/README.md) | [पंजाबी (गुरुमुखी)](../pa/README.md) | [रोमानियन](../ro/README.md) | [रशियन](../ru/README.md) | [सर्बियन (सिरिलिक)](../sr/README.md) | [स्लोव्हाक](../sk/README.md) | [स्लोव्हेनियन](../sl/README.md) | [स्पॅनिश](../es/README.md) | [स्वाहिली](../sw/README.md) | [स्वीडिश](../sv/README.md) | [टागालॉग (फिलिपिनो)](../tl/README.md) | [तमिळ](../ta/README.md) | [तेलुगू](../te/README.md) | [थाई](../th/README.md) | [तुर्की](../tr/README.md) | [युक्रेनियन](../uk/README.md) | [उर्दू](../ur/README.md) | [व्हिएतनामी](../vi/README.md)
 
-> **स्थानिकरित्या क्लोन करायचे का?**
+> **स्थानिक पातळीवर क्लोन करण्यास प्राधान्य द्या?**
 >
-> हा रेपॉझिटरी 50+ भाषांतील अनुवाद समाविष्ट करतो ज्यामुळे डाउनलोड आकार मोठा होतो. अनुवादांशिवाय क्लोन करण्यासाठी sparse checkout वापरा:
+> या रेपॉझिटरीमध्ये ५० हून अधिक भाषांमधील भाषांतरे आहेत, ज्यामुळे डाउनलोडचा आकार लक्षणीयरीत्या वाढतो. भाषांतरांशिवाय क्लोन करण्यासाठी sparse checkout वापरा:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -42,204 +213,49 @@ _आपल्या शैक्षणिक GitHub सामग्रीचे 
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> यामुळे आपल्याला कोर्स पूर्ण करण्यासाठी आवश्यक असलेले सर्व घटक जलद डाउनलोडसह मिळतात.
-
+> यामुळे अभ्यासक्रम पूर्ण करण्यासाठी आवश्यक असलेली सर्व सामग्री अधिक जलद डाउनलोडसह मिळेल.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-[![GitHub वॉचर्स](https://img.shields.io/github/watchers/azure/co-op-translator.svg?style=social&label=Watch)](https://GitHub.com/azure/co-op-translator/watchers/)
-[![GitHub फोर्क्स](https://img.shields.io/github/forks/azure/co-op-translator.svg?style=social&label=Fork)](https://GitHub.com/azure/co-op-translator/network/)
-[![GitHub स्टार्स](https://img.shields.io/github/stars/azure/co-op-translator.svg?style=social&label=Star)](https://GitHub.com/azure/co-op-translator/stargazers/)
-
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-[![GitHub Codespaces मध्ये उघडा](https://img.shields.io/static/v1?style=for-the-badge&label=Github%20Codespaces&message=Open&color=24292F&logo=github)](https://codespaces.new/azure/co-op-translator)
-
-## अवलोकन
-
-**Co-op Translator** आपल्याला आपली शैक्षणिक GitHub सामग्री अनेक भाषांमध्ये स्थानिकीकरण करण्यात मदत करते, तेही सहजपणे.
-जेव्हा आपण आपल्या Markdown फाइल्स, प्रतिमा किंवा नोटबुक अद्यतनित करता, तेव्हांना अनुवाद आपोआप समक्रमित राहतात, ज्यामुळे आपल्या सामग्रीचे अचूकपणा आणि नवीनतेचा ध्यास जागतिक विद्यार्थींसाठी राखला जातो.
-
-CLI मधून रेपॉझिटरी अनुवादासाठी, Python API मधून ऑटोमेशनसाठी, किंवा एजंट व संपादक वर्कफ्लो साठी MCP सर्व्हरद्वारे वापरा.
-
-अनुवादित सामग्री कशी आयोजित केलेली आहे याचे उदाहरण:
-
-![उदाहरण](../../imgs/translation-ex.png)
-
-## Co-op Translator का?
-
-एका फाइलचा अनुवाद करणे सोपे आहे. एक संपूर्ण दस्तऐवज रेपॉझिटरी
-अनुवादित, दुव्यांसह आणि अद्ययावत ठेवणे हे आव्हानात्मक आहे.
-
-| समस्या | Co-op Translator कसे मदत करते |
-| --- | --- |
-| Long docs are not one prompt | मोठ्या Markdown फाइल्सना छोटे भागांमध्ये विभाजित केले जाते, त्यामुळे एक मोठा README एका नाजूक मॉडेल प्रतिसादावर अवलंबून राहत नाही. जर एखादा भाग अयशस्वी झाला, तर Co-op Translator फक्त अयशस्वी भाग पुन्हा प्रयत्न करू किंवा पुन्हा-चंक करू शकतो. |
-| Incomplete translations should not be marked current | एक अर्धवट अनुवाद कधीही अद्ययावत म्हणून ठप्प केला जाऊ नये. Co-op Translator जतन करण्यापूर्वी अनुवादाची अखंडता तपासतो आणि संरचनात्मकदृष्ट्या अपूर्ण विद्यमान अनुवाद शोधू शकतो. |
-| Links should match the translated repo structure | मॅन्युअल अनुवाद अनेकदा सापेक्ष दुवे मूळ झाडाकडे परत निर्देश करतात. Co-op Translator Markdown, नोटबुक, प्रतिमा आणि README दुव्यांना `translations/<lang>/...` संरचनेशी जुळवून पुन्हा लिहितो. |
-| Translation should work across an entire repo | Co-op Translator README फाइल्स, docs, नोटबुक आणि प्रतिमा मजकूर या सर्वांना एका रेपॉझिटरी वर्कफ्लोचा भाग म्हणून हाताळतो, फाइल्स एक-एक करून अनुवाद करण्याऐवजी. |
-| Maintaining translations matters more than creating them once | स्रोत हॅश आणि अनुवाद मेटाडेटा Co-op Translator ला जुन्या फाइल्स शोधण्यास, न बदललेल्या फाइल्स वगळण्यास, आणि स्रोत रेपॉझिटरी बदलत असताना अनुवादित सामग्री समक्रमित ठेवण्यास मदत करतात. |
-
-## अनुवाद स्थिती कशी व्यवस्थापित केली जाते
-
-Co-op Translator अनुवादित सामग्रीचे व्यवस्थापन "आवृत्तीबद्ध सॉफ्टवेअर आर्टिफॅक्ट" म्हणून करते,  
-स्थिर फाइल्स म्हणून नाही.
-
-हे टूल भाषा-स्कोप केलेल्या मेटाडेटाचा वापर करून Markdown, प्रतिमा आणि नोटबुक्सच्या अनुवादित स्थितीचा मागोवा ठेवते.
-
-या डिझाइनमुळे Co-op Translator ला सक्षम होते:
-
-- जुन्या अनुवादांची अचूक ओळख पटवणे
-- Markdown, प्रतिमा, आणि नोटबुक्स यांना सुसंगतपणे हाताळणे
-- मोठ्या, वेगवान बदलांमुळे होणाऱ्या मल्टि-लँग रेपॉझिटरीजमध्ये सुरक्षितपणे स्केल करणे
-
-अनुवादांना व्यवस्थापित आर्टिफॅक्ट म्हणून मॉडेल करून,
-अनुवाद वर्कफ्लो आधुनिक सॉफ्टवेअर निर्भरता आणि आर्टिफॅक्ट व्यवस्थापन पद्धतींशी नैसर्गिकरित्या संरेखित होतात.
-
-→ [अनुवाद स्थिती कशी व्यवस्थापित केली जाते](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/rethinking-documentation-translation-treating-translations-as-versioned-software/4491755)
-
-### संबंधित सखोल लेख
-
-- [Fixing Broken Markdown in AI Translation: Hardening a Production Pipeline](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/fixing-broken-markdown-in-ai-translation-hardening-a-production-pipeline/4511378)
-
-## सुरू करा
-
-Co-op Translator CLI, Python API, किंवा MCP सर्व्हरद्वारे वापरता येऊ शकतो. स्थानिक अनुवाद, ऑटोमेशन, CI आणि एजंट/एडिटर इंटिग्रेशनमधून कोणता वर्कफ्लो निवडायचा हे ठरवताना वर्कफ्लो मार्गदर्शिका वापरा.
-
-- [आपला वर्कफ्लो निवडा](../../docs/workflows.md)
-- [क्रेडेन्शियल कॉन्फिगर करा](../../docs/configuration.md)
-- [CLI कडून अनुवाद करा](../../docs/cli.md)
-- [Python API सह ऑटोमेट करा](../../docs/api.md)
-- [MCP सर्व्हरशी कनेक्ट करा](../../docs/mcp.md)
-- [GitHub Actions मध्ये चालवा](../../docs/github-actions.md)
-
-कॉन्फिगरेशननंतरचा किमान CLI उदाहरण:
-
-```bash
-python -m venv .venv
-# विंडोज
-.venv\Scripts\activate
-# मॅकओएस/लिनक्स
-source .venv/bin/activate
-
-pip install co-op-translator
-translate -l "ko" -md
-co-op-review -l "ko"
-```
-
-मोठ्या रेपॉझिटरीजवर प्रथम चालवताना, अनुवादित फाइल्स लिहिण्यापूर्वी `--dry-run` वापरा. कंटेंट प्रकार फ्लॅग, लॉग, पुनरावलोकन, आणि लिंक मायग्रेशनसाठी पाहा [CLI Reference](../../docs/cli.md).
-
-Bash/Zsh सह कंटेनर जलद चालवा:
-
-```bash
-docker run --rm -it --env-file .env -v "${PWD}:/work" ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-PowerShell सह कंटेनर जलद चालवा:
-
-```powershell
-docker run --rm -it --env-file .env -v ${PWD}:/work ghcr.io/azure/co-op-translator:latest -l "ko" -md
-```
-
-## वैशिष्ट्ये
-
-- Markdown, नोटबुक, आणि प्रतिमांसाठी स्वयंचलित अनुवाद
-- स्रोत बदलांसह अनुवाद समक्रमित ठेवतो
-- स्थानिकरित्या (CLI) किंवा CI मध्ये (GitHub Actions) काम करते
-- MCP मधून Markdown, नोटबुक, प्रतिमा, पुनरावलोकन, आणि प्रोजेक्ट अनुवाद साधने उपलब्ध करते
-- प्रदात्या-समर्थित अनुवादासाठी Azure OpenAI किंवा OpenAI चा वापर करते
-- MCP एजंटना Co-op Translator LLM क्रेडेन्शियलशिवाय Markdown आणि नोटबुक चंक्स अनुवादित करण्याची परवानगी देते
-- प्रतिमा मजकूर बाहेर काढण्यासाठी आणि अनुवादासाठी Azure AI Vision चा वापर करते
-- अनुवाद संरचना आणि ताजेपणा ठराविक तपासण्‍यांसह पुनरावलोकन करते
-- Markdown स्वरूपन आणि संरचना जपते
-
-## दस्तऐवज
-
-- [Documentation site](https://azure.github.io/co-op-translator/)
-- [आपला वर्कफ्लो निवडा](../../docs/workflows.md)
-- [कॉन्फिगरेशन](../../docs/configuration.md)
-- [Azure AI सेटअप](../../docs/azure-ai-setup.md)
-- [CLI संदर्भ](../../docs/cli.md)
-- [Python API](../../docs/api.md)
-- [MCP सर्व्हर](../../docs/mcp.md)
-- [GitHub Actions](../../docs/github-actions.md)
-- [README भाषांचे साचे](../../docs/readme-languages-template.md)
-- [समर्थित भाषा](../../docs/supported-languages.md)
-- [योगदान कसे करावे](../../CONTRIBUTING.md)
-- [समस्यांचे निराकरण](../../docs/troubleshooting.md)
-
-### Microsoft-विशिष्ट मार्गदर्शक
-> [!NOTE]
-> For maintainers of the Microsoft “For Beginners” repositories only.
-
-- [Updating the “other courses” list (for MS Beginners repositories only)](../../docs/microsoft-beginners.md)
-
-## आम्हाला समर्थन द्या आणि जागतिक शिक्षणाला प्रोत्साहन द्या
-
-शैक्षणिक सामग्री जागतिक पातळीवर कशी सामायिक केली जाते यामध्ये आमच्यासोबत क्रांती घडवा! [Co-op Translator](https://github.com/azure/co-op-translator) ला GitHub वर एक ★ द्या आणि शिक्षण व तंत्रज्ञानातील भाषा अडथळे तोडण्याच्या आमच्या ध्येयाला समर्थन करा. आपली आवड आणि योगदान मोठा परिणाम करतात! कोड योगदान आणि वैशिष्ट्य सूचना नेहमी स्वागतार्ह आहेत.
-
-### आपल्या भाषेत Microsoft शैक्षणिक सामग्री एक्सप्लोर करा
-- [LangChain4j-for-Beginners](https://github.com/microsoft/LangChain4j-for-Beginners)
-- [AZD for Beginners](https://github.com/microsoft/AZD-for-beginners)
-- [Edge AI for Beginners](https://github.com/microsoft/edgeai-for-beginners)
-- [Model Context Protocol (MCP) For Beginners](https://github.com/microsoft/mcp-for-beginners)
-- [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners)
-- [Generative AI for Beginners using .NET](https://github.com/microsoft/Generative-AI-for-beginners-dotnet)
-- [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners)
-- [Generative AI for Beginners using Java](https://github.com/microsoft/generative-ai-for-beginners-java)
-- [ML for Beginners](https://aka.ms/ml-beginners)
-- [Data Science for Beginners](https://aka.ms/datascience-beginners)
-- [AI for Beginners](https://aka.ms/ai-beginners)
-- [Cybersecurity for Beginners](https://github.com/microsoft/Security-101)
-- [Web Dev for Beginners](https://aka.ms/webdev-beginners)
-- [IoT for Beginners](https://aka.ms/iot-beginners)
-- [PhiCookBook](https://github.com/microsoft/PhiCookBook)
-
-## व्हिडिओ सादरीकरणे
-
-👉 YouTube वर पाहण्यासाठी खालील प्रतिमेवर क्लिक करा.
-
-- **Open at Microsoft**: Co-op Translator कसा वापरायचा याबद्दलचे संक्षिप्त 18-मिनिटांचे परिचय आणि जलद मार्गदर्शक.
-
-  [![Open at Microsoft](../../imgs/open-ms-thumbnail.jpg)](https://www.youtube.com/watch?v=jX_swfH_KNU)
+</details>
 
 ## योगदान
 
-हा प्रकल्प योगदान आणि सूचना स्वागत करतो. Azure Co-op Translator मध्ये योगदान देण्यात रस आहे का? Co-op Translator अधिक प्रवेशयोग्य करण्यासाठी आपण कशी मदत करू शकता याबद्दल मार्गदर्शकासाठी कृपया आमचे [CONTRIBUTING.md](../../CONTRIBUTING.md) पहा.
+तुम्हाला एखादी भाषा येते आणि भाषांतरातील समस्या लक्षात आली आहे का? [कोडिंग न करता तुमचे पहिले योगदान द्या](./CONTRIBUTING.md#your-first-contribution-no-coding-required) एखादे उदाहरण शेअर करून किंवा सुचवलेल्या दुरुस्तीचे पुनरावलोकन करून.
 
-## योगदानकर्ते
+पहा [CONTRIBUTING.md](./CONTRIBUTING.md) विकासासाठी आवश्यक सेटअप, कोडिंगची मार्गदर्शक तत्त्वे आणि pull request विषयी मार्गदर्शन.
 
-[![co-op-translator contributors](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
+[![co-op-translator चे योगदानकर्ते](https://contrib.rocks/image?repo=Azure/co-op-translator)](https://github.com/Azure/co-op-translator/graphs/contributors)
 
-## वर्तनसंहिता
+## आचारसंहिता
 
-या प्रकल्पाने [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/) स्वीकारली आहे.
-अधिक माहितीसाठी [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) पहा किंवा
-इतर प्रश्न किंवा टिप्पण्यांसाठी [opencode@microsoft.com](mailto:opencode@microsoft.com) यांच्याशी संपर्क साधा.
+या प्रकल्पाने स्वीकारली आहे [Microsoft मुक्त स्रोत आचारसंहिता](https://opensource.microsoft.com/codeofconduct/).
+अधिक माहितीसाठी, पहा [आचारसंहितेवरील वारंवार विचारले जाणारे प्रश्न](https://opensource.microsoft.com/codeofconduct/faq/) किंवा संपर्क साधा [opencode@microsoft.com](mailto:opencode@microsoft.com) अतिरिक्त प्रश्न किंवा टिप्पण्यांसाठी.
 
 ## जबाबदार AI
 
-Microsoft आपल्या ग्राहकांना आमची AI उत्पादने जबाबदारीने वापरण्यास मदत करण्यात, आमचे अनुभव सामायिक करण्यात आणि Transparency Notes आणि Impact Assessments सारख्या साधनांद्वारे विश्वास-आधारित भागीदार्या निर्माण करण्यात वचनबद्ध आहे. या संसाधनांपैकी बरेच [https://aka.ms/RAI](https://aka.ms/RAI) येथे आढळतील.
-Microsoft चे जबाबदार AI साठीचे मार्गदर्शन न्याय्यते, विश्वसनीयता आणि सुरक्षा, गोपनीयता आणि सुरक्षितता, समावेशिता, पारदर्शकता आणि जबाबदारी या AI तत्त्वांवर आधारित आहे.
+Microsoft आपल्या ग्राहकांना आपली AI उत्पादने जबाबदारीने वापरण्यास मदत करण्यासाठी, आपले अनुभव सामायिक करण्यासाठी आणि Transparency Notes व Impact Assessments यांसारख्या साधनांद्वारे विश्वासावर आधारित भागीदारी निर्माण करण्यासाठी वचनबद्ध आहे. यांपैकी अनेक संसाधने येथे उपलब्ध आहेत [https://aka.ms/RAI](https://aka.ms/RAI).
+जबाबदार AI बद्दलचा Microsoft चा दृष्टिकोन निष्पक्षता, विश्वासार्हता आणि सुरक्षितता, गोपनीयता आणि सुरक्षा, सर्वसमावेशकता, पारदर्शकता आणि उत्तरदायित्व या AI तत्त्वांवर आधारित आहे.
 
-या नमुना मध्ये वापरल्या जाणाऱ्या मोठ्या-स्तरावरील नैसर्गिक भाषा, प्रतिमा आणि भाषण मॉडेल्स कधीकधी अन्यायकारक, अविश्वसनीय किंवा अपमानजनक वर्तन करू शकतात, ज्यामुळे हानी होऊ शकते. जोखीम आणि मर्यादांविषयी माहिती मिळवण्यासाठी कृपया [Azure OpenAI service Transparency note](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) पहा.
+या नमुन्यात वापरलेल्या मॉडेल्सप्रमाणे मोठ्या प्रमाणावरील नैसर्गिक भाषा, प्रतिमा आणि वाणीची मॉडेल्स संभाव्यतः अन्यायकारक, अविश्वसनीय किंवा आक्षेपार्ह पद्धतीने वागू शकतात आणि त्यामुळे हानी होऊ शकते. कृपया जोखीम आणि मर्यादांची माहिती करून घेण्यासाठी [Azure OpenAI सेवेची पारदर्शकता नोंद](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note?tabs=text) पहा.
 
-या जोखमींचा मुकाबला करण्यासाठी शिफारसीत दृष्टिकोन म्हणजे आपल्या आर्किटेक्चरमध्ये असा सुरक्षा प्रणाली समाविष्ट करणे जी हानिकारक वर्तन शोधू आणि प्रतिबंधित करू शकेल. वापरकर्त्याद्वारे निर्मित आणि AI-द्वारे निर्मित हानिकारक सामग्री शोधण्यासाठी स्वतंत्र संरक्षणाची सतत थर म्हणून [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) उपलब्ध आहे. Azure AI Content Safety मध्ये असे टेक्स्ट आणि प्रतिमा APIs आहेत जे हानिकारक सामग्रीचा शोध घेऊ शकतात. आम्हाकडे एक परस्परसंवादी Content Safety Studio देखील आहे जे विविध मोडॅलिटीजमध्ये हानिकारक सामग्री शोधण्यासाठी नमुना कोड पाहण्याची, शोधण्याची आणि प्रयत्न करण्याची परवानगी देते. खालील [quickstart documentation](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) आपल्याला सेवेला विनंत्या कशा कराव्यात हे मार्गदर्शन करेल.
+या जोखमी कमी करण्यासाठी शिफारस केलेला मार्ग म्हणजे तुमच्या आर्किटेक्चरमध्ये हानीकारक वर्तन ओळखू आणि रोखू शकणारी सुरक्षा प्रणाली समाविष्ट करणे. [Azure AI Content Safety](https://learn.microsoft.com/azure/ai-services/content-safety/overview) अनुप्रयोग आणि सेवांमध्ये वापरकर्त्यांनी तयार केलेली तसेच AI ने तयार केलेली हानीकारक सामग्री ओळखण्यासाठी संरक्षणाचा स्वतंत्र स्तर प्रदान करते. Azure AI Content Safety मध्ये मजकूर आणि प्रतिमांसाठी APIs समाविष्ट आहेत, ज्यांद्वारे हानीकारक सामग्री ओळखता येते. आमच्याकडे एक परस्परसंवादी Content Safety Studio देखील आहे, ज्यामध्ये विविध माध्यमांतील हानीकारक सामग्री शोधण्यासाठीचा नमुना कोड पाहता, तपासता आणि वापरून पाहता येतो. पुढील [द्रुत प्रारंभासाठीचे दस्तऐवजीकरण](https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-text?tabs=visual-studio%2Clinux&pivots=programming-language-rest) सेवेला विनंत्या कशा पाठवायच्या याबद्दल मार्गदर्शन करते.
 
-धरून घ्या की आणखी एक विचार करण्यासारखा भाग म्हणजे संपूर्ण अनुप्रयोगाची कार्यक्षमता आहे. बहु-मॉडॅल आणि बहु-मॉडेल अनुप्रयोगांसह, कार्यक्षमता म्हणजे प्रणाली आपण आणि आपल्या वापरकर्त्यांनी जसे अपेक्षित केले आहे तसे कार्य करणे, ज्यात हानिकारक आउटपुट तयार न करणे ही गोष्टही समाविष्ट आहे. आपल्या संपूर्ण अनुप्रयोगाची कार्यक्षमता [generation quality आणि risk and safety metrics](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in) वापरून मोजणे महत्वाचे आहे.
+एकूण अनुप्रयोगाची कार्यक्षमता हा विचारात घेण्याचा आणखी एक पैलू आहे. बहुविध माध्यमे आणि मॉडेल्स असलेल्या अनुप्रयोगांमध्ये, प्रणालीने तुमच्या आणि वापरकर्त्यांच्या अपेक्षेप्रमाणे काम करणे—हानीकारक आउटपुट तयार न करणे यासह—म्हणजे कार्यक्षमता असे आम्ही मानतो. तुमच्या संपूर्ण अनुप्रयोगाच्या कार्यक्षमतेचे मूल्यमापन करताना हे वापरणे महत्त्वाचे आहे [निर्मितीची गुणवत्ता आणि जोखीम व सुरक्षिततेची मेट्रिक्स](https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-metrics-built-in).
 
-आपण आपल्या विकास वातावरणात [prompt flow SDK](https://microsoft.github.io/promptflow/index.html) वापरून आपल्या AI अनुप्रयोगाचे मूल्यांकन करू शकता. टेस्ट डेटासेट किंवा लक्ष्य दिल्यास, आपले जनरेटिव्ह AI अनुप्रयोग निर्मिती अंतर्गत मूल्यांकनकर्ते किंवा आपल्या पसंतीचे कस्टम मूल्यांकनकर्ते वापरून मात्रात्मकदृष्ट्या मापन करण्यात येतात. आपल्या प्रणालीचे मुल्यमापन करण्यासाठी prompt flow sdk वापरून सुरू करण्यासाठी आपण [quickstart guide](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk) अनुसरू शकता. एकदा आपण मूल्यांकन रन चालवताच, आपण [Azure AI Studio मध्ये निकालांचे दृश्य화](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results) करू शकता.
+तुमच्या विकास वातावरणात तुम्ही तुमच्या AI अनुप्रयोगाचे मूल्यमापन करू शकता [prompt flow SDK](https://microsoft.github.io/promptflow/index.html)याद्वारे. चाचणी डेटासेट किंवा लक्ष्य दिल्यास, तुमच्या जनरेटिव्ह AI अनुप्रयोगाने तयार केलेल्या सामग्रीचे तुमच्या पसंतीच्या अंगभूत किंवा सानुकूल मूल्यांकनकर्त्यांद्वारे संख्यात्मक मोजमाप केले जाते. तुमच्या प्रणालीचे मूल्यमापन करण्यासाठी prompt flow sdk वापरण्यास सुरुवात करण्यासाठी, तुम्ही पुढील मार्गदर्शक पाहू शकता [द्रुत प्रारंभ मार्गदर्शक](https://learn.microsoft.com/azure/ai-studio/how-to/develop/flow-evaluate-sdk)मूल्यमापन प्रक्रिया पूर्ण केल्यानंतर, तुम्ही [Azure AI Studio मध्ये परिणाम दृश्य स्वरूपात पाहू शकता](https://learn.microsoft.com/azure/ai-studio/how-to/evaluate-flow-results).
 
-## ट्रेडमार्क
+## व्यापारचिन्हे
 
-या प्रकल्पात प्रकल्प, उत्पादने किंवा सेवा यांचे ट्रेडमार्क किंवा लोगो असू शकतात. Microsoft ट्रेडमार्क किंवा लोगोच्या अधिकृत वापरासाठी [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general) चे पालन करणे आवश्यक आहे.
-या प्रकल्पाच्या सुधारित आवृत्त्यांमध्ये Microsoft ट्रेडमार्क किंवा लोगो वापरल्यास गोंधळ निर्माण होऊ नये किंवा Microsoft च्या अधिकृत समर्थनाचा अर्थ लागू नये.
-तृतीय-पक्ष ट्रेडमार्क किंवा लोगोच्या कोणत्याही वापरासाठी त्या तृतीय-पक्षाच्या धोरणांचे पालन करणे आवश्यक आहे.
+या प्रकल्पात प्रकल्प, उत्पादने किंवा सेवांची व्यापारचिन्हे किंवा लोगो असू शकतात. Microsoft ची अधिकृतपणे वापरली जाणारी
+व्यापारचिन्हे किंवा लोगो यांचा वापर
+[Microsoft च्या व्यापारचिन्ह आणि ब्रँडविषयक मार्गदर्शक तत्त्वांनुसार](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
+असणे आवश्यक आहे. या प्रकल्पाच्या सुधारित आवृत्त्यांमध्ये Microsoft ची व्यापारचिन्हे किंवा लोगो वापरल्याने गोंधळ निर्माण होता कामा नये किंवा Microsoft चे प्रायोजकत्व असल्याचा आभास होता कामा नये.
+तृतीय पक्षांच्या व्यापारचिन्हांचा किंवा लोगोचा कोणताही वापर त्यांच्या संबंधित धोरणांच्या अधीन आहे.
 
 ## मदत मिळवा
 
-जर आपण अडकले असाल किंवा AI अनुप्रयोग तयार करण्याबाबत काही प्रश्न असतील तर सामील व्हा:
+प्रकल्पातील समस्यांसाठी, पुढील ठिकाणी [GitHub issue](https://github.com/Azure/co-op-translator/issues)उघडा. AI अनुप्रयोग तयार करण्याबद्दलच्या प्रश्नांसाठी, Microsoft Foundry समुदायाच्या माध्यमांचा वापर करा:
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/nTYy5BXMWG)
-
-उत्पादनाबद्दल अभिप्राय किंवा बांधणीदरम्यान त्रुटी असल्यास भेट द्या:
 
 [![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)

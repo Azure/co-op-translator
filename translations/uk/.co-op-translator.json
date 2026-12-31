@@ -1,8 +1,188 @@
 {
+  "AGENTS.md": {
+    "original_hash": "d14b6dad69a8cc348bbe0f2fe89aac64bb4cc51bd6997a375b396bef555bcf74",
+    "translation_date": "2026-12-26T11:51:13+00:00",
+    "source_file": "AGENTS.md",
+    "language_code": "uk"
+  },
+  "CODE_OF_CONDUCT.md": {
+    "original_hash": "9daeae709a0bd71bcfd1c96dc5822ecec5210327eff929da64b0ae7f8faf1444",
+    "translation_date": "2026-12-26T11:54:53+00:00",
+    "source_file": "CODE_OF_CONDUCT.md",
+    "language_code": "uk"
+  },
+  "CONTRIBUTING.md": {
+    "original_hash": "dcc1f8279506709e210cb5e7bd36079c100cfc000bb398885cfd86e436d6efd6",
+    "translation_date": "2026-12-26T11:54:15+00:00",
+    "source_file": "CONTRIBUTING.md",
+    "language_code": "uk"
+  },
   "README.md": {
-    "original_hash": "04210d8d00623f1475f2960e7513991f",
-    "translation_date": "2026-06-30T17:38:47+00:00",
+    "original_hash": "99d4eaab5526250ef3504580b03c5f12e73df1a232adc9d6f2bd5b038b52e800",
+    "translation_date": "2026-12-26T11:49:51+00:00",
     "source_file": "README.md",
+    "language_code": "uk"
+  },
+  "SECURITY.md": {
+    "original_hash": "7b6976eec43edfa68b79a459dd089c56b7a395916dbf1a01bd11e6d86e12128f",
+    "translation_date": "2026-12-26T11:51:55+00:00",
+    "source_file": "SECURITY.md",
+    "language_code": "uk"
+  },
+  "SUPPORT.md": {
+    "original_hash": "1500c2b9b86e96c8a26f3c350f433540e1e7497a9e33151cd3ca0975572b02a1",
+    "translation_date": "2026-12-26T11:52:29+00:00",
+    "source_file": "SUPPORT.md",
+    "language_code": "uk"
+  },
+  "docs/agent-plugin-maintenance.md": {
+    "original_hash": "545a9dfdcb17673c90002762cd91411bd3cc822e46e0ad48712efa6cbde69854",
+    "translation_date": "2026-12-26T12:00:07+00:00",
+    "source_file": "docs/agent-plugin-maintenance.md",
+    "language_code": "uk"
+  },
+  "docs/agents.md": {
+    "original_hash": "50c5a285e30cd13eff946ffa8bccc81e4cd4badb8f8e7bc9cdea27ed37422900",
+    "translation_date": "2026-12-26T12:05:31+00:00",
+    "source_file": "docs/agents.md",
+    "language_code": "uk"
+  },
+  "docs/api.md": {
+    "original_hash": "cabc2a125b3780eb21eabfb9495c666c67944193c7d53ae6fa9daa7f79a0a0a3",
+    "translation_date": "2026-12-26T11:57:57+00:00",
+    "source_file": "docs/api.md",
+    "language_code": "uk"
+  },
+  "docs/azure-ai-setup.md": {
+    "original_hash": "04ad80e4f5531d2e8be8f29be7b9fd5ce3dff239838390d28389ed7798e6ef3e",
+    "translation_date": "2026-12-26T12:15:54+00:00",
+    "source_file": "docs/azure-ai-setup.md",
+    "language_code": "uk"
+  },
+  "docs/cli.md": {
+    "original_hash": "c4aa5b833bad3ef4d13abb1e7887ed2514a47d21d8e20900b6675255f7ac88e0",
+    "translation_date": "2026-12-26T12:12:03+00:00",
+    "source_file": "docs/cli.md",
+    "language_code": "uk"
+  },
+  "docs/configuration.md": {
+    "original_hash": "55aadd014c09d77fbda25f288f541ac5154719de382a972e635794754df8cf87",
+    "translation_date": "2026-12-26T12:08:11+00:00",
+    "source_file": "docs/configuration.md",
+    "language_code": "uk"
+  },
+  "docs/first-translation.md": {
+    "original_hash": "c69f38fbe0304cc1243ad7bdae61c182b22bfb125d1c8bc71324e19ca5533a58",
+    "translation_date": "2026-12-26T12:10:12+00:00",
+    "source_file": "docs/first-translation.md",
+    "language_code": "uk"
+  },
+  "docs/github-actions.md": {
+    "original_hash": "4edb007876b93ae438df50e818cfc70cbf65c71bc29604e94d63a28f6e5a89be",
+    "translation_date": "2026-12-26T12:01:09+00:00",
+    "source_file": "docs/github-actions.md",
+    "language_code": "uk"
+  },
+  "docs/index.md": {
+    "original_hash": "43ceae9fff665cfa88fb4f04b2ed78abc828d07ee51e0c0b6e0dcecdacb6d8e9",
+    "translation_date": "2026-12-26T12:03:18+00:00",
+    "source_file": "docs/index.md",
+    "language_code": "uk"
+  },
+  "docs/language-contributions.md": {
+    "original_hash": "1239cd16b51d7073ab1aa50e0b8d4520daf8a41a560e2953b47648a62ec84e6e",
+    "translation_date": "2026-12-26T12:04:11+00:00",
+    "source_file": "docs/language-contributions.md",
+    "language_code": "uk"
+  },
+  "docs/maintainer-guide.md": {
+    "original_hash": "b63911ff3675ed9a41ce2fc7c209ffa551b682c9a4a22de0da2cfc65f8662b21",
+    "translation_date": "2026-12-26T12:13:33+00:00",
+    "source_file": "docs/maintainer-guide.md",
+    "language_code": "uk"
+  },
+  "docs/mcp.md": {
+    "original_hash": "c1caa8249d301b394524439f2dd360d62dcc27c6cc170a3cbc868dc8e6d09012",
+    "translation_date": "2026-12-26T12:07:03+00:00",
+    "source_file": "docs/mcp.md",
+    "language_code": "uk"
+  },
+  "docs/microsoft-beginners.md": {
+    "original_hash": "a6b2648561e4c6268b5363939a3980cadc2be9f0fa2196cc6f56b204e442b23b",
+    "translation_date": "2026-12-26T12:16:30+00:00",
+    "source_file": "docs/microsoft-beginners.md",
+    "language_code": "uk"
+  },
+  "docs/readme-languages-template.md": {
+    "original_hash": "d6276e14aeb63b1da90d9c76f4a137b31edf0a29542fcc5743cff6f512037edf",
+    "translation_date": "2026-12-26T12:04:48+00:00",
+    "source_file": "docs/readme-languages-template.md",
+    "language_code": "uk"
+  },
+  "docs/supported-languages.md": {
+    "original_hash": "f5f325851a8a7f46c0e378f1575ea5f16b7afae37abc69b18760af5b37870932",
+    "translation_date": "2026-12-26T12:09:16+00:00",
+    "source_file": "docs/supported-languages.md",
+    "language_code": "uk"
+  },
+  "docs/troubleshooting.md": {
+    "original_hash": "b3cbccde3aa8a2422be692b4a2950f13e98e239d92100a447a2998b3ef20e2f1",
+    "translation_date": "2026-12-26T12:14:39+00:00",
+    "source_file": "docs/troubleshooting.md",
+    "language_code": "uk"
+  },
+  "docs/workflows.md": {
+    "original_hash": "c77486520d1f9ff7820b7e4fde618ee14710718d413e26ad8db3ab9f0f55a482",
+    "translation_date": "2026-12-26T12:02:15+00:00",
+    "source_file": "docs/workflows.md",
+    "language_code": "uk"
+  },
+  "getting_started/supported-languages.md": {
+    "original_hash": "28a3466ca9603d3968d3916ab3d44c2ff55386050dd1684edb5de1b50fa3826e",
+    "translation_date": "2026-12-26T12:16:50+00:00",
+    "source_file": "getting_started/supported-languages.md",
+    "language_code": "uk"
+  },
+  "plugins/co-op-translator/skills/co-op-translator/SKILL.md": {
+    "original_hash": "6b07063f60d1118a670d3f9207f128908da25b659bc4b3f99b418f1f4d3ad84b",
+    "translation_date": "2026-12-26T12:17:43+00:00",
+    "source_file": "plugins/co-op-translator/skills/co-op-translator/SKILL.md",
+    "language_code": "uk"
+  },
+  "plugins/co-op-translator/skills/co-op-translator/references/workflows.md": {
+    "original_hash": "88e7ded22156daf4a2c703dba724a72a663b8d3ceae0486a4abad6f5d6281630",
+    "translation_date": "2026-12-26T12:19:01+00:00",
+    "source_file": "plugins/co-op-translator/skills/co-op-translator/references/workflows.md",
+    "language_code": "uk"
+  },
+  "src/co_op_translator/templates/disclaimer.md": {
+    "original_hash": "eb31f64b8b736cd70a046f282abf2e47944f5bfb22644fc598701867f8c5cacc",
+    "translation_date": "2026-12-26T12:20:13+00:00",
+    "source_file": "src/co_op_translator/templates/disclaimer.md",
+    "language_code": "uk"
+  },
+  "src/co_op_translator/templates/language/ja.md": {
+    "original_hash": "b508ab13f8e443304ead8800305e718f2dc3d280bfb2fa975345debb9e9049dd",
+    "translation_date": "2026-12-26T12:20:34+00:00",
+    "source_file": "src/co_op_translator/templates/language/ja.md",
+    "language_code": "uk"
+  },
+  "src/co_op_translator/templates/language/mni.md": {
+    "original_hash": "a1866601b68116575a9bde56762906a2dfb55b422e6fab964d427ea23fe99524",
+    "translation_date": "2026-12-26T12:21:12+00:00",
+    "source_file": "src/co_op_translator/templates/language/mni.md",
+    "language_code": "uk"
+  },
+  "src/co_op_translator/templates/languages_table.md": {
+    "original_hash": "664c2d0fbb26be8b2313f9055a469ad6fc907f914128b74777b9d3a519f3a42e",
+    "translation_date": "2026-12-26T12:19:52+00:00",
+    "source_file": "src/co_op_translator/templates/languages_table.md",
+    "language_code": "uk"
+  },
+  "src/co_op_translator/templates/other_courses.md": {
+    "original_hash": "4ca3bfe504c52c2eaf6027fc564fe9bd24af3fb2707813dd24b0b787478aad34",
+    "translation_date": "2026-12-26T12:19:32+00:00",
+    "source_file": "src/co_op_translator/templates/other_courses.md",
     "language_code": "uk"
   }
 }

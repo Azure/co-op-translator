@@ -1,0 +1,4 @@
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dem don use AI translation service translate dis document [Co-op Translator](https://github.com/Azure/co-op-translator). Even though we dey try make am correct, abeg note say automated translation fit get mistake or no accurate. Make una consider the original document for im native language as the correct source. For important information, we recommend make professional human translator translate am. We no go take responsibility for any misunderstanding or wrong interpretation wey fit happen because person use dis translation.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

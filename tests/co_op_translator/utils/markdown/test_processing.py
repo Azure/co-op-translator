@@ -201,6 +201,19 @@ def test_split_markdown_content_splits_unbroken_text_without_losing_characters()
     assert all(len(chunk) <= 25 for chunk in chunks if chunk.strip())
 
 
+def test_split_markdown_content_does_not_repeat_lines_before_oversized_text():
+    """Lines buffered before an oversized line should only appear once."""
+    content = "First line.\nSecond line.\n" + "long text " * 10 + "\nLast line.\n"
+
+    class MockTokenizer:
+        def encode(self, text):
+            return list(text)
+
+    chunks = split_markdown_content(content, 40, MockTokenizer())
+
+    assert "".join(chunks) == content
+
+
 def test_count_links_in_markdown():
     """Test counting links in markdown content."""
     content = """

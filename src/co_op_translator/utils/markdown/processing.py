@@ -109,6 +109,8 @@ def split_markdown_content(content: str, max_tokens: int, tokenizer) -> list:
 
                         current_chunk = []
                         current_length = 0
+                        current_line_buffer = []
+                        current_line_tokens = 0
 
                         if line_tokens > max_tokens:
                             if "@@CODE_BLOCK" in line or "@@INLINE_CODE" in line:
@@ -122,8 +124,6 @@ def split_markdown_content(content: str, max_tokens: int, tokenizer) -> list:
                         else:
                             current_chunk = [line]
                             current_length = line_tokens
-                            current_line_buffer = []
-                            current_line_tokens = 0
 
                 if current_line_buffer:
                     current_chunk.extend(current_line_buffer)

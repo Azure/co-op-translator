@@ -595,3 +595,23 @@ async def test_incremental_recovery_failure_propagates(tmp_path, monkeypatch):
         )
     assert exc_info.value is failure
     assert target.read_text() == "Existing reviewed translation\n"
+
+
+@pytest.mark.asyncio
+async def test_recovery_uses_agent_framework_structured_output(clients):
+    from co_op_translator.core.llm.model_clients.agent_framework import (
+        AgentFrameworkModelClient,
+    )
+
+    async def respond(messages, *, options):
+        schema = options["response_format"]
+        return SimpleNamespace(value=schema.model_validate({"1": "デバッグ"}))
+
+    client = AgentFrameworkModelClient(SimpleNamespace(get_response=respond))
+    translator = model_client_translator.ModelClientMarkdownTranslator(
+        model_run=MarkdownModelRun(MarkdownModelOptions("luna-pilot", "terra-pilot"))
+    )
+    payload = {"layout": "### {{1}}", "fragments": {"1": "Debugging"}}
+    prompt = "Translate" + model_client_translator.SPLIT_DELIMITER + json.dumps(payload)
+    result = await translator._run_prompt_once(prompt, 1, 1, model_client=client)
+    assert json.loads(result) == {"1": "デバッグ"}

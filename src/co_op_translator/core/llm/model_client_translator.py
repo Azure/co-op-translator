@@ -19,6 +19,7 @@ from co_op_translator.core.llm.model_clients import (
     create_translation_model_client,
 )
 from co_op_translator.core.llm.model_clients.protocol import (
+    ModelResponse,
     StructuredTranslationModelClient,
 )
 from co_op_translator.core.llm.model_clients.factory import (
@@ -134,9 +135,10 @@ class ModelClientMarkdownTranslator(MarkdownTranslator):
             response = await client.complete(system_text, user_text)
         else:
             try:
-                response = await client.complete(
+                structured = await client.complete_structured(
                     system_text, user_text, response_format=schema
                 )
+                response = ModelResponse(content=structured.model_dump_json())
             except (ValidationError, json.JSONDecodeError) as exc:
                 # Only malformed model output is retriable. HTTP, configuration,
                 # and provider refusals retain their existing terminal behavior.
